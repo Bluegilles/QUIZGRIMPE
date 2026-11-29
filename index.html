@@ -1199,13 +1199,15 @@ en:{title:"My scores",btn:"My scores",played:"Quizzes played",avg:"Average score
 de:{title:"Meine Punkte",btn:"Meine Punkte",played:"Gespielte Quiz",avg:"Durchschnitt",best:"Bestes Ergebnis",streak:"Serie",days:n=>n>1?"Tage":"Tag",last:"Meine letzten Quiz",never:"Du hast noch nicht gespielt.",today:"Das heutige Quiz spielen",empty:"Spiel dein erstes Quiz, um hier deine Punkte zu sehen.",home:n=>`🔥 Serie: ${n} Tag${n>1?"e":""} in Folge`,note:"Das Wochenende unterbricht die Serie nicht."},
 es:{title:"Mis puntos",btn:"Mis puntos",played:"Quizzes jugados",avg:"Media",best:"Mejor puntuación",streak:"Racha",days:n=>n>1?"días":"día",last:"Mis últimos quizzes",never:"Todavía no has jugado.",today:"Jugar al quiz de hoy",empty:"Juega tu primer quiz para ver aquí tus puntos.",home:n=>`🔥 Racha: ${n} día${n>1?"s":""} seguido${n>1?"s":""}`,note:"El fin de semana no rompe la racha."}};
 function statsData(){
-  const seen=new Set(),list=[];
-  for(const g of histLoad()){if(!g.quiz||seen.has(g.quiz))continue;seen.add(g.quiz);
+  const seen=new Set(),list=[],onTime=new Set();
+  // série : seuls les quiz joués le jour même comptent (le vendredi : jusqu'au dimanche) ; les archives comptent dans les scores, pas dans la série (Gilles, 29/11)
+  const aTemps=g=>{if(!g.jour||g.jour===g.quiz)return true;const q=new Date(g.quiz+"T12:00:00"),j=new Date(g.jour+"T12:00:00"),dd=Math.round((j-q)/864e5);return q.getDay()===5&&dd>=0&&dd<=2};
+  for(const g of histLoad()){if(!g.quiz||seen.has(g.quiz))continue;seen.add(g.quiz);if(aTemps(g))onTime.add(g.quiz);
     const p=g.pts!=null&&g.max?Math.round(g.pts*800/g.max):Math.round((g.score||0)*8/5);list.push({quiz:g.quiz,pts:p})}
   list.sort((a,b)=>a.quiz<b.quiz?-1:1);
   const n=list.length,avg=n?Math.round(list.reduce((a,b)=>a+b.pts,0)/n):0,best=n?Math.max(...list.map(x=>x.pts)):0;
   // série : jours de quiz (lundi → vendredi) joués d'affilée ; le week‑end ne casse pas la série
-  const set=new Set(list.map(x=>x.quiz)),isQ=x=>x.getDay()>=1&&x.getDay()<=5,prev=x=>{do{x.setDate(x.getDate()-1)}while(!isQ(x))};
+  const set=onTime,isQ=x=>x.getDay()>=1&&x.getDay()<=5,prev=x=>{do{x.setDate(x.getDate()-1)}while(!isQ(x))};
   const d=new Date();d.setHours(12,0,0,0);if(!isQ(d))prev(d);if(!set.has(ymd(d)))prev(d);
   let streak=0;while(set.has(ymd(d))){streak++;prev(d)}
   return{list,n,avg,best,streak};
