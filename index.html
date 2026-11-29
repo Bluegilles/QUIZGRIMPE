@@ -1222,10 +1222,9 @@ function homePlayed(g){
   const P=PTXT[LANG||"fr"],nm=pseudoGet()||"Gilles",nq=nextQuiz(dayOffset);
   const hi=P.hiName(`<span class="pname" style="font:inherit;color:var(--magenta)">${hesc(nm)}</span>`);
   const gs=g.pts!=null?`${g.pts} / ${g.max}`:g.score;
-  const share=`Quiz de la Grimpe · Bluegilles · ${currentDate().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"})}\n${g.grid?g.grid+" ":""}${gs}${g.pts!=null?"":" pts"}\nhttps://lequizdelagrimpe.vercel.app`;
   $("#stage").innerHTML=`<section class="card boards played"><h2 class="q">${hi}</h2><p class="hint">${dayOffset<0?P.doneDay(dayName(),gs):P.done(gs)}</p>${avisBtn()}
-    <h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div><div class="shares"><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${T.shareWA}</a><button class="btn ghost" id="cp">${T.copy}</button></div>${nq?`<button class="btn" id="yd">${nq.label}</button>`:""}<p class="hint" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
-  wireBoard($("#hb"),"day",g.pts??g.score,false);$("#lbTop").hidden=true;$("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}}; // on est déjà sur le classement
+    <h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>${nq?`<button class="btn" id="yd">${nq.label}</button>`:""}<p class="hint" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
+  wireBoard($("#hb"),"day",g.pts??g.score,false);$("#lbTop").hidden=true; // on est déjà sur le classement
   if(nq)$("#yd").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];render()};
   const t=new Date(),m=new Date(t);m.setHours(24,0,0,0);
   const nx=PROG?Object.keys(PROG).sort().find(k=>k>ymd(t)):null; // prochain quiz : demain → compte à rebours, plus tard → sa date
