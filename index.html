@@ -597,7 +597,7 @@ const FORMATS=["choice","multi","tf","odd","map","slider","range","order","pairs
 const LABEL={choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"};
 
 // ================= Rotation quotidienne =================
-const JOUEUR=true, APERCU=false; // APERCU : page de test de Gilles (vue joueur, tous les jours proposés, rejouables) // true sur le site public (build_site.py) : vue joueur seule, quiz programmés seulement
+const APERCU=new URLSearchParams(location.search).has("apercu"), JOUEUR=!APERCU; // ?apercu : Gilles rejoue tous les quiz programmés, hors classement (29/11) // APERCU : page de test de Gilles (vue joueur, tous les jours proposés, rejouables) // true sur le site public (build_site.py) : vue joueur seule, quiz programmés seulement
 let dayOffset=0, mode=JOUEUR||APERCU?"daily":"bank", BANKQ=null, PROG=null; // PROG : {"2026-11-23":[questions…]}
 function progDecode(o){const r={};for(const[k,v]of Object.entries(o||{}))try{r[k]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v),c=>c.charCodeAt(0))))}catch(e){}return r}
 const FAMS=["Outdoor","Compétition","Athlètes","Cotations"];
@@ -1061,7 +1061,7 @@ function end(noRec){
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<p class="hint" id="cd"></p></section>`;
-  if(mode==="daily")getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
+  if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt});
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
@@ -1263,7 +1263,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 }
 const progLoad=fetch("programme.json").then(r=>r.ok?r.json():{}).then(o=>{PROG=progDecode(o);if(!Object.keys(PROG).length&&!JOUEUR)PROG=null}).catch(()=>{});
 if(JOUEUR)progLoad.then(start);
-else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort();if(ks.length){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(ks[0]+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
+else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
 else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).then(d=>{BANKQ=d})]).then(start).catch(()=>{mode="daily";start()});
 </script>
 
