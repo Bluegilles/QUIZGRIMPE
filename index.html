@@ -1109,7 +1109,7 @@ const DEMO={day:[500,500,492,480,463,450,441,430,412,400],week:[2460,2410,2385,2
 const SB={url:"https://tatfnyhcduscucllbrws.supabase.co",key:"sb_publishable_u4jE65-a14Yf2Vmpg-EC9g_hv2-MDC1"};
 function devId(){let d=null;try{d=localStorage.getItem("qg-joueur");if(!d){d=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,()=>(Math.random()*16|0).toString(16)));localStorage.setItem("qg-joueur",d)}}catch(e){}return d}
 function sbCall(path,body){return fetch(SB.url+"/rest/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)})}
-const CLOTURE={"2026-11-27":"2026-11-28"}; // exception (Gilles, 27/11) : fin de la semaine de test, le quiz du vendredi ne compte plus après minuit
+const CLOTURE={}; // exception du 27/11 levée le 29/11 (Gilles) : le quiz du vendredi recompte jusqu'à lundi 0 h ; mécanisme gardé pour une prochaine fois // exception (Gilles, 27/11) : fin de la semaine de test, le quiz du vendredi ne compte plus après minuit
 function clos(quiz){return !!CLOTURE[quiz]&&ymd(new Date())>=CLOTURE[quiz]}
 function enClassement(quiz){ // un quiz compte pour le classement jusqu'à la sortie du quiz suivant (Gilles, 20/11)
   if(clos(quiz))return false;if(!PROG)return true;const nx=Object.keys(PROG).sort().find(k=>k>quiz);return !nx||ymd(new Date())<nx}
