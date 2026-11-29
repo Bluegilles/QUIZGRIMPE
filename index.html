@@ -295,7 +295,7 @@ function completeGame(q,host,finish){
   const Lx=I18N[LANG||"fr"],C=CPL[LANG]||CPL.fr,W=q.word,N=W.length,brk=wordBreaks(q);
   const known=Array(N).fill(false);
   if(Array.isArray(q.donnees)&&q.donnees.length)q.donnees.forEach(i=>known[i]=true);else{known[0]=true;for(let i=3;i<N;i+=3)known[i]=true}
-  let typed=[],tries=3,reveals=0,over=false,busy=false;
+  let typed=[],tries=3,reveals=0,over=false,busy=false,cursor=0; // cursor : case atteinte ; on peut taper le mot entier ou seulement les lettres manquantes (Gilles, 29/11)
   const blanks=()=>[...Array(N).keys()].filter(i=>!known[i]);
   host.innerHTML=`<div class="cp-row" style="--n:${N}"></div><p class="hint cp-rule">${C.rule}</p><p class="cp-msg" aria-live="polite"></p>
     <div class="actions"><button class="btn ghost" data-crev>${C.rev}</button></div><button class="skiplink" data-cskip>${Lx.skip}</button><div class="mo-kb"></div>`;
@@ -309,11 +309,14 @@ function completeGame(q,host,finish){
     finish(ok,ok?Math.max(.1,1-.2*reveals):0,ok?(reveals?Lx.moRevd(reveals):""):Lx.moWas(q.reponse||W))};
   function check(){const b=blanks();if(b.every((i,k)=>typed[k]===W[i]))return end(true);
     tries--;row.classList.add("shake");setTimeout(()=>row.classList.remove("shake"),400);
-    if(!tries)return end(false);msg.textContent=C.left(tries);typed=[];busy=false;draw()}
+    if(!tries)return end(false);msg.textContent=C.left(tries);typed=[];cursor=0;busy=false;draw()}
   function press(k){if(over||busy)return;msg.textContent="";
-    if(k==="⌫"){typed.pop();return draw()}
+    if(k==="⌫"){typed.pop();cursor=typed.length?blanks()[typed.length]:0;return draw()}
     if(k==="↵")return;
-    if(/^[A-Z]$/.test(k)&&typed.length<blanks().length){typed.push(k);draw();if(typed.length===blanks().length){busy=true;setTimeout(check,350)}}}
+    if(/^[A-Z]$/.test(k)&&typed.length<blanks().length){
+      if(cursor<N&&known[cursor]&&k===W[cursor]){cursor++;return draw()} // lettre déjà en place retapée : validée
+      while(cursor<N&&known[cursor])cursor++;
+      typed.push(k);cursor++;draw();if(typed.length===blanks().length){busy=true;setTimeout(check,350)}}}
   rev.onclick=()=>{if(over)return;const b=blanks();if(b.length<=1)return;const i=b[Math.floor(Math.random()*b.length)];known[i]=true;typed=[];reveals++;rev.textContent=`${C.rev} · −${20*reveals} pts`;draw()};
   armSkip(host.querySelector("[data-cskip]"),Lx.skip,Lx.skipSure,()=>{if(!over)end(false)});
   const onKey=e=>{if(!host.isConnected){document.removeEventListener("keydown",onKey);return}const k=e.key.toUpperCase();if(k==="BACKSPACE"){e.preventDefault();press("⌫")}else if(/^[A-Z]$/.test(k))press(k)};
@@ -1024,7 +1027,7 @@ function blazeForm(host,cur){
   return{value:()=>inp.value.trim()||inp.placeholder,error:()=>{host.querySelector("#aerr").hidden=false;inp.focus()}};
 }
 // Bouton « Donne ton avis » : fin de la semaine de test, du vendredi 27/11 au lundi 30/11 (Gilles 26/11)
-const AVIS={du:"2026-11-27",au:"2026-11-30",txt:{fr:"Donne ton avis · 2 min",en:"Give your feedback · 2 min",de:"Deine Meinung · 2 Min.",es:"Danos tu opinión · 2 min"},sub:{fr:"Fin de la semaine de test : aide-moi à améliorer le quiz.",en:"The test week is over: help me make the quiz better.",de:"Die Testwoche ist vorbei: Hilf mir, das Quiz zu verbessern.",es:"Se acabó la semana de prueba: ayúdame a mejorar el quiz."}};
+const AVIS={du:"2026-11-27",au:"2026-11-28",txt:{fr:"Donne ton avis · 2 min",en:"Give your feedback · 2 min",de:"Deine Meinung · 2 Min.",es:"Danos tu opinión · 2 min"},sub:{fr:"Fin de la semaine de test : aide-moi à améliorer le quiz.",en:"The test week is over: help me make the quiz better.",de:"Die Testwoche ist vorbei: Hilf mir, das Quiz zu verbessern.",es:"Se acabó la semana de prueba: ayúdame a mejorar el quiz."}};
 function avisBtn(){const t=ymd(new Date()),l=LANG||"fr";if(t<AVIS.du||t>AVIS.au)return"";return`<a class="btn avisbtn" href="avis/">${AVIS.txt[l]||AVIS.txt.fr}</a><p class="hint avishint">${AVIS.sub[l]||AVIS.sub.fr}</p>`}
 // Écran de fin, version hiérarchisée (Gilles 27/11) : score → série / mes scores → place → partager → classement → la suite
 const FIN={
