@@ -230,6 +230,7 @@ body.joueur #lbTop{margin-left:0}
 .lbh{text-align:center;font:900 1.25rem var(--display);margin:6px 0 0}
 .played #yd,.welcome:not(.first) #go1{width:auto;display:block;margin-inline:auto;padding-inline:32px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stempty{text-align:center;padding:8px 0}.stnever{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:1.3rem;text-transform:uppercase;margin:6px 0 4px}
 </style>
 
 <div class="wrap">
@@ -1143,7 +1144,8 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
   return tabsHTML(tab)+`<ol class="board full" id="bfull">${B.rows.map(o=>liRow(o)).join("")}</ol><div class="blinks"><button class="lnk seeall" data-top>↑ ${T.bTop}</button><button class="lnk seeall" data-short>${T.bLess}</button></div>`;
 }
 async function wireBoard(host,tab,myPts,full){
-  if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`; // onglet « Mes scores » (Gilles 27/11)
+  if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;
+    const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
   host.innerHTML=full?boardFull(tab,B):boardBody(tab,B);
@@ -1192,10 +1194,10 @@ function noQuiz(){ // pas de quiz ce jour-là : « Jouer au quiz de vendredi » 
 }
 // --- Mes scores : historique des quiz du jour, gardé sur le téléphone (Gilles 27/11) ---
 const STX={
-fr:{title:"Mes scores",btn:"Mes scores",played:"Quiz joués",avg:"Score moyen",best:"Meilleur score",streak:"Série",days:n=>n>1?"jours":"jour",last:"Mes derniers quiz",empty:"Joue ton premier quiz pour voir tes scores ici.",home:n=>`🔥 Série : ${n} jour${n>1?"s":""} de suite`,note:"Le week‑end ne casse pas la série."},
-en:{title:"My scores",btn:"My scores",played:"Quizzes played",avg:"Average score",best:"Best score",streak:"Streak",days:n=>n>1?"days":"day",last:"My last quizzes",empty:"Play your first quiz to see your scores here.",home:n=>`🔥 Streak: ${n} day${n>1?"s":""} in a row`,note:"Weekends don’t break your streak."},
-de:{title:"Meine Punkte",btn:"Meine Punkte",played:"Gespielte Quiz",avg:"Durchschnitt",best:"Bestes Ergebnis",streak:"Serie",days:n=>n>1?"Tage":"Tag",last:"Meine letzten Quiz",empty:"Spiel dein erstes Quiz, um hier deine Punkte zu sehen.",home:n=>`🔥 Serie: ${n} Tag${n>1?"e":""} in Folge`,note:"Das Wochenende unterbricht die Serie nicht."},
-es:{title:"Mis puntos",btn:"Mis puntos",played:"Quizzes jugados",avg:"Media",best:"Mejor puntuación",streak:"Racha",days:n=>n>1?"días":"día",last:"Mis últimos quizzes",empty:"Juega tu primer quiz para ver aquí tus puntos.",home:n=>`🔥 Racha: ${n} día${n>1?"s":""} seguido${n>1?"s":""}`,note:"El fin de semana no rompe la racha."}};
+fr:{title:"Mes scores",btn:"Mes scores",played:"Quiz joués",avg:"Score moyen",best:"Meilleur score",streak:"Série",days:n=>n>1?"jours":"jour",last:"Mes derniers quiz",never:"Tu n’as pas encore joué.",today:"Jouer au quiz du jour",empty:"Joue ton premier quiz pour voir tes scores ici.",home:n=>`🔥 Série : ${n} jour${n>1?"s":""} de suite`,note:"Le week‑end ne casse pas la série."},
+en:{title:"My scores",btn:"My scores",played:"Quizzes played",avg:"Average score",best:"Best score",streak:"Streak",days:n=>n>1?"days":"day",last:"My last quizzes",never:"You haven’t played yet.",today:"Play today’s quiz",empty:"Play your first quiz to see your scores here.",home:n=>`🔥 Streak: ${n} day${n>1?"s":""} in a row`,note:"Weekends don’t break your streak."},
+de:{title:"Meine Punkte",btn:"Meine Punkte",played:"Gespielte Quiz",avg:"Durchschnitt",best:"Bestes Ergebnis",streak:"Serie",days:n=>n>1?"Tage":"Tag",last:"Meine letzten Quiz",never:"Du hast noch nicht gespielt.",today:"Das heutige Quiz spielen",empty:"Spiel dein erstes Quiz, um hier deine Punkte zu sehen.",home:n=>`🔥 Serie: ${n} Tag${n>1?"e":""} in Folge`,note:"Das Wochenende unterbricht die Serie nicht."},
+es:{title:"Mis puntos",btn:"Mis puntos",played:"Quizzes jugados",avg:"Media",best:"Mejor puntuación",streak:"Racha",days:n=>n>1?"días":"día",last:"Mis últimos quizzes",never:"Todavía no has jugado.",today:"Jugar al quiz de hoy",empty:"Juega tu primer quiz para ver aquí tus puntos.",home:n=>`🔥 Racha: ${n} día${n>1?"s":""} seguido${n>1?"s":""}`,note:"El fin de semana no rompe la racha."}};
 function statsData(){
   const seen=new Set(),list=[];
   for(const g of histLoad()){if(!g.quiz||seen.has(g.quiz))continue;seen.add(g.quiz);
@@ -1214,7 +1216,9 @@ function statsHTML(){
     return `<div class="bar${x.quiz===today?" cur":""}"><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
-      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p>`:`<p class="hint">${S.empty}</p>`}`;
+      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
+      const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
+      return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
 
 function homePlayed(g){
