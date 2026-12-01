@@ -1098,7 +1098,14 @@ async function storyBlob(o){
   const x0=(W-bw-sw)/2;x.fillStyle=YE;x.fillRect(x0-20,1150,bw+sw+40,95);x.fillStyle=MAG;x.textAlign="left";x.font="900 300px Archivo, sans-serif";x.fillText(big,x0,1225);x.font="900 120px Archivo, sans-serif";x.fillText(small,x0+bw,1225);
   x.textAlign="center";x.fillStyle=v("--muted")||"#6E6573";x.font="700 38px 'JetBrains Mono', monospace";x.fillText(T.storyRes(o.n,o.total),W/2,1350);
   const sq=100,gap=24,gw=o.results.length*sq+(o.results.length-1)*gap;o.results.forEach((r,i)=>{x.fillStyle=r.ok?"#2ECC71":"#FF3B3B";const xx=(W-gw)/2+i*(sq+gap);x.beginPath();x.roundRect?x.roundRect(xx,1400,sq,sq,16):x.rect(xx,1400,sq,sq);x.fill()});
-  return await new Promise(r=>c.toBlob(r,"image/png"));
+  // mise en scène story (Gilles, 01/12) : la carte aux coins arrondis sur un fond flouté et assombri
+  const S=document.createElement("canvas");S.width=W;S.height=H;const s=S.getContext("2d");
+  s.fillStyle="#141018";s.fillRect(0,0,W,H);
+  try{s.filter="blur(36px) brightness(.2)";s.drawImage(c,-80,-140,W+160,H+280);s.filter="none"}catch{}
+  const cy=150,ch=1620,cw=972,chh=Math.round(ch*cw/W),cx0=(W-cw)/2,cy0=Math.round((H-chh)/2),rad=88;
+  s.save();s.shadowColor="rgba(0,0,0,.45)";s.shadowBlur=60;s.shadowOffsetY=18;s.fillStyle="#fff";s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.fill();s.restore();
+  s.save();s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.clip();s.drawImage(c,0,cy,W,ch,cx0,cy0,cw,chh);s.restore();
+  return await new Promise(r=>S.toBlob(r,"image/png"));
 }
 async function shareStory(o){
   const msg=$("#igmsg"),img=$("#igimg");msg.hidden=true;
