@@ -401,7 +401,7 @@ async function geoQuestion(q,host,finish){
     const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
     if(isPoint){
       answered=true;const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
-      svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="8" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?"var(--cyan)":"var(--magenta)"}" stroke="#fff" stroke-width="2"/>`;
+      svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="${Math.max(10,Math.abs(proj([q.lon+q.rayon_km/(111.32*Math.cos(q.lat*Math.PI/180)),q.lat])[0]-tx))}" fill="var(--cyan)" fill-opacity=".15" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="${ok?"var(--cyan)":"var(--magenta)"}" stroke="var(--ink)" stroke-width="2.5"/>`;
       finish(ok,ok?1:Math.max(0,1-d/(q.rayon_km*5)),T.youWere(q.lieu||q.place.split(" (")[0],d));
     }else{
       const hit=e.target.closest("path[data-id]");if(!hit)return;answered=true;
@@ -835,7 +835,7 @@ function render(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
     svg.onclick=e=>{if(answered)return;answered=true;
       const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
       const [lon,lat]=toLL(p.x,p.y),dist=km(lat,lon,q.lat,q.lon),ok=dist<=150,[tx,ty]=px(q.lon,q.lat);
-      $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="8" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?'var(--cyan)':'var(--magenta)'}" stroke="var(--surface)" stroke-width="2"/>`;
+      $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?'var(--cyan)':'var(--magenta)'}" stroke="var(--surface)" stroke-width="2"/>`;
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
   }
   if(q.type==="slider"){
