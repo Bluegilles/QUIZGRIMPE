@@ -285,13 +285,13 @@ function rangeScore(q,a,b){ // écart = moitié de la largeur + distance jusqu'a
 function armSkip(b,lab,sure,go){if(b)b.onclick=go}
 // --- « Mot à compléter » : une rangée, des lettres données, on remplit les trous (Gilles 27/11, remplace le mot caché à la Wordle) ---
 const CPL={fr:{q:{grimpeur:"Complète le nom de ce grimpeur.",lieu:"Complète le nom de ce site d’escalade.",grimpeuse:"Complète le nom de cette grimpeuse.",falaise:"Complète le nom de cette falaise.",site:"Complète le nom de ce site.",voie:"Complète le nom de cette voie.",bloc:"Complète le nom de ce bloc.",marque:"Complète le nom de cette marque."},def:"Complète ce mot.",
-  rule:"3 essais · chaque lettre révélée coûte 20 pts",left:n=>n>1?`Raté ! Plus que ${n} essais.`:"Raté ! Dernier essai.",rev:"Révéler une lettre"},
+  rule:"3 essais · chaque essai raté ou lettre révélée coûte 20 pts",left:n=>n>1?`Raté ! −20 pts. Plus que ${n} essais.`:"Raté ! −20 pts. Dernier essai.",miss:n=>`${n} essai${n>1?"s":""} raté${n>1?"s":""}.`,rev:"Révéler une lettre"},
  en:{q:{grimpeur:"Complete this climber’s name.",lieu:"Complete the name of this climbing area.",grimpeuse:"Complete this climber’s name.",falaise:"Complete the name of this crag.",site:"Complete the name of this area.",voie:"Complete the name of this route.",bloc:"Complete the name of this boulder.",marque:"Complete the name of this brand."},def:"Complete the word.",
-  rule:"3 tries · each revealed letter costs 20 pts",left:n=>n>1?`Wrong! ${n} tries left.`:"Wrong! Last try.",rev:"Reveal a letter"},
+  rule:"3 tries · each wrong try or revealed letter costs 20 pts",left:n=>n>1?`Wrong! −20 pts. ${n} tries left.`:"Wrong! −20 pts. Last try.",miss:n=>`${n} wrong ${n>1?"tries":"try"}.`,rev:"Reveal a letter"},
  de:{q:{grimpeur:"Ergänze den Namen dieses Kletterers.",grimpeuse:"Ergänze den Namen dieser Kletterin.",lieu:"Ergänze den Namen dieses Klettergebiets.",falaise:"Ergänze den Namen dieses Klettergebiets.",site:"Ergänze den Namen dieses Klettergebiets.",voie:"Ergänze den Namen dieser Route.",bloc:"Ergänze den Namen dieses Boulders.",marque:"Ergänze den Namen dieser Marke."},def:"Ergänze das Wort.",
-  rule:"3 Versuche · jeder aufgedeckte Buchstabe kostet 20 Pkt.",left:n=>n>1?`Falsch! Noch ${n} Versuche.`:"Falsch! Letzter Versuch.",rev:"Buchstaben aufdecken"},
+  rule:"3 Versuche · jeder Fehlversuch und jeder aufgedeckte Buchstabe kostet 20 Pkt.",left:n=>n>1?`Falsch! −20 Pkt. Noch ${n} Versuche.`:"Falsch! −20 Pkt. Letzter Versuch.",miss:n=>`${n} Fehlversuch${n>1?"e":""}.`,rev:"Buchstaben aufdecken"},
  es:{q:{grimpeur:"Completa el nombre de este escalador.",grimpeuse:"Completa el nombre de esta escaladora.",lieu:"Completa el nombre de esta zona de escalada.",falaise:"Completa el nombre de esta zona de escalada.",site:"Completa el nombre de esta zona de escalada.",voie:"Completa el nombre de esta vía.",bloc:"Completa el nombre de este bloque.",marque:"Completa el nombre de esta marca."},def:"Completa la palabra.",
-  rule:"3 intentos · cada letra revelada cuesta 20 pts",left:n=>n>1?`¡Fallo! Te quedan ${n} intentos.`:"¡Fallo! Último intento.",rev:"Revelar una letra"}};
+  rule:"3 intentos · cada intento fallido o letra revelada cuesta 20 pts",left:n=>n>1?`¡Fallo! −20 pts. Te quedan ${n} intentos.`:"¡Fallo! −20 pts. Último intento.",miss:n=>`${n} intento${n>1?"s":""} fallido${n>1?"s":""}.`,rev:"Revelar una letra"}};
 function completeGame(q,host,finish){
   const Lx=I18N[LANG||"fr"],C=CPL[LANG]||CPL.fr,W=q.word,N=W.length,brk=wordBreaks(q);
   const known=Array(N).fill(false);
@@ -307,7 +307,8 @@ function completeGame(q,host,finish){
     kb.innerHTML=Lx.kb.map(l=>`<div>${[...l].map(k=>`<button type="button" class="mo-key ${k==="⌫"?"wide":""}" data-k="${k}" aria-label="${k==="⌫"?Lx.erase:k}">${k}</button>`).join("")}</div>`).join("");
     kb.querySelectorAll(".mo-key").forEach(x=>x.onclick=()=>press(x.dataset.k));rev.disabled=over||blanks().length<=1}
   const end=(ok)=>{over=true;rev.remove();const s=host.querySelector("[data-cskip]");if(s)s.remove();draw();
-    finish(ok,ok?Math.max(.1,1-.2*reveals):0,ok?(reveals?Lx.moRevd(reveals):""):Lx.moWas(q.reponse||W))};
+    const miss=3-tries; // chaque essai raté coûte 20 pts, comme une lettre révélée (Gilles, 01/12)
+    finish(ok,ok?Math.max(.1,1-.2*reveals-.2*miss):0,ok?[miss?C.miss(miss):"",reveals?Lx.moRevd(reveals):""].filter(Boolean).join(" "):Lx.moWas(q.reponse||W))};
   function check(){const b=blanks();if(b.every((i,k)=>typed[k]===W[i]))return end(true);
     tries--;row.classList.add("shake");setTimeout(()=>row.classList.remove("shake"),400);
     if(!tries)return end(false);msg.textContent=C.left(tries);typed=[];cursor=0;busy=false;draw()}
