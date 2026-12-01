@@ -1101,7 +1101,7 @@ async function storyBlob(o){
   // mise en scène story (Gilles, 01/12) : la carte aux coins arrondis sur un fond flouté et assombri
   const S=document.createElement("canvas");S.width=W;S.height=H;const s=S.getContext("2d");
   s.fillStyle="#141018";s.fillRect(0,0,W,H);
-  try{s.filter="blur(36px) brightness(.2)";s.drawImage(c,-80,-140,W+160,H+280);s.filter="none"}catch{}
+  try{s.filter="blur(8px) brightness(.17)";s.drawImage(c,-12,-21,W+24,H+42);s.filter="none"}catch{}
   const cy=150,ch=1620,cw=972,chh=Math.round(ch*cw/W),cx0=(W-cw)/2,cy0=Math.round((H-chh)/2),rad=88;
   s.save();s.shadowColor="rgba(0,0,0,.45)";s.shadowBlur=60;s.shadowOffsetY=18;s.fillStyle="#fff";s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.fill();s.restore();
   s.save();s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.clip();s.drawImage(c,0,cy,W,ch,cx0,cy0,cw,chh);s.restore();
