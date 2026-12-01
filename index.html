@@ -475,7 +475,7 @@ const BANK={
 };
 // ================= Langues (FR, EN, DE, ES) =================
 const I18N={
-fr:{loc:"fr-FR",horsClos:"Hors classement : les classements de la semaine sont clos.",horsCl:"Hors classement : ce quiz est terminé, le suivant est sorti.",bEmpty:"Personne n’a encore joué. Sois le premier !",bErr:"Classement indisponible pour le moment.",bAll:"Voir tout le classement",bTop:"Top",bLess:"Réduire le classement",lbBtn:"Leaderboard",boards:"Classements",bDay:"Du jour",bMonth:"Du mois",bEver:"Depuis le début",bYou:"Toi",bYourRank:r=>`Tu es ${r}ᵉ`,bPts:"pts",bDemo:"Maquette : les joueurs et les scores sont inventés.",bBack:"Retour",bPseudo:"Choisis ton pseudo pour apparaître dans les classements.",name:"Français",daily:"Quiz du jour · 5",all:"Tester les 14 formats",bank:"Quiz au hasard · banque",bankLabel:"Banque",prev:"Jour précédent",next:"Jour suivant",
+fr:{horsPs:"Hors classement : ce pseudo a déjà un score pour ce quiz.",loc:"fr-FR",horsClos:"Hors classement : les classements de la semaine sont clos.",horsCl:"Hors classement : ce quiz est terminé, le suivant est sorti.",bEmpty:"Personne n’a encore joué. Sois le premier !",bErr:"Classement indisponible pour le moment.",bAll:"Voir tout le classement",bTop:"Top",bLess:"Réduire le classement",lbBtn:"Leaderboard",boards:"Classements",bDay:"Du jour",bMonth:"Du mois",bEver:"Depuis le début",bYou:"Toi",bYourRank:r=>`Tu es ${r}ᵉ`,bPts:"pts",bDemo:"Maquette : les joueurs et les scores sont inventés.",bBack:"Retour",bPseudo:"Choisis ton pseudo pour apparaître dans les classements.",name:"Français",daily:"Quiz du jour · 5",all:"Tester les 14 formats",bank:"Quiz au hasard · banque",bankLabel:"Banque",prev:"Jour précédent",next:"Jour suivant",
  labels:{choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"},spotHint:"Touche la bonne personne sur la photo.",spotMiss:"Raté ! La bonne personne est entourée.",spotHintN:"Touche la ou les bonnes personnes (touche à nouveau pour enlever), puis valide.",spotMissN:"En bleu, les bonnes réponses ; en rouge, les erreurs.",
  validate:"Valider",yes:"Vrai",no:"Faux",yourAnswer:"Ta réponse",typeName:"Tape le nom",tryAgain:"Non, essaie encore",clueNext:"Indice suivant",
  cluePts:p=>`${p} pts en jeu · chaque indice −20 · une erreur dévoile l’indice suivant`,mapLoading:"Chargement de la carte…",mapFail:"La carte n’a pas pu se charger.",
@@ -492,7 +492,7 @@ fr:{loc:"fr-FR",horsClos:"Hors classement : les classements de la semaine sont c
  streak:n=>`🔥 ${n} jours de suite`,newIn:(h,m)=>`Nouveau quiz dans ${h} h ${m} min.`,storyBy:"par Bluegilles",storyRes:(n,t)=>`RÉSULTAT · ${n}/${t} BONNES RÉPONSES`,
  storySaved:"Image enregistrée : ajoute-la à ta story Instagram.",storyPress:"Appuie longuement sur l’image pour l’enregistrer, puis ajoute-la à ta story.",storyAlt:"Image de ton score à partager en story",
  pick:"Choisis ta langue",qNote:""},
-en:{loc:"en-GB",horsClos:"Not ranked: this week’s leaderboards are closed.",horsCl:"Not ranked: this quiz is over, the next one is out.",bEmpty:"Nobody has played yet. Be the first!",bErr:"Leaderboard unavailable right now.",bAll:"See the full leaderboard",bTop:"Top",bLess:"Collapse",lbBtn:"Leaderboard",boards:"Leaderboards",bDay:"Today",bMonth:"This month",bEver:"All time",bYou:"You",bYourRank:r=>`You are #${r}`,bPts:"pts",bDemo:"Mock-up: players and scores are made up.",bBack:"Back",bPseudo:"Choose a nickname to appear on the leaderboards.",name:"English",daily:"Daily quiz · 5",all:"Try all 14 formats",bank:"Random quiz · bank",bankLabel:"Bank",prev:"Previous day",next:"Next day",
+en:{horsPs:"Not ranked: this nickname already has a score for this quiz.",loc:"en-GB",horsClos:"Not ranked: this week’s leaderboards are closed.",horsCl:"Not ranked: this quiz is over, the next one is out.",bEmpty:"Nobody has played yet. Be the first!",bErr:"Leaderboard unavailable right now.",bAll:"See the full leaderboard",bTop:"Top",bLess:"Collapse",lbBtn:"Leaderboard",boards:"Leaderboards",bDay:"Today",bMonth:"This month",bEver:"All time",bYou:"You",bYourRank:r=>`You are #${r}`,bPts:"pts",bDemo:"Mock-up: players and scores are made up.",bBack:"Back",bPseudo:"Choose a nickname to appear on the leaderboards.",name:"English",daily:"Daily quiz · 5",all:"Try all 14 formats",bank:"Random quiz · bank",bankLabel:"Bank",prev:"Previous day",next:"Next day",
  labels:{choice:"Single choice",multi:"Multiple choice",tf:"True or false",odd:"Odd one out",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",reveal:"Reveal · 20 s",clues:"Clue by clue",letters:"Unscramble",motus:"Fill in the word",text:"Free answer",spot:"In the photo",zoom:"Zoom out"},spotHint:"Tap the right person in the photo.",spotMiss:"Missed! The right person is circled.",spotHintN:"Tap every right person (tap again to remove), then confirm.",spotMissN:"Blue: right answers; red: mistakes.",
  validate:"Submit",yes:"True",no:"False",yourAnswer:"Your answer",typeName:"Type the name",tryAgain:"No, try again",clueNext:"Next clue",
  cluePts:p=>`${p} pts at stake · each clue −20 · a wrong guess reveals the next clue`,mapLoading:"Loading map…",mapFail:"The map couldn’t load.",
@@ -509,7 +509,7 @@ en:{loc:"en-GB",horsClos:"Not ranked: this week’s leaderboards are closed.",ho
  streak:n=>`🔥 ${n} days in a row`,newIn:(h,m)=>`New quiz in ${h} h ${m} min.`,storyBy:"by Bluegilles",storyRes:(n,t)=>`RESULT · ${n}/${t} CORRECT ANSWERS`,
  storySaved:"Image saved: add it to your Instagram story.",storyPress:"Press and hold the image to save it, then add it to your story.",storyAlt:"Image of your score to share in a story",
  pick:"Choose your language",qNote:"Questions are still in French for now."},
-de:{loc:"de-DE",horsClos:"Außer Wertung: die Ranglisten dieser Woche sind abgeschlossen.",horsCl:"Außer Wertung: dieses Quiz ist vorbei, das nächste ist da.",bEmpty:"Noch hat niemand gespielt. Sei der Erste!",bErr:"Rangliste gerade nicht verfügbar.",bAll:"Ganze Rangliste ansehen",bTop:"Top",bLess:"Einklappen",lbBtn:"Rangliste",boards:"Ranglisten",bDay:"Heute",bMonth:"Dieser Monat",bEver:"Gesamt",bYou:"Du",bYourRank:r=>`Du bist auf Platz ${r}`,bPts:"Pkt.",bDemo:"Entwurf: Spieler und Ergebnisse sind erfunden.",bBack:"Zurück",bPseudo:"Wähle einen Spitznamen, um in den Ranglisten zu erscheinen.",name:"Deutsch",daily:"Quiz des Tages · 5",all:"Alle 14 Formate testen",bank:"Zufallsquiz · Fragenpool",bankLabel:"Fragenpool",prev:"Vorheriger Tag",next:"Nächster Tag",
+de:{horsPs:"Außer Wertung: dieser Spielername hat für dieses Quiz schon eine Punktzahl.",loc:"de-DE",horsClos:"Außer Wertung: die Ranglisten dieser Woche sind abgeschlossen.",horsCl:"Außer Wertung: dieses Quiz ist vorbei, das nächste ist da.",bEmpty:"Noch hat niemand gespielt. Sei der Erste!",bErr:"Rangliste gerade nicht verfügbar.",bAll:"Ganze Rangliste ansehen",bTop:"Top",bLess:"Einklappen",lbBtn:"Rangliste",boards:"Ranglisten",bDay:"Heute",bMonth:"Dieser Monat",bEver:"Gesamt",bYou:"Du",bYourRank:r=>`Du bist auf Platz ${r}`,bPts:"Pkt.",bDemo:"Entwurf: Spieler und Ergebnisse sind erfunden.",bBack:"Zurück",bPseudo:"Wähle einen Spitznamen, um in den Ranglisten zu erscheinen.",name:"Deutsch",daily:"Quiz des Tages · 5",all:"Alle 14 Formate testen",bank:"Zufallsquiz · Fragenpool",bankLabel:"Fragenpool",prev:"Vorheriger Tag",next:"Nächster Tag",
  labels:{choice:"Einzelauswahl",multi:"Mehrfachauswahl",tf:"Richtig oder falsch",odd:"Was passt nicht?",map:"Karte",slider:"Schieberegler",range:"Spanne",order:"In die richtige Reihenfolge",pairs:"Paare verbinden",reveal:"Enthüllung · 20 s",clues:"Hinweis für Hinweis",letters:"Buchstabensalat",motus:"Wort ergänzen",text:"Freie Antwort",spot:"Auf dem Foto",zoom:"Auszoomen"},spotHint:"Tippe auf die richtige Person.",spotMiss:"Daneben! Die richtige Person ist eingekreist.",spotHintN:"Tippe alle richtigen Personen an (nochmal tippen zum Entfernen), dann bestätigen.",spotMissN:"Blau: richtig; rot: falsch.",
  validate:"Bestätigen",yes:"Richtig",no:"Falsch",yourAnswer:"Deine Antwort",typeName:"Gib den Namen ein",tryAgain:"Nein, versuch’s nochmal",clueNext:"Nächster Hinweis",
  cluePts:p=>`${p} Pkt. im Spiel · jeder Hinweis −20 · ein Fehler zeigt den nächsten Hinweis`,mapLoading:"Karte wird geladen…",mapFail:"Die Karte konnte nicht geladen werden.",
@@ -526,7 +526,7 @@ de:{loc:"de-DE",horsClos:"Außer Wertung: die Ranglisten dieser Woche sind abges
  streak:n=>`🔥 ${n} Tage in Folge`,newIn:(h,m)=>`Neues Quiz in ${h} Std. ${m} Min.`,storyBy:"von Bluegilles",storyRes:(n,t)=>`ERGEBNIS · ${n}/${t} RICHTIGE ANTWORTEN`,
  storySaved:"Bild gespeichert: füge es deiner Instagram‑Story hinzu.",storyPress:"Halte das Bild gedrückt, um es zu speichern, und füge es dann deiner Story hinzu.",storyAlt:"Bild deines Ergebnisses für die Story",
  pick:"Wähle deine Sprache",qNote:"Die Fragen sind vorerst noch auf Französisch."},
-es:{loc:"es-ES",horsClos:"Fuera de clasificación: las clasificaciones de esta semana están cerradas.",horsCl:"Fuera de clasificación: este quiz terminó, ya salió el siguiente.",bEmpty:"Nadie ha jugado aún. ¡Sé el primero!",bErr:"Clasificación no disponible ahora.",bAll:"Ver la clasificación completa",bTop:"Top",bLess:"Reducir",lbBtn:"Clasificación",boards:"Clasificaciones",bDay:"Hoy",bMonth:"Este mes",bEver:"Histórico",bYou:"Tú",bYourRank:r=>`Estás en el puesto ${r}`,bPts:"pts",bDemo:"Maqueta: los jugadores y las puntuaciones son inventados.",bBack:"Volver",bPseudo:"Elige un apodo para aparecer en las clasificaciones.",name:"Español",daily:"Quiz del día · 5",all:"Probar los 14 formatos",bank:"Quiz aleatorio · banco",bankLabel:"Banco",prev:"Día anterior",next:"Día siguiente",
+es:{horsPs:"Fuera de clasificación: este apodo ya tiene una puntuación en este quiz.",loc:"es-ES",horsClos:"Fuera de clasificación: las clasificaciones de esta semana están cerradas.",horsCl:"Fuera de clasificación: este quiz terminó, ya salió el siguiente.",bEmpty:"Nadie ha jugado aún. ¡Sé el primero!",bErr:"Clasificación no disponible ahora.",bAll:"Ver la clasificación completa",bTop:"Top",bLess:"Reducir",lbBtn:"Clasificación",boards:"Clasificaciones",bDay:"Hoy",bMonth:"Este mes",bEver:"Histórico",bYou:"Tú",bYourRank:r=>`Estás en el puesto ${r}`,bPts:"pts",bDemo:"Maqueta: los jugadores y las puntuaciones son inventados.",bBack:"Volver",bPseudo:"Elige un apodo para aparecer en las clasificaciones.",name:"Español",daily:"Quiz del día · 5",all:"Probar los 14 formatos",bank:"Quiz aleatorio · banco",bankLabel:"Banco",prev:"Día anterior",next:"Día siguiente",
  labels:{choice:"Respuesta única",multi:"Respuesta múltiple",tf:"Verdadero o falso",odd:"El intruso",map:"Mapa",slider:"Deslizador",range:"Horquilla",order:"Ordenar",pairs:"Unir parejas",reveal:"Revelación · 20 s",clues:"Pista a pista",letters:"Letras desordenadas",motus:"Completa la palabra",text:"Respuesta libre",spot:"En la foto",zoom:"Zoom atrás"},spotHint:"Toca a la persona correcta en la foto.",spotMiss:"¡Fallo! La persona correcta está rodeada.",spotHintN:"Toca a todas las personas correctas (vuelve a tocar para quitar) y valida.",spotMissN:"En azul, las correctas; en rojo, los errores.",
  validate:"Validar",yes:"Verdadero",no:"Falso",yourAnswer:"Tu respuesta",typeName:"Escribe el nombre",tryAgain:"No, inténtalo de nuevo",clueNext:"Siguiente pista",
  cluePts:p=>`${p} pts en juego · cada pista −20 · un error muestra la siguiente pista`,mapLoading:"Cargando el mapa…",mapFail:"No se pudo cargar el mapa.",
@@ -682,7 +682,7 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   $("#next").disabled=JOUEUR&&dayOffset>=0;
   $("#mDaily").setAttribute("aria-pressed",mode==="daily");$("#mAll").setAttribute("aria-pressed",mode==="all");$("#mBank").setAttribute("aria-pressed",mode==="bank");
   if(mode==="bank")$("#dlabel").textContent=T.bankLabel;
-  qs=buildQuiz();idx=0;results=[];
+  qs=buildQuiz();idx=0;results=[];T0=null;
   if(mode==="all"){render();return}
   if(mode==="daily"&&!qs.length&&LANG){noQuiz();return}
   if(!LANG){
@@ -710,7 +710,8 @@ function rope(){$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(re
 function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
 
-function render(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
+let T0=null; // début de la partie (durée envoyée avec le score, 01/12)
+function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   rope();
   if(idx>=qs.length)return end();
   if(ecOn()){const qd=ymd(currentDate()),e=ecGet();
@@ -1058,6 +1059,7 @@ function end(noRec){
     <p class="endres">${T.result(n,qs.length)}</p>
     <div class="grid">${grid}</div></div>
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
+    <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
     <p class="endrank" id="rank"></p><div id="pseudohost"></div>${avisBtn()}
     <p class="sharelab">${F.share}</p><div class="shares2"><button class="btn" id="ig">${F.ig}</button><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${F.wa}</a></div>
@@ -1069,7 +1071,7 @@ function end(noRec){
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt});
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
-  if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];render()};
+  if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
   $("#lb").onclick=()=>showBoards("day",pts,()=>end(true));
   const t=new Date(),m=new Date(t);m.setHours(24,0,0,0);
   if(mode!=="bank")$("#cd").textContent=cdText();
@@ -1114,7 +1116,12 @@ function clos(quiz){return !!CLOTURE[quiz]&&ymd(new Date())>=CLOTURE[quiz]}
 function enClassement(quiz){ // un quiz compte pour le classement jusqu'à la sortie du quiz suivant (Gilles, 20/11)
   if(clos(quiz))return false;if(!PROG)return true;const nx=Object.keys(PROG).sort().find(k=>k>quiz);return !nx||ymd(new Date())<nx}
 function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p||!enClassement(quiz))return;
-  sbCall("scores",{device:d,pseudo:p,quiz,jour:ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))}).then(()=>{LB={}}).catch(()=>{})}
+  const row={device:d,pseudo:p,quiz,jour:ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))};
+  if(T0){const s=Math.round((Date.now()-T0)/1000);if(s>=0&&s<36000)row.duree=s}
+  const refus=async r=>{if(r.ok)return;const t=await r.text().catch(()=>"");
+    if(/duree/.test(t)&&row.duree!=null){delete row.duree;return sbCall("scores",row).then(refus)} // base pas encore mise à jour
+    if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
+  sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
 let LB={}; // cache des classements, vidé après chaque score envoyé
 function boardDate(){const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
 function periode(tab){const t=new Date(),f=ymd(t),q=ymd(boardDate());if(tab==="week"){const l=new Date(q+"T12:00:00");l.setDate(l.getDate()-((l.getDay()+6)%7));return[ymd(l),f]}return tab==="day"?[q,q]:tab==="month"?[f.slice(0,8)+"01",f]:["2026-01-01",f]}
@@ -1145,7 +1152,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
 }
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;
-    const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
+    const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
   host.innerHTML=full?boardFull(tab,B):boardBody(tab,B);
@@ -1190,7 +1197,7 @@ function noQuiz(){ // pas de quiz ce jour-là : « Jouer au quiz de vendredi » 
   const nd=nx?new Date(nx+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):"";
   $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${P.noQuiz}</h2>${nx?`<p class="hint">${P.nextOn(nd)}</p>`:""}${btn?`<button class="btn" id="yd">${btn.label}</button>`:""}${k0<0?`${(()=>{const fd=new Date();fd.setDate(fd.getDate()+k0);return clos(ymd(fd))?`<p class="hint">${T.horsClos}</p>`:""})()}<h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>`:""}</section>`;
   if(k0<0){wireBoard($("#hb"),"day",null,false);$("#lbTop").hidden=true}
-  if(btn)$("#yd").onclick=()=>{mode="daily";dayOffset=btn.k;hasardK=btn.label===T.randomQuiz?btn.k:null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];render()}else start()};
+  if(btn)$("#yd").onclick=()=>{mode="daily";dayOffset=btn.k;hasardK=btn.label===T.randomQuiz?btn.k:null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render()}else start()};
 }
 // --- Mes scores : historique des quiz du jour, gardé sur le téléphone (Gilles 27/11) ---
 const STX={
@@ -1231,7 +1238,7 @@ function homePlayed(g){
   $("#stage").innerHTML=`<section class="card boards played"><h2 class="q">${hi}</h2><p class="hint">${dayOffset<0?P.doneDay(dayName(),gs):P.done(gs)}</p>${avisBtn()}
     <h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>${nq?`<button class="btn" id="yd">${nq.label}</button>`:""}<p class="hint" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
   wireBoard($("#hb"),"day",g.pts??g.score,false);$("#lbTop").hidden=true; // on est déjà sur le classement
-  if(nq)$("#yd").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];render()};
+  if(nq)$("#yd").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
   const t=new Date(),m=new Date(t);m.setHours(24,0,0,0);
   const nx=PROG?Object.keys(PROG).sort().find(k=>k>ymd(t)):null; // prochain quiz : demain → compte à rebours, plus tard → sa date
   $("#cd").textContent=cdText();
