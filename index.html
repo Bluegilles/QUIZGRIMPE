@@ -777,7 +777,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
         marks.forEach(m=>m.el.classList.add(isOk(m)?"ok":"ko"));
         const found=q.spots.map(s=>marks.some(m=>inZ(s,m.x,m.y,r)));q.spots.forEach((s,i)=>{if(!found[i])ring(s)});
         const good=found.filter(Boolean).length,bad=marks.filter(m=>!isOk(m)).length,ok=good===q.spots.length&&!bad;w.classList.add(ok?"win":"lose");
-        done(ok,Math.max(0,(good-bad)/q.spots.length),"")};
+        done(ok,Math.max(0,(good-bad/2)/q.spots.length),"")}; // une erreur coûte la moitié d'une bonne réponse (Gilles, 02/12)
     }
   }
   if(q.type==="zoom"){
