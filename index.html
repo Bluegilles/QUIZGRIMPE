@@ -808,7 +808,8 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
         const top=w.getBoundingClientRect().top-vv.offsetTop;size(vv.height-Math.max(top,0)-below()-12,true)};
       const sched=()=>{clearTimeout(tmo);tmo=setTimeout(fit,160)};
       if(vv)vv.addEventListener("resize",sched);
-      tx.addEventListener("touchstart",pre,{passive:true});tx.addEventListener("mousedown",pre);
+      // Au relâcher du doigt (pas au toucher : iOS annule le tap si la page bouge sous le doigt), on place la photo puis on donne le focus nous-mêmes
+      tx.addEventListener("touchend",e=>{if(over||document.activeElement===tx)return;e.preventDefault();pre();tx.focus({preventScroll:true})},{passive:false});
       tx.addEventListener("focus",sched);tx.addEventListener("blur",sched)}
     const finish=ok=>{over=true;stopTimer();bg.style.transition="background-size .6s ease-out";bg.style.backgroundSize="100%";tx.disabled=true;["#zgo","#zskip"].forEach(k=>{const g=$(k);if(g)g.remove()});
       const p=pts();live.textContent=ok?`${Math.round(p*100)} pts`:"0 pts";done(ok,ok?p:0,ok?"":T.answer(q.show))};
