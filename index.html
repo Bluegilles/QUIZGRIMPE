@@ -795,17 +795,21 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     const start=()=>{timer=requestAnimationFrame(step)};if(im.complete)start();else{im.onload=start;im.onerror=start}
     // Clavier ouvert (iPhone) : la photo rétrécit pour tenir avec le champ au-dessus du clavier (retour testeur, 03/12)
     {const vv=window.visualViewport,w=im.closest(".zoomw");let tmo=0;
-      // On attend la fin de l'animation du clavier (iOS envoie des dizaines de « resize ») puis une seule transition douce (Gilles 03/12)
+      // Clavier (iPhone) — Gilles 03/12 : on rétrécit la photo AVANT l'ouverture du clavier (au toucher du champ),
+      // pour que le champ soit déjà au-dessus du clavier et qu'iOS ne fasse pas défiler la page ; ensuite, seul un petit ajustement de taille, sans défilement.
+      const ratio=()=>(im.naturalHeight/im.naturalWidth)||1,below=()=>tx.getBoundingClientRect().bottom-w.getBoundingClientRect().bottom;
+      const size=(avail,anim)=>{const mw=Math.min(w.parentElement.clientWidth,Math.max(120,avail/ratio()));if(!anim){w.style.transition="none";w.style.maxWidth=mw+"px";w.offsetWidth;w.style.transition=""}else w.style.maxWidth=mw+"px"};
+      const pre=()=>{if(!vv||over||document.activeElement===tx||vv.height<window.innerHeight-80)return;
+        document.body.style.paddingBottom=window.innerHeight+"px";window.scrollTo(0,window.scrollY+w.getBoundingClientRect().top-8);
+        size(window.innerHeight*0.52-8-below()-12,false)};
       const fit=()=>{if(!w.isConnected){vv&&vv.removeEventListener("resize",sched);return}
         const kb=vv&&document.activeElement===tx&&vv.height<window.innerHeight-80;
         if(!kb){w.style.maxWidth="";return}
-        const r=(im.naturalHeight/im.naturalWidth)||1,below=tx.getBoundingClientRect().bottom-w.getBoundingClientRect().bottom,
-          mw=Math.min(w.parentElement.clientWidth,Math.max(120,(vv.height-below-24)/r));
-        w.style.maxWidth=mw+"px";
-        const d=w.getBoundingClientRect().top-vv.offsetTop-8;if(Math.abs(d)>4)window.scrollTo({top:window.scrollY+d,behavior:"smooth"})};
+        const top=w.getBoundingClientRect().top-vv.offsetTop;size(vv.height-Math.max(top,0)-below()-12,true)};
       const sched=()=>{clearTimeout(tmo);tmo=setTimeout(fit,160)};
       if(vv)vv.addEventListener("resize",sched);
-      tx.addEventListener("focus",()=>{document.body.style.paddingBottom=window.innerHeight+"px";sched()});tx.addEventListener("blur",sched)}
+      tx.addEventListener("touchstart",pre,{passive:true});tx.addEventListener("mousedown",pre);
+      tx.addEventListener("focus",sched);tx.addEventListener("blur",sched)}
     const finish=ok=>{over=true;stopTimer();bg.style.transition="background-size .6s ease-out";bg.style.backgroundSize="100%";tx.disabled=true;["#zgo","#zskip"].forEach(k=>{const g=$(k);if(g)g.remove()});
       const p=pts();live.textContent=ok?`${Math.round(p*100)} pts`:"0 pts";done(ok,ok?p:0,ok?"":T.answer(q.show))};
     const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=nameKeys(q.accept).some(k=>closeTo(v,k.n));
