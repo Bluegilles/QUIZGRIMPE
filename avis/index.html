@@ -81,6 +81,8 @@ fr:{back:"← Retour au quiz",brand:"Le Quiz de la Grimpe",title:'Ton <mark>avis
   q3:"La difficulté, c’était…",d:["Trop facile","Bien dosée","Un peu dure","Beaucoup trop dure"],
   q4:"Ton format préféré ?",q5:"Un format que tu n’as pas aimé ou pas compris ?",fsub:"Touche 1 ou 2 images.",none:"Aucun",
   q6:"Les explications après chaque réponse, tu les lis ?",e:["Toujours","Parfois","Jamais"],
+  qA:"As-tu joué des quiz des jours précédents ?",ja:["Oui","Non","Je ne savais pas que c’était possible"],
+  qE:"Tu donnerais ton e-mail pour garder ton pseudo et ton historique, même en changeant de téléphone ?",em:["Oui","Oui, mais sans newsletter","Non"],
   q7:"Tu continuerais à jouer chaque jour ?",c:["Oui","Peut-être","Non"],
   q8:"Tu le conseillerais à un ami grimpeur ?",n0:"0 · jamais",n10:"10 · carrément",
   q9:"Une chose à changer, une idée ou un bug ?",ph9:"Dis-moi tout…",
@@ -95,6 +97,8 @@ en:{back:"← Back to the quiz",brand:"The Climbing Quiz",title:'Your <mark>feed
   q3:"The difficulty was…",d:["Too easy","Just right","A bit hard","Way too hard"],
   q4:"Your favorite format?",q5:"A format you didn’t like or didn’t get?",fsub:"Tap 1 or 2 pictures.",none:"None",
   q6:"Do you read the explanations after each answer?",e:["Always","Sometimes","Never"],
+  qA:"Have you played quizzes from previous days?",ja:["Yes","No","I didn’t know you could"],
+  qE:"Would you give your email to keep your nickname and history, even on a new phone?",em:["Yes","Yes, but no newsletter","No"],
   q7:"Would you keep playing every day?",c:["Yes","Maybe","No"],
   q8:"Would you recommend it to a climbing friend?",n0:"0 · never",n10:"10 · totally",
   q9:"One thing to change, an idea or a bug?",ph9:"Tell me everything…",
@@ -104,7 +108,9 @@ en:{back:"← Back to the quiz",brand:"The Climbing Quiz",title:'Your <mark>feed
   labels:{qcm:"Multiple choice / True or false",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",letters:"Unscramble",motus:"Hidden word",text:"Free answer",clues:"Clue by clue",spot:"In the photo",zoom:"Zoom out"}}};
 // Valeurs enregistrées en français, quelle que soit la langue, pour lire les réponses facilement.
 const FR=T.fr;
-const S={pseudo:ls.get("qg-pseudo")||"",nb:null,diff:null,pref:[],pasAime:[],expl:null,cont:null,nps:null,com:"",trad:null};
+// Semaine de test n° 2 (Gilles, 03/12) : plus de « format préféré » ; ajout jours précédents et e-mail.
+const SEM=2,DONE_KEY="qg-avis-s2";
+const S={pseudo:ls.get("qg-pseudo")||"",nb:null,jp:null,diff:null,pasAime:[],expl:null,cont:null,email:null,nps:null,com:"",trad:null};
 let sending=false,error=false,sent=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sel=(k,v)=>Array.isArray(S[k])?S[k].includes(v):S[k]===v;
@@ -112,24 +118,25 @@ const chips=(key,vals,lab)=>`<div class="chips">${vals.map((v,i)=>`<button class
 const grid=key=>{const x=T[L],dir=L==="en"?"formats/en/":"formats/";
   return `<div class="grid">${FORMATS.map(f=>`<button class="fmt" data-k="${key}" data-v="${f}" aria-pressed="${S[key].includes(f)}"><img class="th" src="${dir}${f}.jpg" alt="" loading="lazy"><span class="lb">${esc(x.labels[f])}</span></button>`).join("")}</div>`};
 const block=(n,title,body,sub)=>`<section class="q"><h2><span class="n">${n}</span><span>${title}</span></h2>${sub?`<p class="sub">${sub}</p>`:""}<div class="opt">${body}</div></section>`;
-function required(){const r=["nb","diff","pref","pasAime","expl","cont","nps"];return r.filter(k=>S[k]===null||(Array.isArray(S[k])&&!S[k].length)).length}
+function required(){const r=["nb","jp","diff","pasAime","expl","cont","email","nps"];return r.filter(k=>S[k]===null||(Array.isArray(S[k])&&!S[k].length)).length}
 function render(){
   const x=T[L];document.documentElement.lang=L;document.title=(L==="en"?"Your feedback":"Ton avis")+" · "+x.brand;
   $("#back").textContent=x.back;document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
   if(sent){$("#app").innerHTML=`<div class="done"><div class="big" aria-hidden="true">🙌</div><h2>${x.thx}</h2><p>${x.thxP}</p><a href="../">${x.thxBack}</a></div>`;return}
   const miss=required();
   $("#app").innerHTML=`<p class="brand">${x.brand}</p><h1>${x.title}</h1><p class="intro">${x.intro}</p>`+
-   (ls.get("qg-avis")?`<p class="note">${x.again}</p>`:"")+
+   (ls.get(DONE_KEY)?`<p class="note">${x.again}</p>`:"")+
    block(1,x.q1,`<input type="text" id="pseudo" maxlength="40" autocomplete="off" placeholder="${x.pseudoPh}" value="${esc(S.pseudo)}">`,x.opt)+
    block(2,x.q2,chips("nb",[1,2,3,4,5].map(String)))+
-   block(3,x.q3,chips("diff",FR.d,x.d))+
-   block(4,x.q4,grid("pref"),x.fsub)+
+   block(3,x.qA,chips("jp",FR.ja,x.ja))+
+   block(4,x.q3,chips("diff",FR.d,x.d))+
    block(5,x.q5,grid("pasAime")+`<div class="none">${chips("pasAime",["Aucun"],[x.none])}</div>`,x.fsub)+
    block(6,x.q6,chips("expl",FR.e,x.e))+
    block(7,x.q7,chips("cont",FR.c,x.c))+
-   block(8,x.q8,`<div class="nps">${[...Array(11).keys()].map(i=>`<button class="chip" data-k="nps" data-v="${i}" aria-pressed="${S.nps===String(i)}">${i}</button>`).join("")}</div><div class="npsleg"><span>${x.n0}</span><span>${x.n10}</span></div>`)+
-   block(9,x.q9,`<textarea id="com" maxlength="1000" placeholder="${x.ph9}">${esc(S.com)}</textarea>`,x.opt)+
-   (L==="en"?block(10,x.q10,chips("trad",FR.t,x.t)):"")+
+   block(8,x.qE,chips("email",FR.em,x.em))+
+   block(9,x.q8,`<div class="nps">${[...Array(11).keys()].map(i=>`<button class="chip" data-k="nps" data-v="${i}" aria-pressed="${S.nps===String(i)}">${i}</button>`).join("")}</div><div class="npsleg"><span>${x.n0}</span><span>${x.n10}</span></div>`)+
+   block(10,x.q9,`<textarea id="com" maxlength="1000" placeholder="${x.ph9}">${esc(S.com)}</textarea>`,x.opt)+
+   (L==="en"?block(11,x.q10,chips("trad",FR.t,x.t)):"")+
    `<div class="send"><button class="btn" id="go" ${miss||sending?"disabled":""}>${sending?x.sending:x.send}</button><p class="miss ${error?"err":""}" id="miss">${error?x.fail:miss?x.miss(miss):""}</p></div>`;
   $("#pseudo").oninput=e=>{S.pseudo=e.target.value};$("#com").oninput=e=>{S.com=e.target.value};
   document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
@@ -145,10 +152,14 @@ function devId(){let d=ls.get("qg-joueur");if(!d){d=crypto.randomUUID?crypto.ran
 async function submit(){
   if(sending||required())return;sending=true;error=false;render();
   const lab=a=>a.map(f=>f==="Aucun"?"Aucun":FR.labels[f].replace(/\u2011/g,"-")).join(", ");
-  const row={device:devId(),pseudo:S.pseudo.trim().slice(0,40)||null,langue:L,nb_quiz:+S.nb,difficulte:S.diff,format_prefere:lab(S.pref),format_pas_aime:lab(S.pasAime),
-    explications:S.expl,continuer:S.cont,recommande:+S.nps,commentaire:S.com.trim().slice(0,1000)||null,traduction:L==="en"?S.trad:null};
-  try{const r=await fetch(SB.url+"/rest/v1/avis_testeurs",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
-    if(!r.ok)throw r.status;sent=true;ls.set("qg-avis",new Date().toISOString())}
+  const row={device:devId(),pseudo:S.pseudo.trim().slice(0,40)||null,langue:L,nb_quiz:+S.nb,difficulte:S.diff,format_prefere:"",format_pas_aime:lab(S.pasAime),
+    explications:S.expl,continuer:S.cont,recommande:+S.nps,commentaire:S.com.trim().slice(0,1000)||null,traduction:L==="en"?S.trad:null,semaine:SEM,jours_precedents:S.jp,email_ok:S.email};
+  const post=b=>fetch(SB.url+"/rest/v1/avis_testeurs",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(b)});
+  try{let r=await post(row);
+    if(!r.ok&&r.status===400){ // colonnes de la semaine 2 absentes : on range les réponses dans le commentaire
+      const {semaine,jours_precedents,email_ok,...old}=row;
+      old.commentaire=[`[S${SEM}] jours précédents : ${S.jp} · e-mail : ${S.email}`,old.commentaire].filter(Boolean).join("\n");r=await post(old)}
+    if(!r.ok)throw r.status;sent=true;ls.set(DONE_KEY,new Date().toISOString())}
   catch(e){error=true}
   sending=false;render();window.scrollTo(0,sent?0:document.body.scrollHeight)}
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{L=b.dataset.l;ls.set("qg-langue",L);render()});
