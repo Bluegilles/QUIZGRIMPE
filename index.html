@@ -654,6 +654,11 @@ function km(a,b,c,d){const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.co
 // ================= Outils =================
 const $=s=>document.querySelector(s);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+// Noms de personnes (Gilles, 03/12) : on accepte aussi le prénom seul ou le nom seul, avec la même souplesse d'orthographe
+const PARTIC=["de","du","des","la","le","van","von","der","den","di","da","del","dos","bin","abd"];
+function nameKeys(list){const out=[];for(const a of list){const n=norm(a);out.push({a,n});const w=n.split(" ");if(w.length<2)continue;
+  if(w.length===2)out.push({a,n:w[1]+" "+w[0]});for(const t of w)if(t.length>=3&&!PARTIC.includes(t))out.push({a,n:t})}return out}
+const closeTo=(v,n)=>v===n||lev(v,n)<=(n.length>5?2:n.length>3?1:0);
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
 const shuffle=(arr,seed)=>{const r=rng(seed),a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const SIL=`<svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="58" cy="18" r="11" fill="currentColor" opacity=".35"/><path d="M50 32 L44 62 L28 90 M44 62 L60 92 M50 36 L76 10 M48 40 L24 50" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none" opacity=".35"/></svg>`;
@@ -789,7 +794,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     const start=()=>{timer=requestAnimationFrame(step)};if(im.complete)start();else{im.onload=start;im.onerror=start}
     const finish=ok=>{over=true;stopTimer();bg.style.transition="background-size .6s ease-out";bg.style.backgroundSize="100%";tx.disabled=true;["#zgo","#zskip"].forEach(k=>{const g=$(k);if(g)g.remove()});
       const p=pts();live.textContent=ok?`${Math.round(p*100)} pts`:"0 pts";done(ok,ok?p:0,ok?"":T.answer(q.show))};
-    const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=q.accept.flatMap(a=>{const w=norm(a).split(" ");return w.length===2?[w.join(" "),w[1]+" "+w[0]]:[w.join(" ")]}).some(n=>v===n||lev(v,n)<=(n.length>5?2:n.length>3?1:0));
+    const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=nameKeys(q.accept).some(k=>closeTo(v,k.n));
       if(ok){tx.value=q.show;tx.classList.add("right");finish(true)}else{wrong++;tx.value="";if(wrong>=3){tx.classList.add("wrong");finish(false)}else tx.placeholder=T.tryAgain}};
     $("#zgo").onclick=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
     armSkip($("#zskip"),T.skip,T.skipSure,()=>{if(over)return;tx.classList.add("wrong");finish(false)}); // « Passer » aussi sur le dézoom — Gilles 26/11
@@ -801,7 +806,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     const finish=ok=>{over=true;more.disabled=true;opts.forEach(o=>o.disabled=true);if(!ok&&!q.accept)opts[q.a].classList.add("right");if(q.accept){$("#cltx").disabled=true;const g=$("#clgo");if(g)g.remove()}done(ok,ok?pts():0,ok?"":T.answer(ans));for(let i=shown;i<N;i++)cl.insertAdjacentHTML("beforeend",`<li><b>${i+1}</b>${q.clues[i]}</li>`)};
     const miss=()=>{const last=shown>=N;wrong++;if(last||(q.accept?wrong>=3:wrong>=opts.length-1)){finish(false);return}reveal()};
     more.onclick=reveal;info();
-    if(q.accept){const tx=$("#cltx");const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=q.accept.some(a=>{const n=norm(a);return v===n||lev(v,n)<=(n.length>5?2:n.length>3?1:0)});
+    if(q.accept){const tx=$("#cltx");const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=nameKeys(q.accept).some(k=>closeTo(v,k.n));
       if(ok){tx.value=q.show;tx.classList.add("right");finish(true)}else{tx.value="";tx.placeholder=T.tryAgain;miss()}};$("#clgo").onclick=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}}
     else opts.forEach(b=>b.onclick=()=>{if(over)return;if(+b.dataset.i===q.a){b.classList.add("right");finish(true)}else{b.classList.add("wrong");b.disabled=true;miss()}});
   }
@@ -909,7 +914,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   if(q.type==="text"){
     const tx=$("#tx");tx.focus();
     const go=()=>{if(!tx.value.trim())return;tx.disabled=true;$("#go").remove();
-      const v=norm(tx.value),hits=q.accept.map(a=>{const n=norm(a);return{a,n,d:v===n?0:lev(v,n)}}).filter(h=>h.d<=(h.n.length>5?2:h.n.length>3?1:0)).sort((x,y)=>x.d-y.d),ok=hits.length>0;
+      const v=norm(tx.value),hits=(q.personne?nameKeys(q.accept):q.accept.map(a=>({a,n:norm(a)}))).map(({a,n})=>({a,n,d:v===n?0:lev(v,n)})).filter(h=>h.d<=(h.n.length>5?2:h.n.length>3?1:0)).sort((x,y)=>x.d-y.d),ok=hits.length>0;
       const info=ok&&q.info?q.info[hits[0].a]||"":""; // ex. 701 : qui a enchaîné le bloc cité, et quand
       if(ok&&!/exemple|example| ou | or /i.test(q.show))tx.value=q.show;tx.classList.add(ok?"right":"wrong");done(ok,ok?1:0,ok?info:T.answer(q.show))};
     $("#go").onclick=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
