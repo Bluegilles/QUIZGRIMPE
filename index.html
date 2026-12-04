@@ -262,7 +262,7 @@ body.joueur #lbTop{margin-left:0}
       <span id="dlabel"></span>
       <button id="next" aria-label="Jour suivant">›</button>
     </div>
-    <div class="hdtools"><button id="lbTop">🏆 Leaderboard</button><div class="langsel"><button id="rules" aria-label="Règles du jeu">?</button><button id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Langue"></button><div class="langmenu" id="langmenu" hidden></div></div></div>
+    <div class="hdtools"><button id="lbTop" hidden>🏆 Leaderboard</button><div class="langsel"><button id="rules" aria-label="Règles du jeu">?</button><button id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Langue"></button><div class="langmenu" id="langmenu" hidden></div></div></div>
   </header>
   <div class="modes" role="group" aria-label="Mode de jeu">
     <button id="mDaily" aria-pressed="true">Quiz du jour · 5</button>
@@ -709,7 +709,7 @@ const dayName=()=>currentDate().toLocaleDateString(T.loc,{weekday:"long"});
 let hasardK=null; // jour tiré au hasard (pour le libellé « Un quiz au hasard »)
 function quizLabel(){const P=PTXT[LANG||"fr"];return dayOffset===0?P.daily:dayOffset===hasardK?P.hasardQ:dayOffset===-1?P.veilleQ:P.dayQuiz(dayName())}
 function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
-  stopTimer();$("#lbTop").hidden=false;{const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
+  stopTimer();$("#lbTop").hidden=true;{const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
   const d=currentDate();
   $("#dlabel").textContent=d.toLocaleDateString(T.loc,{weekday:"short",day:"numeric",month:"long"});
   $("#next").disabled=JOUEUR&&dayOffset>=0;
@@ -732,9 +732,7 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
     $("#stage").innerHTML=`<section class="card welcome first"><h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}</section>`;
     form=blazeForm($("#onb"),"");$("#onb .askq").classList.add("sr");
   }else{
-    $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}${(()=>{const D=statsData(),F=FIN[LANG||"fr"];return D.n?`<p class="endstat">${D.streak?`<span>${F.serie(D.streak)}</span><span class="sep">·</span>`:""}<button class="lnk" id="ms">${F.ms}</button></p>`:""})()}<button class="chg" id="chg">${P.chg}</button></section>`;
-    if($("#ms"))$("#ms").onclick=()=>showBoards("me",null,start);
-    $("#chg").onclick=()=>{form=blazeForm($("#onb"),nm);$("#chg").remove()};
+    $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)} · ${mx().nq(qs.length)}</p></section>`;
     $("#go1").focus();
   }
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);return}PPRIS=false;pseudoSet(v)}render()};
@@ -1175,7 +1173,7 @@ function end(noRec){
     <button class="lnk" id="cp">${F.copy}</button>
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
-    ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<p class="hint" id="cd"></p></section>`;
+    ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
   if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   $("#rvb").onclick=()=>showReview(qs,results,dtxt);
@@ -1183,6 +1181,7 @@ function end(noRec){
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
   $("#lb").onclick=()=>showBoards("day",pts,()=>end(true));
+  $("#tomenu").onclick=goMenu;
   const t=new Date(),m=new Date(t);m.setHours(24,0,0,0);
   if(mode!=="bank")$("#cd").textContent=cdText();
 }
@@ -1242,6 +1241,34 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
   sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
 let LB={}; // cache des classements, vidé après chaque score envoyé
 const fmtTxt=txt=>String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`);
+// ================= Menu principal (maquette validée par Gilles, 04/12) =================
+const MX={fr:{menu:"Menu",done:"Quiz du jour terminé",doneDay:d=>`Quiz de ${d} terminé`,random:"Un ancien quiz au hasard",ever:"All time",scores:"Mes scores",lb:"Leaderboard",sel:"Touche une barre pour voir ce quiz.",review:"Revoir mes réponses",last:n=>`Mes ${n} derniers quiz`,nq:n=>`${n} questions`},
+  en:{menu:"Menu",done:"Today’s quiz done",doneDay:d=>`${d}’s quiz done`,random:"A random past quiz",ever:"All time",scores:"My scores",lb:"Leaderboard",sel:"Tap a bar to see that quiz.",review:"Review my answers",last:n=>`My last ${n} quizzes`,nq:n=>`${n} questions`},
+  de:{menu:"Menü",done:"Heutiges Quiz geschafft",doneDay:d=>`Quiz vom ${d} geschafft`,random:"Ein altes Quiz per Zufall",ever:"Gesamt",scores:"Meine Punkte",lb:"Rangliste",sel:"Tippe auf einen Balken, um das Quiz zu sehen.",review:"Meine Antworten ansehen",last:n=>`Meine letzten ${n} Quiz`,nq:n=>`${n} Fragen`},
+  es:{menu:"Menú",done:"Quiz de hoy terminado",doneDay:d=>`Quiz del ${d} terminado`,random:"Un quiz antiguo al azar",ever:"Histórico",scores:"Mis puntos",lb:"Clasificación",sel:"Toca una barra para ver ese quiz.",review:"Revisar mis respuestas",last:n=>`Mis últimos ${n} quizzes`,nq:n=>`${n} preguntas`}};
+const mx=()=>MX[LANG||"fr"]||MX.fr;
+const ICO_AR=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+function goMenu(){if(JOUEUR){mode="daily";dayOffset=0;hasardK=null}start();scrollTo(0,0)}
+// un ancien quiz jamais joué, tiré au hasard dans tout le programme
+function randomPast(){if(!PROG)return null;const t=ymd(new Date()),H=new Set(histLoad().map(h=>h.quiz)),free=Object.keys(PROG).filter(k=>k<t&&!H.has(k));
+  if(!free.length)return null;const k=free[Math.floor(Math.random()*free.length)],n=new Date();n.setHours(12,0,0,0);return Math.round((new Date(k+"T12:00:00")-n)/864e5)}
+function playOffset(k){mode="daily";dayOffset=k;hasardK=k;qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}
+const gridSq=g=>[...(g||"")].map(c=>`<i class="${c==="✅"?"ok":"ko"}"></i>`).join("");
+function showScores(back){
+  const X=mx(),P=PTXT[LANG||"fr"];back=back||goMenu;
+  $("#stage").innerHTML=`<section class="card page"><button class="pback" id="bk">‹ ${back===goMenu?X.menu:T.bBack}</button><h2 class="ptitle">${X.scores}</h2>
+    <div class="mystats">${statsHTML()}</div><div class="pfoot" id="pchgw">${pseudoGet()?`<button class="lnk" id="pchg">${P.change}</button>`:""}</div><div id="cptst"></div></section>`;
+  $("#bk").onclick=back;
+  const sp=$("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()};
+  const pc=$("#pchg");if(pc)pc.onclick=()=>pseudoBlock($("#pchgw"),()=>showScores(back)); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
+  const bars=[...document.querySelectorAll(".bars2 [data-q]")],pane=$("#rvsel");
+  const pick=b=>{bars.forEach(x=>x.classList.toggle("sel",x===b));const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
+    pane.innerHTML=`<div class="rvsi"><b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b><span>${b.dataset.p} / 800</span></div>${b.dataset.rv?`<button class="btn" id="rvgo">${X.review}</button>`:""}`;
+    const g=$("#rvgo");if(g)g.onclick=()=>reviewDay(q)};
+  bars.forEach(b=>b.onclick=()=>pick(b));if(bars.length)pick(bars[bars.length-1]);
+  if(typeof cptStats==="function")cptStats($("#cptst"));
+  scrollTo(0,0);
+}
 // ================= Revoir ses réponses (04/12, retours testeurs) =================
 const RVX={fr:{btn:"Revoir mes réponses",title:"Tes réponses",ans:"Réponse",close:"Fermer",tap:"Touche un quiz pour revoir tes réponses."},
   en:{btn:"Review my answers",title:"Your answers",ans:"Answer",close:"Close",tap:"Tap a quiz to review your answers."},
@@ -1288,7 +1315,7 @@ async function getBoard(tab,myPts){
   catch(e){return{rows:[],demo:false,err:true}}
 }
 const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span><span class="nm">${hesc(o.pseudo)}</span><span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
-const tabsHTML=tab=>`<div class="tabs">${[["day",ymd(boardDate())===ymd(new Date())?T.bDay:(w=>w[0].toUpperCase()+w.slice(1))(boardDate().toLocaleDateString(T.loc,{weekday:"long"}))],["week",T.bWeek],["me",STX[LANG||"fr"].btn]].map(([k,l])=>`<button class="tab" aria-pressed="${k===tab}" data-t="${k}">${l}</button>`).join("")}</div>`;
+const tabsHTML=tab=>`<div class="tabs">${[["day",ymd(boardDate())===ymd(new Date())?T.bDay:(w=>w[0].toUpperCase()+w.slice(1))(boardDate().toLocaleDateString(T.loc,{weekday:"long"}))],["week",T.bWeek],["ever",mx().ever]].map(([k,l])=>`<button class="tab" aria-pressed="${k===tab}" data-t="${k}">${l}</button>`).join("")}</div>`;
 function boardBody(tab,B){ // top 5, fondu, puis le joueur entre celui de devant et celui de derrière
   const rows=B.rows,i=rows.findIndex(o=>o.moi);
   if(!rows.length)return tabsHTML(tab)+`<p class="hint">${B.err?T.bErr:T.bEmpty}</p>`;
@@ -1371,42 +1398,40 @@ function statsData(){
   return{list,n,avg,best,streak};
 }
 function statsHTML(){
-  const S=STX[LANG||"fr"],D=statsData(),last=D.list.slice(-10),today=ymd(new Date());
-  const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),lab=dt.toLocaleDateString(T.loc,{weekday:"short"}).replace(".","").slice(0,3)+"<br>"+dt.getDate();
-    const rv=PROG&&PROG[x.quiz]&&histLoad().some(g=>g.quiz===x.quiz&&g.grid);
-    return `<div class="bar${x.quiz===today?" cur":""}${rv?" rvok":""}"${rv?` data-rv="${x.quiz}" role="button" tabindex="0"`:""}><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
+  const S=STX[LANG||"fr"],X=mx(),D=statsData(),last=D.list.slice(-20),H=histLoad();
+  const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
+    return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i><span>${dt.getDay()===1?dt.getDate():""}</span></button>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
-      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div>${PROG&&/data-rv/.test(bars)?`<p class="hint rvtap">${RVX[LANG||"fr"].tap}</p>`:""}<p class="hint">${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
+      <h3 class="lbh">${X.last(last.length)}</h3><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
 
 function homePlayed(g){
   if(g.pts==null&&g.score!=null)g={...g,pts:Math.round(g.score*8/5),max:800}; // parties enregistrées avant le 20/11 : score sur 500 → sur 800
-  const P=PTXT[LANG||"fr"],nm=pseudoGet()||"Gilles",nq=nextQuiz(dayOffset);
+  const P=PTXT[LANG||"fr"],X=mx(),nm=pseudoGet()||"Gilles",rp=randomPast();
   const hi=P.hiName(`<span class="pname" style="font:inherit;color:var(--magenta)">${hesc(nm)}</span>`);
-  const gs=g.pts!=null?`${g.pts} / ${g.max}`:g.score;
-  $("#stage").innerHTML=`<section class="card boards played"><h2 class="q">${hi}</h2><p class="hint">${dayOffset<0?P.doneDay(dayName(),gs):P.done(gs)}</p>${avisBtn()}
-    <h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>${nq?`<button class="btn" id="yd">${nq.label}</button>`:""}<p class="hint" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
-  wireBoard($("#hb"),"day",g.pts??g.score,false);$("#lbTop").hidden=true; // on est déjà sur le classement
-  if(nq)$("#yd").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
-  const t=new Date(),m=new Date(t);m.setHours(24,0,0,0);
-  const nx=PROG?Object.keys(PROG).sort().find(k=>k>ymd(t)):null; // prochain quiz : demain → compte à rebours, plus tard → sa date
+  $("#stage").innerHTML=`<section class="card played"><h2 class="q">${hi}</h2><p class="hint">${dayOffset<0?X.doneDay(dayName()):X.done}</p>
+    <div class="hscore">${g.pts??g.score}<small> / ${g.max||800}</small></div>${g.grid?`<div class="hgrid">${gridSq(g.grid)}</div>`:""}${avisBtn()}
+    <nav class="hmenu">${rp!=null?`<button id="mRand">${X.random}<span class="ar">${ICO_AR}</span></button>`:""}<button id="mScores">${X.scores}<span class="ar">${ICO_AR}</span></button><button id="mLb">${X.lb}<span class="ar">${ICO_AR}</span></button></nav>
+    <p class="hint hcd" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
+  $("#lbTop").hidden=true;
+  if(rp!=null)$("#mRand").onclick=()=>playOffset(randomPast()??rp);
+  $("#mScores").onclick=()=>showScores(goMenu);
+  $("#mLb").onclick=()=>showBoards("day",g.pts??g.score,goMenu);
   $("#cd").textContent=cdText();
 }
 function showBoards(tab,myPts,back){
-  $("#stage").innerHTML=`<section class="card boards"><h2 class="q">🏆 ${T.boards}</h2>
-    <div id="hb"></div>
-    <div id="bpseudo">${pseudoGet()?`<button class="lnk" id="pchg" style="background:none;border:none;text-decoration:underline;cursor:pointer;color:var(--ink);margin-top:6px">${PTXT[LANG||"fr"].change}</button>`:""}</div>
-    ${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}
-    <button class="btn ghost" id="bk">${T.bBack}</button></section>`;
+  if(tab==="me"){showScores(back);return}
+  const X=mx();back=back||goMenu;
+  $("#stage").innerHTML=`<section class="card boards page"><button class="pback" id="bk">‹ ${back===goMenu?X.menu:T.bBack}</button><h2 class="ptitle">${X.lb}</h2>
+    <div id="hb"></div><div id="bpseudo"></div>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
   if(!pseudoGet())pseudoBlock($("#bpseudo"),()=>showBoards(tab,myPts,back));
-  else $("#pchg").onclick=()=>{pseudoSet("");showBoards(tab,myPts,back)};
   wireBoard($("#hb"),tab,myPts,false);
-  $("#bk").onclick=back||start;
+  $("#bk").onclick=back;scrollTo(0,0);
 }
-$("#lbTop").onclick=()=>showBoards("day",null,start);
+$("#lbTop").onclick=()=>showBoards("day",null,goMenu);
 $("#lang").onclick=e=>{e.stopPropagation();const m=$("#langmenu");m.hidden=!m.hidden;$("#lang").setAttribute("aria-expanded",!m.hidden)};
 $("#langmenu").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#langmenu").hidden=true;setLang(b.dataset.m);start()};
 document.addEventListener("click",()=>{const m=$("#langmenu");if(m&&!m.hidden){m.hidden=true;$("#lang").setAttribute("aria-expanded","false")}});
@@ -1481,6 +1506,26 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .cp-row.shake{animation:cpshake .35s}@keyframes cpshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .cp-rule{text-align:center;margin:2px 0 0}.cp-msg{text-align:center;margin:0;min-height:1.2em;font-weight:700;color:var(--magenta)}
 .skiplink{display:block;margin:14px auto 0;padding:6px 10px;background:none;border:0;color:var(--muted);font:500 .85rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* menu principal (04/12) */
+.hdate{margin-top:12px;font-family:var(--mono);font-size:.8rem}
+.played{text-align:center}.hscore{font:900 2.9rem/1 var(--display);font-stretch:75%;color:var(--magenta);margin:6px 0 8px}.hscore small{font-size:1.4rem}
+.hgrid{display:flex;justify-content:center;gap:5px;margin-bottom:4px}.hgrid i{width:20px;height:20px;border-radius:5px;background:var(--cyan)}.hgrid i.ko{background:var(--magenta)}
+.hmenu{display:flex;flex-direction:column;border-top:1.5px solid var(--line);margin-top:16px;text-align:left}
+.hmenu button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 2px;border:0;border-bottom:1.5px solid var(--line);background:none;color:var(--ink);font:500 1.06rem var(--body);cursor:pointer;text-align:left}
+.hmenu button:last-child{border-bottom:0}.hmenu .ar{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;background:var(--magenta);color:#fff;display:grid;place-items:center}
+.hcd{margin-top:10px;font-family:var(--mono);font-size:.8rem}
+.page{text-align:left}.pback{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:600 .95rem var(--body);cursor:pointer}
+.ptitle{font:900 2.1rem/1 var(--display);font-stretch:75%;text-transform:uppercase;margin:4px 0 16px}
+.page .tabs{display:flex;gap:6px}.page .tabs .tab{flex:1}
+.bars2{display:flex;align-items:flex-end;gap:3px;height:150px;margin:6px 0 10px}
+.bars2 .b2{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer}
+.bars2 .b2 i{width:100%;max-width:16px;border-radius:4px 4px 1px 1px;background:var(--cyan)}.bars2 .b2.sel i{background:var(--magenta)}
+.bars2 .b2 span{height:12px;font:500 .62rem var(--mono);color:var(--muted);white-space:nowrap}
+.rvsel{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft,var(--bg));margin-bottom:10px;text-align:left}
+.rvsi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rvsi b{font-size:.95rem;line-height:1.25}.rvsi span{font:700 .9rem var(--mono);color:var(--magenta)}.rvsel .btn{width:auto;flex:none;margin:0;padding:11px 14px;font-size:.92rem;white-space:nowrap}
+.pfoot{text-align:center;margin-top:6px}.pfoot .lnk{background:none;border:0;min-height:44px;color:var(--ink);font:600 .95rem var(--body);text-decoration:underline;cursor:pointer}
+#tomenu{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);font:600 .95rem var(--body);cursor:pointer;min-height:44px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
