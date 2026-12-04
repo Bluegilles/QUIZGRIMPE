@@ -182,6 +182,12 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .onb .textin::placeholder{color:var(--muted);opacity:.75}
 .welcome.first .onb{border:none;padding:0;margin:8px 0 22px}
 .welcome.first .q{margin:0 0 18px}
+.cpt{margin:14px 0 4px;padding:14px;border:1.5px solid var(--line);border-radius:12px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.cpt.pitch p{margin:0;font-weight:600}.cpt .textin{width:100%;box-sizing:border-box}.cptlab{font-weight:600;font-size:.95rem}
+.cptnl{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;color:var(--muted);cursor:pointer}.cptnl input{margin-top:3px;accent-color:var(--magenta)}
+.cptbtns{display:flex;gap:8px;flex-wrap:wrap}.cptbtns .btn{flex:1}.cptmsg{margin:0;font-size:.85rem;color:var(--ink)}.cptmsg.err{color:#d0453a}
+.cptlinks{display:flex;gap:14px;flex-wrap:wrap;margin:0}.cpt .lnk,.cptst .lnk{background:none;border:0;padding:2px 0;font:500 .88rem var(--body);color:var(--muted);text-decoration:underline;cursor:pointer}
+.cptst{text-align:center;margin:14px 0 0}.cptst .lnk{color:var(--magenta);font-weight:600}.cptst #cptd{color:var(--muted);font-weight:500}.cptok{margin:12px 0;text-align:center;font-weight:600;color:var(--ink)}.cptcode{letter-spacing:.3em;font-size:1.2rem;text-align:center}.cptcode::placeholder{letter-spacing:0;font-size:1rem}.cpt .hint a{color:var(--magenta)}.cptbtns .btn:first-child{flex:1.6}
 .chg{display:block;margin:12px auto 0;background:none;border:none;color:var(--muted);text-decoration:underline;font:500 .9rem var(--body);cursor:pointer}
 .onb .pname{font:700 1rem var(--mono);color:var(--magenta);white-space:nowrap}
 .onb .row{display:flex;gap:8px}
@@ -319,7 +325,7 @@ function completeGame(q,host,finish){
       if(cursor<N&&known[cursor]&&k===W[cursor]){cursor++;return draw()} // lettre déjà en place retapée : validée
       while(cursor<N&&known[cursor])cursor++;
       typed.push(k);cursor++;draw();if(typed.length===blanks().length){busy=true;setTimeout(check,350)}}}
-  rev.onclick=()=>{if(over)return;const b=blanks();if(b.length<=1)return;const i=b[Math.floor(Math.random()*b.length)];known[i]=true;typed=[];reveals++;rev.textContent=`${C.rev} · −${20*reveals} pts`;draw()};
+  rev.onclick=()=>{if(over)return;const b=blanks();if(b.length<=1)return;const i=b[Math.floor(Math.random()*b.length)];known[i]=true;typed=[];reveals++;QH++;rev.textContent=`${C.rev} · −${20*reveals} pts`;draw()};
   armSkip(host.querySelector("[data-cskip]"),Lx.skip,Lx.skipSure,()=>{if(!over)end(false)});
   const onKey=e=>{if(!host.isConnected){document.removeEventListener("keydown",onKey);return}const k=e.key.toUpperCase();if(k==="BACKSPACE"){e.preventDefault();press("⌫")}else if(/^[A-Z]$/.test(k))press(k)};
   document.addEventListener("keydown",onKey);draw();
@@ -347,7 +353,7 @@ function motusGame(q,host,finish){
   }
   {const fin=finish;finish=(...a)=>{const b=host.querySelector("[data-mskip]");if(b)b.remove();fin(...a)}}
   armSkip(host.querySelector("[data-mskip]"),Lx.skip,Lx.skipSure,()=>{if(over)return;over=true;cur="";draw();rev.remove();finish(false,0,Lx.moWas(q.reponse||W))});
-  rev.onclick=()=>{const h=hidden();if(over||!h.length)return;const i=h[Math.floor(Math.random()*h.length)];known[i]=W[i];keyState[W[i]]="g";reveals++;rev.textContent=`${Lx.moRev} · ${reveals}`;
+  rev.onclick=()=>{const h=hidden();if(over||!h.length)return;const i=h[Math.floor(Math.random()*h.length)];known[i]=W[i];keyState[W[i]]="g";reveals++;QH++;rev.textContent=`${Lx.moRev} · ${reveals}`;
     if(!hidden().length){over=true;cur="";rows.push(W);draw();rev.remove();finish(false,0,Lx.moAllRev(q.reponse||W));return}
     draw()};
   function press(k){
@@ -702,8 +708,9 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   let form=null;
   {const g=!APERCU&&nm&&mode==="daily"&&dayOffset===0&&histLoad().find(h=>h.quiz===ymd(currentDate()));if(g){homePlayed(g);return}}
   if(!nm){
-    $("#stage").innerHTML=`<section class="card welcome first"><h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}</section>`;
+    $("#stage").innerHTML=`<section class="card welcome first"><h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}${COMPTES?`<button class="chg" id="cptf">${CPTX[LANG||"fr"].find}</button>`:""}</section>`;
     form=blazeForm($("#onb"),"");$("#onb .askq").classList.add("sr");
+    if($("#cptf"))$("#cptf").onclick=()=>{$("#go1").style.display="none";$("#cptf").style.display="none";cptFlow($("#onb"),"find",()=>start())};
   }else{
     $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}${(()=>{const D=statsData(),F=FIN[LANG||"fr"];return D.n?`<p class="endstat">${D.streak?`<span>${F.serie(D.streak)}</span><span class="sep">·</span>`:""}<button class="lnk" id="ms">${F.ms}</button></p>`:""})()}<button class="chg" id="chg">${P.chg}</button></section>`;
     if($("#ms"))$("#ms").onclick=()=>showBoards("me",null,start);
@@ -717,7 +724,9 @@ function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
 
 let T0=null; // début de la partie (durée envoyée avec le score, 01/12)
+let QT=0,QH=0; // début de la question en cours et indices pris (détail des questions, 04/12)
 function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily"))$("#mDaily").textContent=quizLabel();
+  QT=performance.now();QH=0;
   rope();
   if(idx>=qs.length)return end();
   if(ecOn()){const qd=ymd(currentDate()),e=ecGet();
@@ -821,7 +830,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   if(q.type==="clues"){
     let shown=1,wrong=0,over=false;const N=q.clues.length,cl=$("#cl"),more=$("#more"),pts=()=>Math.max(.1,1-.2*(shown-1))  /* Gilles 27/11 : une erreur ne coûte plus rien en plus, elle dévoile l'indice suivant */,ans=q.accept?q.show:q.opts[q.a];
     const info=()=>{$("#clpts").textContent=T.cluePts(Math.round(pts()*100));if(shown>=N)more.disabled=true};
-    const reveal=()=>{if(shown<N){cl.insertAdjacentHTML("beforeend",`<li><b>${shown+1}</b>${q.clues[shown]}</li>`);shown++}info()};
+    const reveal=()=>{if(shown<N){cl.insertAdjacentHTML("beforeend",`<li><b>${shown+1}</b>${q.clues[shown]}</li>`);shown++;QH++}info()};
     const finish=ok=>{over=true;more.disabled=true;opts.forEach(o=>o.disabled=true);if(!ok&&!q.accept)opts[q.a].classList.add("right");if(q.accept){$("#cltx").disabled=true;const g=$("#clgo");if(g)g.remove()}done(ok,ok?pts():0,ok?"":T.answer(ans));for(let i=shown;i<N;i++)cl.insertAdjacentHTML("beforeend",`<li><b>${i+1}</b>${q.clues[i]}</li>`)};
     const miss=()=>{const last=shown>=N;wrong++;if(last||(q.accept?wrong>=3:wrong>=opts.length-1)){finish(false);return}reveal()};
     more.onclick=reveal;info();
@@ -963,7 +972,7 @@ function sigLink(q){const S=SIG[LANG||"fr"],b=$("#nxt");if(!b||$("#sig"))return;
     try{const r=await fetch(SB.url+"/rest/v1/signalements",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw 0;$("#sigf").outerHTML=`<p class="hint sigok">${S.ok}</p>`}
     catch(e){bt.disabled=false;bt.textContent=S.fail}}}
 function done(ok,score,extra,noWhy){
-  results.push({ok,pts:Math.round(score*100)});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
+  results.push({ok,pts:Math.round(score*100),n:qs[idx].num??null,t:Math.round((performance.now()-QT)/100)/10,...(QH?{h:QH}:{})});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
   if(qs[idx].img_full){const im=document.querySelector("#stage .qimg");if(im)im.src=qs[idx].img_full}
   const txt=[extra,noWhy?"":qs[idx].why].filter(Boolean).join(" ");
   $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
@@ -1089,7 +1098,7 @@ function end(noRec){
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
-    <p class="endrank" id="rank"></p><div id="pseudohost"></div>${avisBtn()}
+    <p class="endrank" id="rank"></p><div id="pseudohost"></div><div id="cpthost"></div>${avisBtn()}
     <p class="sharelab">${F.share}</p><div class="shares2"><button class="btn" id="ig">${F.ig}</button><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${F.wa}</a></div>
     <button class="lnk" id="cp">${F.copy}</button>
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
@@ -1097,6 +1106,7 @@ function end(noRec){
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<p class="hint" id="cd"></p></section>`;
   if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
+  if(mode==="daily")cptPitch($("#cpthost"));
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt});
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
@@ -1154,11 +1164,116 @@ function enClassement(quiz){ // un quiz compte pour le classement jusqu'à la so
 function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p||!enClassement(quiz))return;
   const row={device:d,pseudo:p,quiz,jour:ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))};
   if(T0){const s=Math.round((Date.now()-T0)/1000);if(s>=0&&s<36000)row.duree=s}
+  // détail de chaque question (04/12) : numéro, points, réussie, secondes, indices
+  row.detail=results.slice(0,20).map((r,i)=>({n:r.n??qs[i]?.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{})}));
   const refus=async r=>{if(r.ok)return;const t=await r.text().catch(()=>"");
+    if(/detail/.test(t)&&row.detail){delete row.detail;return sbCall("scores",row).then(refus)} // colonne pas encore créée
     if(/duree/.test(t)&&row.duree!=null){delete row.duree;return sbCall("scores",row).then(refus)} // base pas encore mise à jour
     if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
   sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
 let LB={}; // cache des classements, vidé après chaque score envoyé
+// ================= Comptes par e-mail (04/12, en ligne au « go » de Gilles) =================
+// Un code à usage unique (Supabase Auth) relie l'appareil à une adresse e-mail ; sur un autre téléphone,
+// le même code rend l'appareil du compte : pseudo, scores, série et historique reviennent.
+const COMPTES=true,CKEY="qg-compte",CLATER="qg-compte-plustard";
+const CPTX={
+fr:{pitch:"Garde ton pseudo et ta série, même si tu changes de téléphone.",add:"Ajouter mon e-mail",later:"Plus tard",find:"Déjà joué sur un autre téléphone ? Retrouver mon pseudo",
+  mail:"Ton adresse e-mail",nl:"Je veux bien recevoir des nouvelles du quiz (un e-mail par mois, au plus)",why:"Ton e-mail sert seulement à retrouver ton pseudo. Il n’est jamais partagé.",data:"Tes données",
+  send:"Recevoir un code",sent:e=>`Code envoyé à ${e}. Regarde aussi dans tes spams.`,codePh:"Code reçu par e-mail",ok:"Valider",resend:"Renvoyer le code",other:"Changer d’adresse",cancel:"Annuler",
+  doneNew:p=>`C’est fait ! ${p} est relié à ton e-mail.`,doneBack:p=>`Bon retour, ${p} ! Tes scores et ta série sont récupérés.`,doneSame:"Ce téléphone est déjà relié à ton e-mail.",
+  linked:e=>`Relié à ${e}`,del:"Retirer mon e-mail",delWhy:"Pour retirer ton e-mail, on t’envoie un code de confirmation.",delOk:"Retirer",delDone:"Ton e-mail est retiré. Ton pseudo et tes scores restent sur ce téléphone.",
+  eMail:"Cette adresse ne semble pas valide.",eCode:"Code incorrect ou expiré.",eNone:"Aucun compte avec cette adresse.",eBusy:"Trop de demandes. Réessaie dans une minute.",eLinked:"Ce téléphone est déjà relié à une autre adresse.",eNet:"Oups, ça n’a pas marché. Réessaie."},
+en:{pitch:"Keep your nickname and your streak, even if you change phones.",add:"Add my email",later:"Later",find:"Played on another phone before? Get your nickname back",
+  mail:"Your email address",nl:"I’d like news about the quiz (one email a month at most)",why:"Your email is only used to get your nickname back. It’s never shared.",data:"Your data",
+  send:"Send me a code",sent:e=>`Code sent to ${e}. Check your spam folder too.`,codePh:"Code from the email",ok:"Confirm",resend:"Send the code again",other:"Use another address",cancel:"Cancel",
+  doneNew:p=>`Done! ${p} is now linked to your email.`,doneBack:p=>`Welcome back, ${p}! Your scores and streak are back.`,doneSame:"This phone is already linked to your email.",
+  linked:e=>`Linked to ${e}`,del:"Remove my email",delWhy:"To remove your email, we’ll send you a confirmation code.",delOk:"Remove",delDone:"Your email has been removed. Your nickname and scores stay on this phone.",
+  eMail:"That address doesn’t look right.",eCode:"Wrong or expired code.",eNone:"No account with this address.",eBusy:"Too many requests. Try again in a minute.",eLinked:"This phone is already linked to another address.",eNet:"Oops, that didn’t work. Try again."},
+de:{pitch:"Behalte deinen Spielernamen und deine Serie, auch wenn du das Handy wechselst.",add:"E-Mail hinzufügen",later:"Später",find:"Schon auf einem anderen Handy gespielt? Hol dir deinen Namen zurück",
+  mail:"Deine E-Mail-Adresse",nl:"Ich möchte Neuigkeiten zum Quiz bekommen (höchstens eine E-Mail im Monat)",why:"Deine E-Mail dient nur dazu, deinen Spielernamen wiederzufinden. Sie wird nie weitergegeben.",data:"Deine Daten",
+  send:"Code anfordern",sent:e=>`Code an ${e} geschickt. Schau auch im Spam-Ordner nach.`,codePh:"Code aus der E-Mail",ok:"Bestätigen",resend:"Code erneut senden",other:"Andere Adresse",cancel:"Abbrechen",
+  doneNew:p=>`Erledigt! ${p} ist jetzt mit deiner E-Mail verknüpft.`,doneBack:p=>`Willkommen zurück, ${p}! Deine Punkte und deine Serie sind wieder da.`,doneSame:"Dieses Handy ist schon mit deiner E-Mail verknüpft.",
+  linked:e=>`Verknüpft mit ${e}`,del:"E-Mail entfernen",delWhy:"Zum Entfernen deiner E-Mail schicken wir dir einen Bestätigungscode.",delOk:"Entfernen",delDone:"Deine E-Mail ist entfernt. Dein Spielername und deine Punkte bleiben auf diesem Handy.",
+  eMail:"Diese Adresse scheint nicht zu stimmen.",eCode:"Falscher oder abgelaufener Code.",eNone:"Kein Konto mit dieser Adresse.",eBusy:"Zu viele Anfragen. Versuch es in einer Minute nochmal.",eLinked:"Dieses Handy ist schon mit einer anderen Adresse verknüpft.",eNet:"Hoppla, das hat nicht geklappt. Versuch es nochmal."},
+es:{pitch:"Conserva tu apodo y tu racha, aunque cambies de móvil.",add:"Añadir mi correo",later:"Más tarde",find:"¿Ya jugaste en otro móvil? Recupera tu apodo",
+  mail:"Tu correo electrónico",nl:"Quiero recibir novedades del quiz (un correo al mes como mucho)",why:"Tu correo solo sirve para recuperar tu apodo. Nunca se comparte.",data:"Tus datos",
+  send:"Recibir un código",sent:e=>`Código enviado a ${e}. Mira también en la carpeta de spam.`,codePh:"Código del correo",ok:"Confirmar",resend:"Reenviar el código",other:"Cambiar de correo",cancel:"Cancelar",
+  doneNew:p=>`¡Listo! ${p} ya está vinculado a tu correo.`,doneBack:p=>`¡Bienvenido de nuevo, ${p}! Tus puntos y tu racha han vuelto.`,doneSame:"Este móvil ya está vinculado a tu correo.",
+  linked:e=>`Vinculado a ${e}`,del:"Quitar mi correo",delWhy:"Para quitar tu correo, te enviaremos un código de confirmación.",delOk:"Quitar",delDone:"Tu correo se ha quitado. Tu apodo y tus puntos se quedan en este móvil.",
+  eMail:"Ese correo no parece válido.",eCode:"Código incorrecto o caducado.",eNone:"No hay ninguna cuenta con este correo.",eBusy:"Demasiadas solicitudes. Vuelve a intentarlo en un minuto.",eLinked:"Este móvil ya está vinculado a otro correo.",eNet:"Vaya, no ha funcionado. Inténtalo de nuevo."}};
+function cptGet(){try{return JSON.parse(localStorage.getItem(CKEY)||"null")}catch{return null}}
+function cptSet(o){try{o?localStorage.setItem(CKEY,JSON.stringify(o)):localStorage.removeItem(CKEY)}catch{}}
+const cptAuth=(path,body)=>fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+const cptRpc=(fn,body,tok)=>fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+// Après une connexion sur un nouveau téléphone : l'historique du compte remplace celui de cet appareil pour les mêmes quiz
+async function cptHistorique(tok){
+  const r=await cptRpc("mon_historique",{},tok);if(!r.ok)return;const rows=await r.json(),h=histLoad(),by=new Map(h.map(g=>[g.quiz||("j"+g.jour),g]));
+  for(const o of rows){const det=Array.isArray(o.detail)?o.detail:null,max=det&&det.length?det.length*100:800;
+    by.set(o.quiz,{jour:o.jour,quiz:o.quiz,score:Math.round(o.score*500/max),pts:o.score,max,...(det?{grid:det.map(d=>d.ok?"✅":"❌").join("")}:{})})}
+  histSave([...by.values()].sort((a,b)=>(a.jour||"")<(b.jour||"")?-1:1));
+}
+// Le parcours, dans un bloc de la page : « add » (relier ce téléphone), « find » (retrouver son pseudo), « del » (retirer son e-mail)
+function cptFlow(host,mode,fin){
+  const X=CPTX[LANG||"fr"],c=cptGet();let mail=mode==="del"&&c?c.email:"",nl=false;
+  const msg=(t,bad)=>{const m=host.querySelector(".cptmsg");m.textContent=t;m.className="cptmsg"+(bad?" err":"");m.hidden=!t};
+  const step1=()=>{host.innerHTML=`<div class="cpt">${mode==="del"?`<p class="hint">${X.delWhy}</p>`:`<label class="cptlab" for="cptm">${X.mail}</label>
+      <input class="textin" id="cptm" type="email" inputmode="email" autocomplete="email" spellcheck="false" value="${hesc(mail)}" placeholder="nom@exemple.fr">
+      ${mode==="add"?`<label class="cptnl"><input type="checkbox" id="cptnl"${nl?" checked":""}> <span>${X.nl}</span></label>`:""}
+      <p class="hint">${X.why} <a href="donnees/">${X.data}</a></p>`}
+      <p class="cptmsg" hidden></p><div class="cptbtns"><button class="btn" id="cpts">${mode==="del"?X.delOk:X.send}</button><button class="btn ghost" id="cptx">${X.cancel}</button></div></div>`;
+    const m=host.querySelector("#cptm");if(m){m.focus();m.onkeydown=e=>{if(e.key==="Enter")host.querySelector("#cpts").click()}}
+    host.querySelector("#cptx").onclick=()=>fin&&fin(null);
+    host.querySelector("#cpts").onclick=async()=>{const b=host.querySelector("#cpts");if(b.disabled)return;
+      if(m)mail=m.value.trim().toLowerCase();const n=host.querySelector("#cptnl");if(n)nl=n.checked;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){msg(X.eMail,true);return}
+      b.disabled=true;msg("");
+      try{const r=await cptAuth("otp",{email:mail,create_user:mode==="add"});
+        if(r.status===429){msg(X.eBusy,true);b.disabled=false;return}
+        if(!r.ok){msg(mode==="add"?X.eNet:X.eNone,true);b.disabled=false;return}
+        step2()}catch(e){msg(X.eNet,true);b.disabled=false}}};
+  const step2=()=>{host.innerHTML=`<div class="cpt"><p class="hint">${X.sent(`<b>${hesc(mail)}</b>`)}</p>
+      <input class="textin cptcode" id="cptc" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="${X.codePh}">
+      <p class="cptmsg" hidden></p><div class="cptbtns"><button class="btn" id="cptv">${X.ok}</button></div>
+      <p class="cptlinks"><button class="lnk" id="cptr">${X.resend}</button>${mode==="del"?"":`<button class="lnk" id="cpto">${X.other}</button>`}<button class="lnk" id="cptx">${X.cancel}</button></p></div>`;
+    const ci=host.querySelector("#cptc");ci.focus();ci.onkeydown=e=>{if(e.key==="Enter")host.querySelector("#cptv").click()};
+    host.querySelector("#cptx").onclick=()=>fin&&fin(null);
+    const o=host.querySelector("#cpto");if(o)o.onclick=step1;
+    host.querySelector("#cptr").onclick=async e=>{e.target.disabled=true;try{const r=await cptAuth("otp",{email:mail,create_user:mode==="add"});msg(r.status===429?X.eBusy:r.ok?"":X.eNet,!r.ok)}catch{msg(X.eNet,true)}setTimeout(()=>{e.target.disabled=false},30000)};
+    host.querySelector("#cptv").onclick=async()=>{const b=host.querySelector("#cptv"),code=ci.value.replace(/\D/g,"");if(b.disabled||code.length<6){msg(X.eCode,true);return}
+      b.disabled=true;msg("");
+      try{const r=await cptAuth("verify",{type:"email",email:mail,token:code});if(!r.ok){msg(r.status===429?X.eBusy:X.eCode,true);b.disabled=false;return}
+        const tok=(await r.json()).access_token;
+        if(mode==="del"){const d=await cptRpc("supprimer_compte",{},tok);if(!d.ok)throw 0;cptSet(null);host.innerHTML=`<p class="hint cptok">${X.delDone}</p>`;fin&&setTimeout(()=>fin("del"),2500);return}
+        const l=await cptRpc("lier_compte",{moi:devId(),nl,lang:LANG||"fr"},tok);
+        if(!l.ok){const t=await l.text().catch(()=>"");msg(/appareil_deja_lie/.test(t)?X.eLinked:X.eNet,true);b.disabled=false;return}
+        const row=(await l.json())[0]||{},avant=devId();let txt;
+        if(row.appareil&&row.appareil!==avant){ // nouveau téléphone : on reprend l'appareil du compte
+          try{localStorage.setItem("qg-joueur",row.appareil)}catch{}
+          if(row.pseudo)pseudoSet(row.pseudo);PPRIS=false;await cptHistorique(tok).catch(()=>{});LB={};txt=X.doneBack(hesc(row.pseudo||""))}
+        else txt=row.nouveau?X.doneNew(hesc(row.pseudo||pseudoGet()||"")):X.doneSame;
+        cptSet({email:mail,le:ymd(new Date())});host.innerHTML=`<p class="hint cptok">${txt}</p>`;fin&&setTimeout(()=>fin("ok"),row.appareil&&row.appareil!==avant?2500:0)}
+      catch(e){msg(X.eNet,true);b.disabled=false}}};
+  step1();
+}
+// Proposé en fin de quiz, à partir du 2e quiz joué, jusqu'à 3 « Plus tard » (un par jour au plus)
+function cptPitch(host){
+  if(!COMPTES||!host||cptGet()||!pseudoGet())return;
+  let L={n:0,j:""};try{L=JSON.parse(localStorage.getItem(CLATER)||'{"n":0,"j":""}')}catch{}
+  if(L.n>=3||L.j===ymd(new Date())||histLoad().filter(g=>g.quiz).length<2)return;
+  const X=CPTX[LANG||"fr"];
+  host.innerHTML=`<div class="cpt pitch"><p>📩 ${X.pitch}</p><div class="cptbtns"><button class="btn" id="cpta">${X.add}</button><button class="btn ghost" id="cptl">${X.later}</button></div></div>`;
+  host.querySelector("#cpta").onclick=()=>cptFlow(host,"add",r=>{if(!r)cptPitch(host)});
+  host.querySelector("#cptl").onclick=()=>{try{localStorage.setItem(CLATER,JSON.stringify({n:L.n+1,j:ymd(new Date())}))}catch{}host.innerHTML=""};
+}
+// Dans « Mes scores » : l'adresse reliée (et « Retirer ») ou « Ajouter mon e-mail »
+function cptStats(host){
+  if(!COMPTES||!host||!pseudoGet())return;const X=CPTX[LANG||"fr"],c=cptGet();
+  host.innerHTML=c?`<p class="hint cptst">${X.linked(`<b>${hesc(c.email)}</b>`)} · <button class="lnk" id="cptd">${X.del}</button></p>`:`<p class="cptst"><button class="lnk" id="cpta">📩 ${X.add}</button></p>`;
+  const a=host.querySelector("#cpta"),d=host.querySelector("#cptd");
+  if(a)a.onclick=()=>cptFlow(host,"add",()=>cptStats(host));
+  if(d)d.onclick=()=>cptFlow(host,"del",()=>cptStats(host));
+}
+
 function boardDate(){const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
 function periode(tab){const t=new Date(),f=ymd(t),q=ymd(boardDate());if(tab==="week"){const l=new Date(q+"T12:00:00");l.setDate(l.getDate()-((l.getDay()+6)%7));return[ymd(l),f]}return tab==="day"?[q,q]:tab==="month"?[f.slice(0,8)+"01",f]:["2026-01-01",f]}
 function demoRows(tab,myPts){ // maquette : 10 noms inventés, le joueur 143e
@@ -1187,7 +1302,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
   return tabsHTML(tab)+`<ol class="board full" id="bfull">${B.rows.map(o=>liRow(o)).join("")}</ol><div class="blinks"><button class="lnk seeall" data-top>↑ ${T.bTop}</button><button class="lnk seeall" data-short>${T.bLess}</button></div>`;
 }
 async function wireBoard(host,tab,myPts,full){
-  if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;
+  if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;cptStats(host.querySelector("#cptst"));
     const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
@@ -1261,7 +1376,7 @@ function statsHTML(){
     return `<div class="bar${x.quiz===today?" cur":""}"><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
-      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
+      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p><div id="cptst"></div>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
