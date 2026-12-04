@@ -157,6 +157,18 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .gmap .gplain:hover{fill:#FFFFFF}
 .gmap .gright{fill:#BDEFF8}
 .gmap .gwrong{fill:#F9C6DC}
+#rvov{position:fixed;inset:0;z-index:50;background:rgba(27,20,32,.45);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 40px}
+.rvcard{max-width:560px;margin:0 auto;text-align:left}.rvtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.rvtop .q{margin:0}
+.rvx{border:0;background:none;font-size:1.3rem;line-height:1;padding:4px 6px;cursor:pointer;color:var(--muted)}
+.rvlist{list-style:none;padding:0;margin:14px 0}.rv{border-top:1px solid var(--line);padding:14px 0}
+.rvh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rvn{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 .78rem/24px var(--mono);text-align:center}
+.rvv{font:700 .85rem var(--mono)}.rvv.ok{color:var(--cyan-ink)}.rvv.mid{color:#B25E00}.rvv.ko{color:var(--magenta)}
+.rvq{font-weight:600;margin:0 0 8px}.rvimg{display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 8px}
+.rva{margin:0 0 6px}.rvw{margin:0;color:var(--muted);font-size:.92rem}.rvclose{width:100%}
+.rvbtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--magenta);font:600 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mystats .bar.rvok{cursor:pointer}.mystats .bar.rvok .d{text-decoration:underline dotted;text-underline-offset:3px}.rvtap{margin-top:6px}
+.gmap .gsel{fill:#FDE6F0;stroke:var(--magenta);stroke-width:1.5}
+#mgo{width:100%;margin-top:12px}#mgo:disabled{opacity:.4;cursor:default}
 .gmap .gtarget{fill:#FFE300}
 .slot{flex:0 1 36px;min-width:0;width:auto;font-size:min(1.5rem,6vw)}
 .tile{flex:0 1 44px;min-width:0;width:auto;font-size:min(1.4rem,6vw)}
@@ -401,22 +413,28 @@ async function geoQuestion(q,host,finish){
     <rect width="${W}" height="${H}" class="gsea"/>
     ${shown.map(f=>`<path d="${path(f)}" data-id="${f.id}" class="gland${isPoint?(!target?" gplain":f.id===target?" gfocus":" gother"):""}"/>`).join("")}
     <g class="gpins"></g></svg>
-    <p class="hint">${isPoint?T.mapPoint(q.rayon_km):T.mapCountry}</p>`;
-  const svg=host.querySelector("svg");let answered=false;
+    <p class="hint">${isPoint?T.mapPoint(q.rayon_km):T.mapCountry}</p><button class="btn" id="mgo" disabled>${T.validate}</button>`;
+  const svg=host.querySelector("svg"),mgo=host.querySelector("#mgo");let answered=false,sel=null;
+  // 04/12 : un toucher place (ou déplace) la réponse, le bouton Valider la confirme
   svg.addEventListener("click",e=>{
     if(answered)return;
     const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
-    if(isPoint){
-      answered=true;const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
+    if(isPoint){sel={p};svg.querySelector(".gpins").innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="7" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`}
+    else{const hit=e.target.closest("path[data-id]");if(!hit)return;svg.querySelectorAll(".gsel").forEach(x=>x.classList.remove("gsel"));hit.classList.add("gsel");sel={hit}}
+    mgo.disabled=false});
+  mgo.onclick=()=>{
+    if(answered||!sel)return;answered=true;mgo.remove();
+    if(isPoint){const p=sel.p;
+      const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
       svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="${Math.max(10,Math.abs(proj([q.lon+q.rayon_km/(111.32*Math.cos(q.lat*Math.PI/180)),q.lat])[0]-tx))}" fill="var(--cyan)" fill-opacity=".15" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="${ok?"var(--cyan)":"var(--magenta)"}" stroke="var(--ink)" stroke-width="2.5"/>`;
       finish(ok,ok?1:Math.max(0,1-d/(q.rayon_km*5)),T.youWere(q.lieu||q.place.split(" (")[0],d));
     }else{
-      const hit=e.target.closest("path[data-id]");if(!hit)return;answered=true;
+      const hit=sel.hit;hit.classList.remove("gsel");
       const ok=hit.dataset.id===target;hit.classList.add(ok?"gright":"gwrong");
       const good=svg.querySelector(`path[data-id="${target}"]`);if(good)good.classList.add(ok?"gright":"gtarget");
       finish(ok,ok?1:0,ok||(q.why||"").replace(/\u2011/g,"-").includes(String(q.paysAff||q.pays).replace(/\u2011/g,"-"))?"":T.answer(q.paysAff||q.pays));
     }
-  });
+  };
 }
 
 // ================= Banque : une liste d'exemples par FORMAT =================
@@ -486,7 +504,7 @@ fr:{archNote:"Hors classement · ne compte pas pour la série",horsPs:"Hors clas
  labels:{choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"},spotHint:"Touche la bonne personne sur la photo.",spotMiss:"Raté ! La bonne personne est entourée.",spotHintN:"Touche la ou les bonnes personnes (touche à nouveau pour enlever), puis valide.",spotMissN:"En bleu, les bonnes réponses ; en rouge, les erreurs.",
  validate:"Valider",yes:"Vrai",no:"Faux",yourAnswer:"Ta réponse",typeName:"Tape le nom",tryAgain:"Non, essaie encore",clueNext:"Indice suivant",
  cluePts:p=>`${p} pts en jeu · chaque indice −20 · une erreur dévoile l’indice suivant`,mapLoading:"Chargement de la carte…",mapFail:"La carte n’a pas pu se charger.",
- mapPoint:km=>`Touche la carte à l’endroit exact. Bonne réponse à moins de ${km} km.`,mapCountry:"Touche le bon pays.",mapAria:"Carte",euroAria:"Carte de l'Europe, touche pour placer ta réponse",euroHint:"Touche la carte. Bonne réponse à moins de 150 km.",
+ mapPoint:km=>`Place ton point à l’endroit exact, puis valide. Bonne réponse à moins de ${km} km.`,mapCountry:"Touche le bon pays, puis valide.",mapAria:"Carte",euroAria:"Carte de l'Europe, touche pour placer ta réponse",euroHint:"Place ton point, puis valide. Bonne réponse à moins de 150 km.",
  youWere:(p,d)=>`${p}. Tu étais à ${d} km.`,rangeStart:"Début de la fourchette",rangeEnd:"Fin de la fourchette",rangeHint:"Plus ta fourchette est serrée, plus tu marques de points, à condition qu'elle contienne la réponse.",
  rangeAns:(a,x,y)=>`Réponse : ${a}.`,orderHint:"Touche les éléments dans l'ordre. Touche à nouveau un élément pour l'annuler.",clearAll:"Tout effacer",
  pairsHint:"Touche un élément à gauche puis un à droite pour les relier. Touche un élément relié pour défaire le fil.",letter:"Lettre",erase:"Effacer",hintBtn:"Indice (−50 pts)",
@@ -503,7 +521,7 @@ en:{archNote:"Not ranked · doesn’t count towards your streak",horsPs:"Not ran
  labels:{choice:"Single choice",multi:"Multiple choice",tf:"True or false",odd:"Odd one out",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",reveal:"Reveal · 20 s",clues:"Clue by clue",letters:"Unscramble",motus:"Fill in the word",text:"Free answer",spot:"In the photo",zoom:"Zoom out"},spotHint:"Tap the right person in the photo.",spotMiss:"Missed! The right person is circled.",spotHintN:"Tap every right person (tap again to remove), then confirm.",spotMissN:"Blue: right answers; red: mistakes.",
  validate:"Submit",yes:"True",no:"False",yourAnswer:"Your answer",typeName:"Type the name",tryAgain:"No, try again",clueNext:"Next clue",
  cluePts:p=>`${p} pts at stake · each clue −20 · a wrong guess reveals the next clue`,mapLoading:"Loading map…",mapFail:"The map couldn’t load.",
- mapPoint:km=>`Tap the exact spot on the map. Correct within ${km} km.`,mapCountry:"Tap the right country.",mapAria:"Map",euroAria:"Map of Europe, tap to place your answer",euroHint:"Tap the map. Correct within 150 km.",
+ mapPoint:km=>`Drop your pin on the exact spot, then confirm. Correct within ${km} km.`,mapCountry:"Tap the right country, then confirm.",mapAria:"Map",euroAria:"Map of Europe, tap to place your answer",euroHint:"Drop your pin, then confirm. Correct within 150 km.",
  youWere:(p,d)=>`${p}. You were ${d} km away.`,rangeStart:"Start of range",rangeEnd:"End of range",rangeHint:"The tighter your range, the more points you score, as long as it contains the answer.",
  rangeAns:(a,x,y)=>`Answer: ${a}.`,orderHint:"Tap the items in order. Tap an item again to undo it.",clearAll:"Clear all",
  pairsHint:"Tap an item on the left, then one on the right to link them. Tap a linked item to undo.",letter:"Letter",erase:"Clear",hintBtn:"Hint (−50 pts)",
@@ -520,7 +538,7 @@ de:{archNote:"Außer Wertung · zählt nicht für deine Serie",horsPs:"Außer We
  labels:{choice:"Einzelauswahl",multi:"Mehrfachauswahl",tf:"Richtig oder falsch",odd:"Was passt nicht?",map:"Karte",slider:"Schieberegler",range:"Spanne",order:"In die richtige Reihenfolge",pairs:"Paare verbinden",reveal:"Enthüllung · 20 s",clues:"Hinweis für Hinweis",letters:"Buchstabensalat",motus:"Wort ergänzen",text:"Freie Antwort",spot:"Auf dem Foto",zoom:"Auszoomen"},spotHint:"Tippe auf die richtige Person.",spotMiss:"Daneben! Die richtige Person ist eingekreist.",spotHintN:"Tippe alle richtigen Personen an (nochmal tippen zum Entfernen), dann bestätigen.",spotMissN:"Blau: richtig; rot: falsch.",
  validate:"Bestätigen",yes:"Richtig",no:"Falsch",yourAnswer:"Deine Antwort",typeName:"Gib den Namen ein",tryAgain:"Nein, versuch’s nochmal",clueNext:"Nächster Hinweis",
  cluePts:p=>`${p} Pkt. im Spiel · jeder Hinweis −20 · ein Fehler zeigt den nächsten Hinweis`,mapLoading:"Karte wird geladen…",mapFail:"Die Karte konnte nicht geladen werden.",
- mapPoint:km=>`Tippe auf die genaue Stelle. Richtig bis ${km} km Abstand.`,mapCountry:"Tippe auf das richtige Land.",mapAria:"Karte",euroAria:"Europakarte, tippe, um deine Antwort zu setzen",euroHint:"Tippe auf die Karte. Richtig bis 150 km Abstand.",
+ mapPoint:km=>`Setz deinen Punkt auf die genaue Stelle und bestätige. Richtig bis ${km} km Abstand.`,mapCountry:"Tippe auf das richtige Land und bestätige.",mapAria:"Karte",euroAria:"Europakarte, tippe, um deine Antwort zu setzen",euroHint:"Setz deinen Punkt und bestätige. Richtig bis 150 km Abstand.",
  youWere:(p,d)=>`${p}. Du lagst ${d} km daneben.`,rangeStart:"Anfang der Spanne",rangeEnd:"Ende der Spanne",rangeHint:"Je enger deine Spanne, desto mehr Punkte – solange sie die Antwort enthält.",
  rangeAns:(a,x,y)=>`Antwort: ${a}.`,orderHint:"Tippe die Elemente der Reihe nach an. Tippe erneut, um eines zurückzunehmen.",clearAll:"Alles löschen",
  pairsHint:"Tippe links ein Element an, dann rechts eines, um sie zu verbinden. Tippe ein verbundenes Element an, um die Verbindung zu lösen.",letter:"Buchstabe",erase:"Löschen",hintBtn:"Tipp (−50 Pkt.)",
@@ -537,7 +555,7 @@ es:{archNote:"Fuera de clasificación · no cuenta para tu racha",horsPs:"Fuera 
  labels:{choice:"Respuesta única",multi:"Respuesta múltiple",tf:"Verdadero o falso",odd:"El intruso",map:"Mapa",slider:"Deslizador",range:"Horquilla",order:"Ordenar",pairs:"Unir parejas",reveal:"Revelación · 20 s",clues:"Pista a pista",letters:"Letras desordenadas",motus:"Completa la palabra",text:"Respuesta libre",spot:"En la foto",zoom:"Zoom atrás"},spotHint:"Toca a la persona correcta en la foto.",spotMiss:"¡Fallo! La persona correcta está rodeada.",spotHintN:"Toca a todas las personas correctas (vuelve a tocar para quitar) y valida.",spotMissN:"En azul, las correctas; en rojo, los errores.",
  validate:"Validar",yes:"Verdadero",no:"Falso",yourAnswer:"Tu respuesta",typeName:"Escribe el nombre",tryAgain:"No, inténtalo de nuevo",clueNext:"Siguiente pista",
  cluePts:p=>`${p} pts en juego · cada pista −20 · un error muestra la siguiente pista`,mapLoading:"Cargando el mapa…",mapFail:"No se pudo cargar el mapa.",
- mapPoint:km=>`Toca el lugar exacto en el mapa. Correcto a menos de ${km} km.`,mapCountry:"Toca el país correcto.",mapAria:"Mapa",euroAria:"Mapa de Europa, toca para colocar tu respuesta",euroHint:"Toca el mapa. Correcto a menos de 150 km.",
+ mapPoint:km=>`Coloca tu punto en el lugar exacto y confirma. Correcto a menos de ${km} km.`,mapCountry:"Toca el país correcto y confirma.",mapAria:"Mapa",euroAria:"Mapa de Europa, toca para colocar tu respuesta",euroHint:"Coloca tu punto y confirma. Correcto a menos de 150 km.",
  youWere:(p,d)=>`${p}. Estabas a ${d} km.`,rangeStart:"Inicio de la horquilla",rangeEnd:"Fin de la horquilla",rangeHint:"Cuanto más estrecha sea tu horquilla, más puntos ganas, siempre que contenga la respuesta.",
  rangeAns:(a,x,y)=>`Respuesta: ${a}.`,orderHint:"Toca los elementos en orden. Vuelve a tocar uno para anularlo.",clearAll:"Borrar todo",
  pairsHint:"Toca un elemento a la izquierda y luego uno a la derecha para unirlos. Toca un elemento unido para deshacer.",letter:"Letra",erase:"Borrar",hintBtn:"Pista (−50 pts)",
@@ -866,9 +884,12 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   }
   if(q.type==="map"&&q.mode){geoQuestion(q,$("#geo"),(ok,score,extra)=>done(ok,score,extra))}
   else if(q.type==="map"){
-    const svg=$("#map");let answered=false;
-    svg.onclick=e=>{if(answered)return;answered=true;
-      const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const svg=$("#map");let answered=false,p=null;
+    svg.insertAdjacentHTML("afterend",`<button class="btn" id="mgo" disabled>${T.validate}</button>`);
+    svg.onclick=e=>{if(answered)return;
+      const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;p=pt.matrixTransform(svg.getScreenCTM().inverse());
+      $("#pins").innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;$("#mgo").disabled=false};
+    $("#mgo").onclick=()=>{if(answered||!p)return;answered=true;$("#mgo").remove();
       const [lon,lat]=toLL(p.x,p.y),dist=km(lat,lon,q.lat,q.lon),ok=dist<=150,[tx,ty]=px(q.lon,q.lat);
       $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?'var(--cyan)':'var(--magenta)'}" stroke="var(--surface)" stroke-width="2"/>`;
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
@@ -975,7 +996,7 @@ function done(ok,score,extra,noWhy){
   results.push({ok,pts:Math.round(score*100),n:qs[idx].num??null,t:Math.round((performance.now()-QT)/100)/10,...(QH?{h:QH}:{})});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
   if(qs[idx].img_full){const im=document.querySelector("#stage .qimg");if(im)im.src=qs[idx].img_full}
   const txt=[extra,noWhy?"":qs[idx].why].filter(Boolean).join(" ");
-  $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
+  $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${fmtTxt(txt)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
   if(qs[idx].img_after){const b=$("#nxt");b.insertAdjacentHTML("beforebegin",`<img class="qimg" src="${qs[idx].img_after}" alt="">`)}
   sigLink(qs[idx]);
   const tNxt=performance.now();$("#nxt").onclick=e=>{const dt=performance.now()-tNxt;if(dt<300||(e&&e.detail===0&&dt<1200))return;idx++;render()};$("#nxt").focus();
@@ -1086,7 +1107,7 @@ function end(noRec){
   {const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
   const nq=nextQuiz(mode==="daily"?dayOffset:0);
   const n=results.filter(r=>r.ok).length,pts=results.reduce((s,r)=>s+r.pts,0),max=qs.length*100;
-  const H=(mode==="all"||noRec||APERCU)?histLoad():recordGame(pts*500/max,pts,{pts,max,grid:results.map(r=>r.ok?"✅":"❌").join("")}),lvl=levelOf(H),streak=streakOf(H);
+  const H=(mode==="all"||noRec||APERCU)?histLoad():recordGame(pts*500/max,pts,{pts,max,grid:results.map(r=>r.ok?"✅":"❌").join(""),p:results.map(r=>r.pts)}),lvl=levelOf(H),streak=streakOf(H);
   const grid=results.map(r=>r.ok?"✅":"❌").join(""),F=FIN[LANG||"fr"],SD=statsData();
   const r5=pts*500/max,verdict=r5>=400&&r5<450?(e=>e[Math.floor(Math.random()*e.length)])(T.ends45):T.ends[r5>=500?5:r5>=450?4:r5>=300?3:r5>=200?2:r5>=100?1:0];
   const dtxt=mode==="bank"?new Date().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):currentDate().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
@@ -1094,7 +1115,7 @@ function end(noRec){
   $("#stage").innerHTML=`<section class="card end">
     <div class="endhead"><div class="score">${pts}<small> / ${max}</small></div>
     <p class="endres">${T.result(n,qs.length)}</p>
-    <div class="grid">${grid}</div></div>
+    <div class="grid">${grid}</div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button></div>
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
@@ -1107,6 +1128,7 @@ function end(noRec){
   if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   if(mode==="daily")cptPitch($("#cpthost"));
+  $("#rvb").onclick=()=>showReview(qs,results,dtxt);
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt});
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
@@ -1273,6 +1295,37 @@ function cptStats(host){
   if(a)a.onclick=()=>cptFlow(host,"add",()=>cptStats(host));
   if(d)d.onclick=()=>cptFlow(host,"del",()=>cptStats(host));
 }
+const fmtTxt=txt=>String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`);
+// ================= Revoir ses réponses (04/12, retours testeurs) =================
+const RVX={fr:{btn:"Revoir mes réponses",title:"Tes réponses",ans:"Réponse",close:"Fermer",tap:"Touche un quiz pour revoir tes réponses."},
+  en:{btn:"Review my answers",title:"Your answers",ans:"Answer",close:"Close",tap:"Tap a quiz to review your answers."},
+  de:{btn:"Meine Antworten ansehen",title:"Deine Antworten",ans:"Antwort",close:"Schließen",tap:"Tippe auf ein Quiz, um deine Antworten anzusehen."},
+  es:{btn:"Revisar mis respuestas",title:"Tus respuestas",ans:"Respuesta",close:"Cerrar",tap:"Toca un quiz para revisar tus respuestas."}};
+function rvAns(q){const f=q.format||q.type,o=q.opts;
+  if(o&&(f==="choice"||f==="odd"||f==="reveal"||f==="clues")&&typeof q.a==="number")return o[q.a];
+  if(o&&f==="multi"&&Array.isArray(q.a))return q.a.map(i=>o[i]).join(", ");
+  if(f==="tf")return q.a?T.yes:T.no;
+  if(f==="map")return String(q.reponse||q.paysAff||q.pays||q.lieu||q.place||"").replace(/\s*\([^()]*\)\s*$/,"");
+  return q.affiche||q.show||q.reponse||(q.word?q.word.charAt(0)+q.word.slice(1).toLowerCase():"")||(q.a!=null?q.a+(q.unit?" "+q.unit:""):"")}
+// list : les questions ; res : [{ok,pts}] (pts peut manquer pour les parties d'avant le 04/12)
+function showReview(list,res,dateTxt){
+  const X=RVX[LANG||"fr"],ov=document.createElement("div");ov.id="rvov";
+  ov.innerHTML=`<section class="card rvcard"><div class="rvtop"><div><h2 class="q">${X.title}</h2>${dateTxt?`<p class="hint">${dateTxt}</p>`:""}</div><button class="rvx" aria-label="${X.close}">✕</button></div>
+    <ol class="rvlist">${list.map((q,i)=>{const r=res[i]||{},ok=!!r.ok,p=r.pts,cls=ok?"ok":p>0?"mid":"ko",img=q.img_full||q.img,why=q.why||"";
+      return`<li class="rv"><div class="rvh"><span class="rvn">${i+1}</span><span class="rvv ${cls}">${ok?"✅":"❌"}${p!=null?` +${p} pts`:""}</span></div>
+        <p class="rvq">${q.q}</p>${img?`<img class="rvimg" src="${img}" alt="" loading="lazy">`:""}
+        <p class="rva"><b>${X.ans} :</b> ${rvAns(q)}</p>${why?`<p class="rvw">${fmtTxt(why)}</p>`:""}</li>`}).join("")}</ol>
+    <button class="btn ghost rvclose">${X.close}</button></section>`;
+  const close=()=>{ov.remove();document.body.style.overflow=""};
+  ov.querySelectorAll(".rvx,.rvclose").forEach(b=>b.onclick=close);ov.onclick=e=>{if(e.target===ov)close()};
+  document.body.appendChild(ov);document.body.style.overflow="hidden";ov.scrollTop=0;
+}
+// depuis « Mes scores » : un quiz déjà joué, reconstruit depuis le programme et l'historique local
+function reviewDay(day){
+  const g=histLoad().find(x=>x.quiz===day),L=PROG&&PROG[day];if(!g||!L)return;
+  const grid=[...(g.grid||"")],res=L.map((q,i)=>({ok:grid[i]==="✅",pts:Array.isArray(g.p)?g.p[i]:undefined}));
+  showReview(L.map(q0=>{const q=loc(q0);return{...q,type:q.format}}),res,new Date(day+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}));
+}
 
 function boardDate(){const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
 function periode(tab){const t=new Date(),f=ymd(t),q=ymd(boardDate());if(tab==="week"){const l=new Date(q+"T12:00:00");l.setDate(l.getDate()-((l.getDay()+6)%7));return[ymd(l),f]}return tab==="day"?[q,q]:tab==="month"?[f.slice(0,8)+"01",f]:["2026-01-01",f]}
@@ -1304,6 +1357,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;cptStats(host.querySelector("#cptst"));
     const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
+    host.querySelectorAll("[data-rv]").forEach(b=>{b.onclick=()=>reviewDay(b.dataset.rv);b.onkeydown=e=>{if(e.key==="Enter")reviewDay(b.dataset.rv)}});
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
   host.innerHTML=full?boardFull(tab,B):boardBody(tab,B);
@@ -1373,10 +1427,11 @@ function statsData(){
 function statsHTML(){
   const S=STX[LANG||"fr"],D=statsData(),last=D.list.slice(-10),today=ymd(new Date());
   const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),lab=dt.toLocaleDateString(T.loc,{weekday:"short"}).replace(".","").slice(0,3)+"<br>"+dt.getDate();
-    return `<div class="bar${x.quiz===today?" cur":""}"><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
+    const rv=PROG&&PROG[x.quiz]&&histLoad().some(g=>g.quiz===x.quiz&&g.grid);
+    return `<div class="bar${x.quiz===today?" cur":""}${rv?" rvok":""}"${rv?` data-rv="${x.quiz}" role="button" tabindex="0"`:""}><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
-      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p><div id="cptst"></div>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
+      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div>${PROG&&/data-rv/.test(bars)?`<p class="hint rvtap">${RVX[LANG||"fr"].tap}</p>`:""}<p class="hint">${S.note}</p><div id="cptst"></div>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
