@@ -157,6 +157,16 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .gmap .gplain:hover{fill:#FFFFFF}
 .gmap .gright{fill:#BDEFF8}
 .gmap .gwrong{fill:#F9C6DC}
+#rvov{position:fixed;inset:0;z-index:50;background:rgba(27,20,32,.45);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 40px}
+.rvcard{max-width:560px;margin:0 auto;text-align:left}.rvtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.rvtop .q{margin:0}
+.rvx{border:0;background:none;font-size:1.3rem;line-height:1;padding:4px 6px;cursor:pointer;color:var(--muted)}
+.rvlist{list-style:none;padding:0;margin:14px 0}.rv{border-top:1px solid var(--line);padding:14px 0}
+.rvh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rvn{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 .78rem/24px var(--mono);text-align:center}
+.rvv{font:700 .85rem var(--mono)}.rvv.ok{color:var(--cyan-ink)}.rvv.mid{color:#B25E00}.rvv.ko{color:var(--magenta)}
+.rvq{font-weight:600;margin:0 0 8px}.rvimg{display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 8px}
+.rva{margin:0 0 6px}.rvw{margin:0;color:var(--muted);font-size:.92rem}.rvclose{width:100%}
+.rvbtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--magenta);font:600 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mystats .bar.rvok{cursor:pointer}.mystats .bar.rvok .d{text-decoration:underline dotted;text-underline-offset:3px}.rvtap{margin-top:6px}
 .gmap .gsel{fill:#FDE6F0;stroke:var(--magenta);stroke-width:1.5}
 #mgo{width:100%;margin-top:12px}#mgo:disabled{opacity:.4;cursor:default}
 .gmap .gtarget{fill:#FFE300}
@@ -977,7 +987,7 @@ function done(ok,score,extra,noWhy){
   results.push({ok,pts:Math.round(score*100)});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
   if(qs[idx].img_full){const im=document.querySelector("#stage .qimg");if(im)im.src=qs[idx].img_full}
   const txt=[extra,noWhy?"":qs[idx].why].filter(Boolean).join(" ");
-  $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
+  $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${fmtTxt(txt)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
   if(qs[idx].img_after){const b=$("#nxt");b.insertAdjacentHTML("beforebegin",`<img class="qimg" src="${qs[idx].img_after}" alt="">`)}
   sigLink(qs[idx]);
   const tNxt=performance.now();$("#nxt").onclick=e=>{const dt=performance.now()-tNxt;if(dt<300||(e&&e.detail===0&&dt<1200))return;idx++;render()};$("#nxt").focus();
@@ -1088,7 +1098,7 @@ function end(noRec){
   {const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
   const nq=nextQuiz(mode==="daily"?dayOffset:0);
   const n=results.filter(r=>r.ok).length,pts=results.reduce((s,r)=>s+r.pts,0),max=qs.length*100;
-  const H=(mode==="all"||noRec||APERCU)?histLoad():recordGame(pts*500/max,pts,{pts,max,grid:results.map(r=>r.ok?"✅":"❌").join("")}),lvl=levelOf(H),streak=streakOf(H);
+  const H=(mode==="all"||noRec||APERCU)?histLoad():recordGame(pts*500/max,pts,{pts,max,grid:results.map(r=>r.ok?"✅":"❌").join(""),p:results.map(r=>r.pts)}),lvl=levelOf(H),streak=streakOf(H);
   const grid=results.map(r=>r.ok?"✅":"❌").join(""),F=FIN[LANG||"fr"],SD=statsData();
   const r5=pts*500/max,verdict=r5>=400&&r5<450?(e=>e[Math.floor(Math.random()*e.length)])(T.ends45):T.ends[r5>=500?5:r5>=450?4:r5>=300?3:r5>=200?2:r5>=100?1:0];
   const dtxt=mode==="bank"?new Date().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):currentDate().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
@@ -1096,7 +1106,7 @@ function end(noRec){
   $("#stage").innerHTML=`<section class="card end">
     <div class="endhead"><div class="score">${pts}<small> / ${max}</small></div>
     <p class="endres">${T.result(n,qs.length)}</p>
-    <div class="grid">${grid}</div></div>
+    <div class="grid">${grid}</div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button></div>
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
@@ -1108,6 +1118,7 @@ function end(noRec){
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<p class="hint" id="cd"></p></section>`;
   if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
+  $("#rvb").onclick=()=>showReview(qs,results,dtxt);
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt});
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
@@ -1170,6 +1181,38 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
     if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
   sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
 let LB={}; // cache des classements, vidé après chaque score envoyé
+const fmtTxt=txt=>String(txt).replace(/\n/g,"<br>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<"]+[^\s<".,)])/g,(m,lb,lu,u)=>lb?`<a href="${lu}" target="_blank" rel="noopener">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener">${/youtu\.?be|vimeo/.test(u)?T.seeVideo:T.moreInfo}</a>`);
+// ================= Revoir ses réponses (04/12, retours testeurs) =================
+const RVX={fr:{btn:"Revoir mes réponses",title:"Tes réponses",ans:"Réponse",close:"Fermer",tap:"Touche un quiz pour revoir tes réponses."},
+  en:{btn:"Review my answers",title:"Your answers",ans:"Answer",close:"Close",tap:"Tap a quiz to review your answers."},
+  de:{btn:"Meine Antworten ansehen",title:"Deine Antworten",ans:"Antwort",close:"Schließen",tap:"Tippe auf ein Quiz, um deine Antworten anzusehen."},
+  es:{btn:"Revisar mis respuestas",title:"Tus respuestas",ans:"Respuesta",close:"Cerrar",tap:"Toca un quiz para revisar tus respuestas."}};
+function rvAns(q){const f=q.format||q.type,o=q.opts;
+  if(o&&(f==="choice"||f==="odd"||f==="reveal"||f==="clues")&&typeof q.a==="number")return o[q.a];
+  if(o&&f==="multi"&&Array.isArray(q.a))return q.a.map(i=>o[i]).join(", ");
+  if(f==="tf")return q.a?T.yes:T.no;
+  if(f==="map")return String(q.reponse||q.paysAff||q.pays||q.lieu||q.place||"").replace(/\s*\([^()]*\)\s*$/,"");
+  return q.affiche||q.show||q.reponse||(q.word?q.word.charAt(0)+q.word.slice(1).toLowerCase():"")||(q.a!=null?q.a+(q.unit?" "+q.unit:""):"")}
+// list : les questions ; res : [{ok,pts}] (pts peut manquer pour les parties d'avant le 04/12)
+function showReview(list,res,dateTxt){
+  const X=RVX[LANG||"fr"],ov=document.createElement("div");ov.id="rvov";
+  ov.innerHTML=`<section class="card rvcard"><div class="rvtop"><div><h2 class="q">${X.title}</h2>${dateTxt?`<p class="hint">${dateTxt}</p>`:""}</div><button class="rvx" aria-label="${X.close}">✕</button></div>
+    <ol class="rvlist">${list.map((q,i)=>{const r=res[i]||{},ok=!!r.ok,p=r.pts,cls=ok?"ok":p>0?"mid":"ko",img=q.img_full||q.img,why=q.why||"";
+      return`<li class="rv"><div class="rvh"><span class="rvn">${i+1}</span><span class="rvv ${cls}">${ok?"✅":"❌"}${p!=null?` +${p} pts`:""}</span></div>
+        <p class="rvq">${q.q}</p>${img?`<img class="rvimg" src="${img}" alt="" loading="lazy">`:""}
+        <p class="rva"><b>${X.ans} :</b> ${rvAns(q)}</p>${why?`<p class="rvw">${fmtTxt(why)}</p>`:""}</li>`}).join("")}</ol>
+    <button class="btn ghost rvclose">${X.close}</button></section>`;
+  const close=()=>{ov.remove();document.body.style.overflow=""};
+  ov.querySelectorAll(".rvx,.rvclose").forEach(b=>b.onclick=close);ov.onclick=e=>{if(e.target===ov)close()};
+  document.body.appendChild(ov);document.body.style.overflow="hidden";ov.scrollTop=0;
+}
+// depuis « Mes scores » : un quiz déjà joué, reconstruit depuis le programme et l'historique local
+function reviewDay(day){
+  const g=histLoad().find(x=>x.quiz===day),L=PROG&&PROG[day];if(!g||!L)return;
+  const grid=[...(g.grid||"")],res=L.map((q,i)=>({ok:grid[i]==="✅",pts:Array.isArray(g.p)?g.p[i]:undefined}));
+  showReview(L.map(q0=>{const q=loc(q0);return{...q,type:q.format}}),res,new Date(day+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}));
+}
+
 function boardDate(){const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
 function periode(tab){const t=new Date(),f=ymd(t),q=ymd(boardDate());if(tab==="week"){const l=new Date(q+"T12:00:00");l.setDate(l.getDate()-((l.getDay()+6)%7));return[ymd(l),f]}return tab==="day"?[q,q]:tab==="month"?[f.slice(0,8)+"01",f]:["2026-01-01",f]}
 function demoRows(tab,myPts){ // maquette : 10 noms inventés, le joueur 143e
@@ -1200,6 +1243,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;
     const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
+    host.querySelectorAll("[data-rv]").forEach(b=>{b.onclick=()=>reviewDay(b.dataset.rv);b.onkeydown=e=>{if(e.key==="Enter")reviewDay(b.dataset.rv)}});
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
   host.innerHTML=full?boardFull(tab,B):boardBody(tab,B);
@@ -1269,10 +1313,11 @@ function statsData(){
 function statsHTML(){
   const S=STX[LANG||"fr"],D=statsData(),last=D.list.slice(-10),today=ymd(new Date());
   const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),lab=dt.toLocaleDateString(T.loc,{weekday:"short"}).replace(".","").slice(0,3)+"<br>"+dt.getDate();
-    return `<div class="bar${x.quiz===today?" cur":""}"><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
+    const rv=PROG&&PROG[x.quiz]&&histLoad().some(g=>g.quiz===x.quiz&&g.grid);
+    return `<div class="bar${x.quiz===today?" cur":""}${rv?" rvok":""}"${rv?` data-rv="${x.quiz}" role="button" tabindex="0"`:""}><div class="col"><span class="v">${x.pts}</span><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i></div><span class="d">${lab}</span></div>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
-      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div><p class="hint">${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
+      <h3 class="lbh">${S.last}</h3><div class="bars">${bars}</div>${PROG&&/data-rv/.test(bars)?`<p class="hint rvtap">${RVX[LANG||"fr"].tap}</p>`:""}<p class="hint">${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
