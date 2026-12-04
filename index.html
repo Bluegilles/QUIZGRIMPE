@@ -157,6 +157,8 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .gmap .gplain:hover{fill:#FFFFFF}
 .gmap .gright{fill:#BDEFF8}
 .gmap .gwrong{fill:#F9C6DC}
+.gmap .gsel{fill:#FDE6F0;stroke:var(--magenta);stroke-width:1.5}
+#mgo{width:100%;margin-top:12px}#mgo:disabled{opacity:.4;cursor:default}
 .gmap .gtarget{fill:#FFE300}
 .slot{flex:0 1 36px;min-width:0;width:auto;font-size:min(1.5rem,6vw)}
 .tile{flex:0 1 44px;min-width:0;width:auto;font-size:min(1.4rem,6vw)}
@@ -395,22 +397,28 @@ async function geoQuestion(q,host,finish){
     <rect width="${W}" height="${H}" class="gsea"/>
     ${shown.map(f=>`<path d="${path(f)}" data-id="${f.id}" class="gland${isPoint?(!target?" gplain":f.id===target?" gfocus":" gother"):""}"/>`).join("")}
     <g class="gpins"></g></svg>
-    <p class="hint">${isPoint?T.mapPoint(q.rayon_km):T.mapCountry}</p>`;
-  const svg=host.querySelector("svg");let answered=false;
+    <p class="hint">${isPoint?T.mapPoint(q.rayon_km):T.mapCountry}</p><button class="btn" id="mgo" disabled>${T.validate}</button>`;
+  const svg=host.querySelector("svg"),mgo=host.querySelector("#mgo");let answered=false,sel=null;
+  // 04/12 : un toucher place (ou déplace) la réponse, le bouton Valider la confirme
   svg.addEventListener("click",e=>{
     if(answered)return;
     const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
-    if(isPoint){
-      answered=true;const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
+    if(isPoint){sel={p};svg.querySelector(".gpins").innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="7" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`}
+    else{const hit=e.target.closest("path[data-id]");if(!hit)return;svg.querySelectorAll(".gsel").forEach(x=>x.classList.remove("gsel"));hit.classList.add("gsel");sel={hit}}
+    mgo.disabled=false});
+  mgo.onclick=()=>{
+    if(answered||!sel)return;answered=true;mgo.remove();
+    if(isPoint){const p=sel.p;
+      const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
       svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="${Math.max(10,Math.abs(proj([q.lon+q.rayon_km/(111.32*Math.cos(q.lat*Math.PI/180)),q.lat])[0]-tx))}" fill="var(--cyan)" fill-opacity=".15" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="${ok?"var(--cyan)":"var(--magenta)"}" stroke="var(--ink)" stroke-width="2.5"/>`;
       finish(ok,ok?1:Math.max(0,1-d/(q.rayon_km*5)),T.youWere(q.lieu||q.place.split(" (")[0],d));
     }else{
-      const hit=e.target.closest("path[data-id]");if(!hit)return;answered=true;
+      const hit=sel.hit;hit.classList.remove("gsel");
       const ok=hit.dataset.id===target;hit.classList.add(ok?"gright":"gwrong");
       const good=svg.querySelector(`path[data-id="${target}"]`);if(good)good.classList.add(ok?"gright":"gtarget");
       finish(ok,ok?1:0,ok||(q.why||"").replace(/\u2011/g,"-").includes(String(q.paysAff||q.pays).replace(/\u2011/g,"-"))?"":T.answer(q.paysAff||q.pays));
     }
-  });
+  };
 }
 
 // ================= Banque : une liste d'exemples par FORMAT =================
@@ -480,7 +488,7 @@ fr:{archNote:"Hors classement · ne compte pas pour la série",horsPs:"Hors clas
  labels:{choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"},spotHint:"Touche la bonne personne sur la photo.",spotMiss:"Raté ! La bonne personne est entourée.",spotHintN:"Touche la ou les bonnes personnes (touche à nouveau pour enlever), puis valide.",spotMissN:"En bleu, les bonnes réponses ; en rouge, les erreurs.",
  validate:"Valider",yes:"Vrai",no:"Faux",yourAnswer:"Ta réponse",typeName:"Tape le nom",tryAgain:"Non, essaie encore",clueNext:"Indice suivant",
  cluePts:p=>`${p} pts en jeu · chaque indice −20 · une erreur dévoile l’indice suivant`,mapLoading:"Chargement de la carte…",mapFail:"La carte n’a pas pu se charger.",
- mapPoint:km=>`Touche la carte à l’endroit exact. Bonne réponse à moins de ${km} km.`,mapCountry:"Touche le bon pays.",mapAria:"Carte",euroAria:"Carte de l'Europe, touche pour placer ta réponse",euroHint:"Touche la carte. Bonne réponse à moins de 150 km.",
+ mapPoint:km=>`Place ton point à l’endroit exact, puis valide. Bonne réponse à moins de ${km} km.`,mapCountry:"Touche le bon pays, puis valide.",mapAria:"Carte",euroAria:"Carte de l'Europe, touche pour placer ta réponse",euroHint:"Place ton point, puis valide. Bonne réponse à moins de 150 km.",
  youWere:(p,d)=>`${p}. Tu étais à ${d} km.`,rangeStart:"Début de la fourchette",rangeEnd:"Fin de la fourchette",rangeHint:"Plus ta fourchette est serrée, plus tu marques de points, à condition qu'elle contienne la réponse.",
  rangeAns:(a,x,y)=>`Réponse : ${a}.`,orderHint:"Touche les éléments dans l'ordre. Touche à nouveau un élément pour l'annuler.",clearAll:"Tout effacer",
  pairsHint:"Touche un élément à gauche puis un à droite pour les relier. Touche un élément relié pour défaire le fil.",letter:"Lettre",erase:"Effacer",hintBtn:"Indice (−50 pts)",
@@ -497,7 +505,7 @@ en:{archNote:"Not ranked · doesn’t count towards your streak",horsPs:"Not ran
  labels:{choice:"Single choice",multi:"Multiple choice",tf:"True or false",odd:"Odd one out",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",reveal:"Reveal · 20 s",clues:"Clue by clue",letters:"Unscramble",motus:"Fill in the word",text:"Free answer",spot:"In the photo",zoom:"Zoom out"},spotHint:"Tap the right person in the photo.",spotMiss:"Missed! The right person is circled.",spotHintN:"Tap every right person (tap again to remove), then confirm.",spotMissN:"Blue: right answers; red: mistakes.",
  validate:"Submit",yes:"True",no:"False",yourAnswer:"Your answer",typeName:"Type the name",tryAgain:"No, try again",clueNext:"Next clue",
  cluePts:p=>`${p} pts at stake · each clue −20 · a wrong guess reveals the next clue`,mapLoading:"Loading map…",mapFail:"The map couldn’t load.",
- mapPoint:km=>`Tap the exact spot on the map. Correct within ${km} km.`,mapCountry:"Tap the right country.",mapAria:"Map",euroAria:"Map of Europe, tap to place your answer",euroHint:"Tap the map. Correct within 150 km.",
+ mapPoint:km=>`Drop your pin on the exact spot, then confirm. Correct within ${km} km.`,mapCountry:"Tap the right country, then confirm.",mapAria:"Map",euroAria:"Map of Europe, tap to place your answer",euroHint:"Drop your pin, then confirm. Correct within 150 km.",
  youWere:(p,d)=>`${p}. You were ${d} km away.`,rangeStart:"Start of range",rangeEnd:"End of range",rangeHint:"The tighter your range, the more points you score, as long as it contains the answer.",
  rangeAns:(a,x,y)=>`Answer: ${a}.`,orderHint:"Tap the items in order. Tap an item again to undo it.",clearAll:"Clear all",
  pairsHint:"Tap an item on the left, then one on the right to link them. Tap a linked item to undo.",letter:"Letter",erase:"Clear",hintBtn:"Hint (−50 pts)",
@@ -514,7 +522,7 @@ de:{archNote:"Außer Wertung · zählt nicht für deine Serie",horsPs:"Außer We
  labels:{choice:"Einzelauswahl",multi:"Mehrfachauswahl",tf:"Richtig oder falsch",odd:"Was passt nicht?",map:"Karte",slider:"Schieberegler",range:"Spanne",order:"In die richtige Reihenfolge",pairs:"Paare verbinden",reveal:"Enthüllung · 20 s",clues:"Hinweis für Hinweis",letters:"Buchstabensalat",motus:"Wort ergänzen",text:"Freie Antwort",spot:"Auf dem Foto",zoom:"Auszoomen"},spotHint:"Tippe auf die richtige Person.",spotMiss:"Daneben! Die richtige Person ist eingekreist.",spotHintN:"Tippe alle richtigen Personen an (nochmal tippen zum Entfernen), dann bestätigen.",spotMissN:"Blau: richtig; rot: falsch.",
  validate:"Bestätigen",yes:"Richtig",no:"Falsch",yourAnswer:"Deine Antwort",typeName:"Gib den Namen ein",tryAgain:"Nein, versuch’s nochmal",clueNext:"Nächster Hinweis",
  cluePts:p=>`${p} Pkt. im Spiel · jeder Hinweis −20 · ein Fehler zeigt den nächsten Hinweis`,mapLoading:"Karte wird geladen…",mapFail:"Die Karte konnte nicht geladen werden.",
- mapPoint:km=>`Tippe auf die genaue Stelle. Richtig bis ${km} km Abstand.`,mapCountry:"Tippe auf das richtige Land.",mapAria:"Karte",euroAria:"Europakarte, tippe, um deine Antwort zu setzen",euroHint:"Tippe auf die Karte. Richtig bis 150 km Abstand.",
+ mapPoint:km=>`Setz deinen Punkt auf die genaue Stelle und bestätige. Richtig bis ${km} km Abstand.`,mapCountry:"Tippe auf das richtige Land und bestätige.",mapAria:"Karte",euroAria:"Europakarte, tippe, um deine Antwort zu setzen",euroHint:"Setz deinen Punkt und bestätige. Richtig bis 150 km Abstand.",
  youWere:(p,d)=>`${p}. Du lagst ${d} km daneben.`,rangeStart:"Anfang der Spanne",rangeEnd:"Ende der Spanne",rangeHint:"Je enger deine Spanne, desto mehr Punkte – solange sie die Antwort enthält.",
  rangeAns:(a,x,y)=>`Antwort: ${a}.`,orderHint:"Tippe die Elemente der Reihe nach an. Tippe erneut, um eines zurückzunehmen.",clearAll:"Alles löschen",
  pairsHint:"Tippe links ein Element an, dann rechts eines, um sie zu verbinden. Tippe ein verbundenes Element an, um die Verbindung zu lösen.",letter:"Buchstabe",erase:"Löschen",hintBtn:"Tipp (−50 Pkt.)",
@@ -531,7 +539,7 @@ es:{archNote:"Fuera de clasificación · no cuenta para tu racha",horsPs:"Fuera 
  labels:{choice:"Respuesta única",multi:"Respuesta múltiple",tf:"Verdadero o falso",odd:"El intruso",map:"Mapa",slider:"Deslizador",range:"Horquilla",order:"Ordenar",pairs:"Unir parejas",reveal:"Revelación · 20 s",clues:"Pista a pista",letters:"Letras desordenadas",motus:"Completa la palabra",text:"Respuesta libre",spot:"En la foto",zoom:"Zoom atrás"},spotHint:"Toca a la persona correcta en la foto.",spotMiss:"¡Fallo! La persona correcta está rodeada.",spotHintN:"Toca a todas las personas correctas (vuelve a tocar para quitar) y valida.",spotMissN:"En azul, las correctas; en rojo, los errores.",
  validate:"Validar",yes:"Verdadero",no:"Falso",yourAnswer:"Tu respuesta",typeName:"Escribe el nombre",tryAgain:"No, inténtalo de nuevo",clueNext:"Siguiente pista",
  cluePts:p=>`${p} pts en juego · cada pista −20 · un error muestra la siguiente pista`,mapLoading:"Cargando el mapa…",mapFail:"No se pudo cargar el mapa.",
- mapPoint:km=>`Toca el lugar exacto en el mapa. Correcto a menos de ${km} km.`,mapCountry:"Toca el país correcto.",mapAria:"Mapa",euroAria:"Mapa de Europa, toca para colocar tu respuesta",euroHint:"Toca el mapa. Correcto a menos de 150 km.",
+ mapPoint:km=>`Coloca tu punto en el lugar exacto y confirma. Correcto a menos de ${km} km.`,mapCountry:"Toca el país correcto y confirma.",mapAria:"Mapa",euroAria:"Mapa de Europa, toca para colocar tu respuesta",euroHint:"Coloca tu punto y confirma. Correcto a menos de 150 km.",
  youWere:(p,d)=>`${p}. Estabas a ${d} km.`,rangeStart:"Inicio de la horquilla",rangeEnd:"Fin de la horquilla",rangeHint:"Cuanto más estrecha sea tu horquilla, más puntos ganas, siempre que contenga la respuesta.",
  rangeAns:(a,x,y)=>`Respuesta: ${a}.`,orderHint:"Toca los elementos en orden. Vuelve a tocar uno para anularlo.",clearAll:"Borrar todo",
  pairsHint:"Toca un elemento a la izquierda y luego uno a la derecha para unirlos. Toca un elemento unido para deshacer.",letter:"Letra",erase:"Borrar",hintBtn:"Pista (−50 pts)",
@@ -857,9 +865,12 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   }
   if(q.type==="map"&&q.mode){geoQuestion(q,$("#geo"),(ok,score,extra)=>done(ok,score,extra))}
   else if(q.type==="map"){
-    const svg=$("#map");let answered=false;
-    svg.onclick=e=>{if(answered)return;answered=true;
-      const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const svg=$("#map");let answered=false,p=null;
+    svg.insertAdjacentHTML("afterend",`<button class="btn" id="mgo" disabled>${T.validate}</button>`);
+    svg.onclick=e=>{if(answered)return;
+      const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;p=pt.matrixTransform(svg.getScreenCTM().inverse());
+      $("#pins").innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;$("#mgo").disabled=false};
+    $("#mgo").onclick=()=>{if(answered||!p)return;answered=true;$("#mgo").remove();
       const [lon,lat]=toLL(p.x,p.y),dist=km(lat,lon,q.lat,q.lon),ok=dist<=150,[tx,ty]=px(q.lon,q.lat);
       $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?'var(--cyan)':'var(--magenta)'}" stroke="var(--surface)" stroke-width="2"/>`;
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
