@@ -42,6 +42,13 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .q{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.15;margin:0;text-wrap:balance}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opts.one{grid-template-columns:1fr}
+.ordl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.ordi{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font:600 1rem var(--body);min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative}
+.ordi.drag{z-index:5;cursor:grabbing;border-color:var(--magenta);box-shadow:0 8px 20px rgba(27,20,32,.18);background:var(--surface)}
+.ordn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:700 .78rem/26px var(--mono);text-align:center}
+.ordt{flex:1;min-width:0}.ordg{flex:none;width:14px;height:18px;opacity:.45;background:radial-gradient(circle,var(--ink) 1.6px,transparent 1.8px) 0 0/7px 6px}
+.ordl.done .ordi{cursor:default}.ordl.done .ordg{display:none}.ordi.right{border-color:var(--cyan);background:var(--cyan-tint)}.ordi.wrong{border-color:var(--magenta);background:var(--magenta-tint)}
+.ordi.right .ordn{background:var(--cyan-ink)}.ordi.wrong .ordn{background:var(--magenta)}
 .opt{font:600 1rem var(--body);text-align:left;padding:14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:52px;position:relative}
 @media (hover:hover){.opt:hover:not(:disabled){border-color:var(--magenta)}}
 .opt.sel{border-color:var(--magenta);background:var(--magenta-tint)}
@@ -56,17 +63,19 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .zoomw{position:relative;margin:6px auto 10px;max-width:min(100%,calc(100svh - 330px));transition:max-width .3s ease;border-radius:10px;overflow:hidden;line-height:0;background:#000}
 .zoomw img{width:100%;height:auto;display:block;visibility:hidden}
 .zoomw .zbg{position:absolute;inset:0;background-repeat:no-repeat}
-.spotw{position:relative;margin:6px 0 10px;border-radius:10px;overflow:hidden;cursor:pointer;line-height:0;touch-action:manipulation}
+.spotw{position:relative;margin:6px 0 10px;border-radius:10px;overflow:hidden;cursor:pointer;line-height:0;touch-action:pan-y}.spotw.zoomed{touch-action:none}
+.spin{position:relative;transform-origin:0 0;--z:1}
 .spotw.win::after,.spotw.lose::after{content:"";position:absolute;inset:0;border:6px solid #00C5E6;border-radius:10px;pointer-events:none;z-index:3;animation:spfl .45s ease-out}
 .spotw.lose::after{border-color:#E8352B}
 @keyframes spfl{0%{opacity:0;border-width:14px}100%{opacity:1;border-width:6px}}
 .spotw img{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .spotw i{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
-.spotw .tap{width:30px;height:30px;border:4px solid #FFE300;background:rgba(255,227,0,.3);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.spotw .tap{width:calc(30px/var(--z));height:calc(30px/var(--z));border:calc(4px/var(--z)) solid #FFE300;background:rgba(255,227,0,.3);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .spotw .tap.ok{border-color:var(--cyan);background:rgba(0,197,230,.3)}
 .spotw .tap.ko{border-color:#E8352B;background:rgba(232,53,43,.3)}
 .spotw .goal{aspect-ratio:1;border:3px solid var(--cyan);box-shadow:0 0 0 2px #fff,0 0 12px rgba(0,0,0,.35)}
-.spotw .spgo{position:absolute;right:8px;bottom:8px;line-height:1.2;padding:9px 16px;border:0;border-radius:999px;background:var(--magenta);color:#fff;font:inherit;font-weight:700;font-size:.95rem;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.spgo{width:100%;margin-top:4px}.spgo:disabled{opacity:.4;cursor:default}
+.spotw .spz{position:absolute;right:8px;top:8px;z-index:4;line-height:1.2;padding:7px 12px;border:0;border-radius:999px;background:rgba(27,20,32,.75);color:#fff;font:600 .85rem var(--body);cursor:pointer}
 .spotw .spgo:disabled{opacity:.45;cursor:default}
 .photo small{position:absolute;bottom:8px;left:10px;right:10px;font-family:var(--mono);font-size:.68rem;color:var(--cyan-ink)}
 .photo.reveal > svg{width:100%;height:100%}
@@ -172,7 +181,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .gmap .gtarget{fill:#FFE300}
 .slot{flex:0 1 36px;min-width:0;width:auto;font-size:min(1.5rem,6vw)}
 .tile{flex:0 1 44px;min-width:0;width:auto;font-size:min(1.4rem,6vw)}
-.qimg{display:block;max-width:100%;max-height:240px;margin:0 auto 4px;border-radius:10px;object-fit:contain}
+.qimg{display:block;max-width:100%;max-height:240px;margin:0 auto 4px;border-radius:10px;object-fit:contain;transition:max-height .3s ease}
 .pseudo{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 16px 14px;margin:8px 0;display:flex;flex-direction:column;gap:12px;text-align:left}
 .pseudo .eyebrow{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-ink);margin:0}
 .pseudo h3{margin:0;font:800 1.35rem/1.15 var(--display);color:var(--ink)}
@@ -501,12 +510,12 @@ const BANK={
 // ================= Langues (FR, EN, DE, ES) =================
 const I18N={
 fr:{archNote:"Hors classement · ne compte pas pour la série",horsPs:"Hors classement : ce pseudo a déjà un score pour ce quiz.",loc:"fr-FR",horsClos:"Hors classement : les classements de la semaine sont clos.",horsCl:"Hors classement : ce quiz est terminé, le suivant est sorti.",bEmpty:"Personne n’a encore joué. Sois le premier !",bErr:"Classement indisponible pour le moment.",bAll:"Voir tout le classement",bTop:"Top",bLess:"Réduire le classement",lbBtn:"Leaderboard",boards:"Classements",bDay:"Du jour",bMonth:"Du mois",bEver:"Depuis le début",bYou:"Toi",bYourRank:r=>`Tu es ${r}ᵉ`,bPts:"pts",bDemo:"Maquette : les joueurs et les scores sont inventés.",bBack:"Retour",bPseudo:"Choisis ton pseudo pour apparaître dans les classements.",name:"Français",daily:"Quiz du jour · 5",all:"Tester les 14 formats",bank:"Quiz au hasard · banque",bankLabel:"Banque",prev:"Jour précédent",next:"Jour suivant",
- labels:{choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"},spotHint:"Touche la bonne personne sur la photo.",spotMiss:"Raté ! La bonne personne est entourée.",spotHintN:"Touche la ou les bonnes personnes (touche à nouveau pour enlever), puis valide.",spotMissN:"En bleu, les bonnes réponses ; en rouge, les erreurs.",
+ labels:{choice:"Choix unique",multi:"Choix multiple",tf:"Vrai ou faux",odd:"L'intrus",map:"Carte",slider:"Curseur",range:"Fourchette",order:"Remettre dans l'ordre",pairs:"Relier par paires",reveal:"Révélation · 20 s",clues:"Indices successifs",letters:"Lettres à remettre",motus:"Mot à compléter",text:"Saisie libre",spot:"Sur la photo",zoom:"Dézoom"},spotHint:"Touche la bonne personne, puis valide. Écarte deux doigts pour zoomer.",unzoom:"Dézoomer",spotMiss:"Raté ! La bonne personne est entourée.",spotHintN:"Touche la ou les bonnes personnes (touche à nouveau pour enlever), puis valide. Écarte deux doigts pour zoomer.",spotMissN:"En bleu, les bonnes réponses ; en rouge, les erreurs.",
  validate:"Valider",yes:"Vrai",no:"Faux",yourAnswer:"Ta réponse",typeName:"Tape le nom",tryAgain:"Non, essaie encore",clueNext:"Indice suivant",
  cluePts:p=>`${p} pts en jeu · chaque indice −20 · une erreur dévoile l’indice suivant`,mapLoading:"Chargement de la carte…",mapFail:"La carte n’a pas pu se charger.",
  mapPoint:km=>`Place ton point à l’endroit exact, puis valide. Bonne réponse à moins de ${km} km.`,mapCountry:"Touche le bon pays, puis valide.",mapAria:"Carte",euroAria:"Carte de l'Europe, touche pour placer ta réponse",euroHint:"Place ton point, puis valide. Bonne réponse à moins de 150 km.",
  youWere:(p,d)=>`${p}. Tu étais à ${d} km.`,rangeStart:"Début de la fourchette",rangeEnd:"Fin de la fourchette",rangeHint:"Plus ta fourchette est serrée, plus tu marques de points, à condition qu'elle contienne la réponse.",
- rangeAns:(a,x,y)=>`Réponse : ${a}.`,orderHint:"Touche les éléments dans l'ordre. Touche à nouveau un élément pour l'annuler.",clearAll:"Tout effacer",
+ rangeAns:(a,x,y)=>`Réponse : ${a}.`,orderHint:"Fais glisser les éléments pour les remettre dans l’ordre, puis valide.",clearAll:"Tout effacer",
  pairsHint:"Touche un élément à gauche puis un à droite pour les relier. Touche un élément relié pour défaire le fil.",letter:"Lettre",erase:"Effacer",hintBtn:"Indice (−50 pts)",
  answer:a=>`Réponse : ${a}.`,spell:"−20 points pour l’orthographe.",missed:n=>`${n} oubli${n>1?"s":""}`,errors:n=>`${n} erreur${n>1?"s":""}`,good:"Bonne réponse",almost:"Presque",bad:"Faux",nextQ:"Question suivante",seeScore:"Voir mon score",
  hello:"Salut boss !",welcome:["Le week‑end, on reprend les questions de la semaine.","On va voir si t’es un vrai boss de l’escalade.","800 points à gagner chaque jour.<br>Est‑ce que tu penses que tu en es capable ?","Est‑ce que tu es prêt à apprendre en t’amusant ?","Envoie ton score à ton pote qui pense mieux connaître l’escalade que toi.","Aujourd’hui, seuls les vrais boss peuvent faire 800 points.","Le week‑end, on reprend les questions de la semaine."],
@@ -518,12 +527,12 @@ fr:{archNote:"Hors classement · ne compte pas pour la série",horsPs:"Hors clas
  storySaved:"Image enregistrée : ajoute-la à ta story Instagram.",storyPress:"Appuie longuement sur l’image pour l’enregistrer, puis ajoute-la à ta story.",storyAlt:"Image de ton score à partager en story",
  pick:"Choisis ta langue",qNote:""},
 en:{archNote:"Not ranked · doesn’t count towards your streak",horsPs:"Not ranked: this nickname already has a score for this quiz.",loc:"en-GB",horsClos:"Not ranked: this week’s leaderboards are closed.",horsCl:"Not ranked: this quiz is over, the next one is out.",bEmpty:"Nobody has played yet. Be the first!",bErr:"Leaderboard unavailable right now.",bAll:"See the full leaderboard",bTop:"Top",bLess:"Collapse",lbBtn:"Leaderboard",boards:"Leaderboards",bDay:"Today",bMonth:"This month",bEver:"All time",bYou:"You",bYourRank:r=>`You are #${r}`,bPts:"pts",bDemo:"Mock-up: players and scores are made up.",bBack:"Back",bPseudo:"Choose a nickname to appear on the leaderboards.",name:"English",daily:"Daily quiz · 5",all:"Try all 14 formats",bank:"Random quiz · bank",bankLabel:"Bank",prev:"Previous day",next:"Next day",
- labels:{choice:"Single choice",multi:"Multiple choice",tf:"True or false",odd:"Odd one out",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",reveal:"Reveal · 20 s",clues:"Clue by clue",letters:"Unscramble",motus:"Fill in the word",text:"Free answer",spot:"In the photo",zoom:"Zoom out"},spotHint:"Tap the right person in the photo.",spotMiss:"Missed! The right person is circled.",spotHintN:"Tap every right person (tap again to remove), then confirm.",spotMissN:"Blue: right answers; red: mistakes.",
+ labels:{choice:"Single choice",multi:"Multiple choice",tf:"True or false",odd:"Odd one out",map:"Map",slider:"Slider",range:"Range",order:"Put in order",pairs:"Match the pairs",reveal:"Reveal · 20 s",clues:"Clue by clue",letters:"Unscramble",motus:"Fill in the word",text:"Free answer",spot:"In the photo",zoom:"Zoom out"},spotHint:"Tap the right person, then confirm. Spread two fingers to zoom in.",unzoom:"Zoom out",spotMiss:"Missed! The right person is circled.",spotHintN:"Tap every right person (tap again to remove), then confirm. Spread two fingers to zoom in.",spotMissN:"Blue: right answers; red: mistakes.",
  validate:"Submit",yes:"True",no:"False",yourAnswer:"Your answer",typeName:"Type the name",tryAgain:"No, try again",clueNext:"Next clue",
  cluePts:p=>`${p} pts at stake · each clue −20 · a wrong guess reveals the next clue`,mapLoading:"Loading map…",mapFail:"The map couldn’t load.",
  mapPoint:km=>`Drop your pin on the exact spot, then confirm. Correct within ${km} km.`,mapCountry:"Tap the right country, then confirm.",mapAria:"Map",euroAria:"Map of Europe, tap to place your answer",euroHint:"Drop your pin, then confirm. Correct within 150 km.",
  youWere:(p,d)=>`${p}. You were ${d} km away.`,rangeStart:"Start of range",rangeEnd:"End of range",rangeHint:"The tighter your range, the more points you score, as long as it contains the answer.",
- rangeAns:(a,x,y)=>`Answer: ${a}.`,orderHint:"Tap the items in order. Tap an item again to undo it.",clearAll:"Clear all",
+ rangeAns:(a,x,y)=>`Answer: ${a}.`,orderHint:"Drag the items into the right order, then confirm.",clearAll:"Clear all",
  pairsHint:"Tap an item on the left, then one on the right to link them. Tap a linked item to undo.",letter:"Letter",erase:"Clear",hintBtn:"Hint (−50 pts)",
  answer:a=>`Answer: ${a}.`,spell:"−20 points for spelling.",missed:n=>`${n} missed`,errors:n=>`${n} wrong`,good:"Correct",almost:"Almost",bad:"Wrong",nextQ:"Next question",seeScore:"See my score",
  hello:"Hey boss!",welcome:["At the weekend, we replay the week’s questions.","Let’s see if you’re a real climbing boss.","800 points up for grabs every day.<br>Think you can do it?","Ready to learn while having fun?","Send your score to the friend who thinks they know climbing better than you.","Today, only real bosses can score 800 points.","At the weekend, we replay the week’s questions."],
@@ -535,12 +544,12 @@ en:{archNote:"Not ranked · doesn’t count towards your streak",horsPs:"Not ran
  storySaved:"Image saved: add it to your Instagram story.",storyPress:"Press and hold the image to save it, then add it to your story.",storyAlt:"Image of your score to share in a story",
  pick:"Choose your language",qNote:"Questions are still in French for now."},
 de:{archNote:"Außer Wertung · zählt nicht für deine Serie",horsPs:"Außer Wertung: dieser Spielername hat für dieses Quiz schon eine Punktzahl.",loc:"de-DE",horsClos:"Außer Wertung: die Ranglisten dieser Woche sind abgeschlossen.",horsCl:"Außer Wertung: dieses Quiz ist vorbei, das nächste ist da.",bEmpty:"Noch hat niemand gespielt. Sei der Erste!",bErr:"Rangliste gerade nicht verfügbar.",bAll:"Ganze Rangliste ansehen",bTop:"Top",bLess:"Einklappen",lbBtn:"Rangliste",boards:"Ranglisten",bDay:"Heute",bMonth:"Dieser Monat",bEver:"Gesamt",bYou:"Du",bYourRank:r=>`Du bist auf Platz ${r}`,bPts:"Pkt.",bDemo:"Entwurf: Spieler und Ergebnisse sind erfunden.",bBack:"Zurück",bPseudo:"Wähle einen Spitznamen, um in den Ranglisten zu erscheinen.",name:"Deutsch",daily:"Quiz des Tages · 5",all:"Alle 14 Formate testen",bank:"Zufallsquiz · Fragenpool",bankLabel:"Fragenpool",prev:"Vorheriger Tag",next:"Nächster Tag",
- labels:{choice:"Einzelauswahl",multi:"Mehrfachauswahl",tf:"Richtig oder falsch",odd:"Was passt nicht?",map:"Karte",slider:"Schieberegler",range:"Spanne",order:"In die richtige Reihenfolge",pairs:"Paare verbinden",reveal:"Enthüllung · 20 s",clues:"Hinweis für Hinweis",letters:"Buchstabensalat",motus:"Wort ergänzen",text:"Freie Antwort",spot:"Auf dem Foto",zoom:"Auszoomen"},spotHint:"Tippe auf die richtige Person.",spotMiss:"Daneben! Die richtige Person ist eingekreist.",spotHintN:"Tippe alle richtigen Personen an (nochmal tippen zum Entfernen), dann bestätigen.",spotMissN:"Blau: richtig; rot: falsch.",
+ labels:{choice:"Einzelauswahl",multi:"Mehrfachauswahl",tf:"Richtig oder falsch",odd:"Was passt nicht?",map:"Karte",slider:"Schieberegler",range:"Spanne",order:"In die richtige Reihenfolge",pairs:"Paare verbinden",reveal:"Enthüllung · 20 s",clues:"Hinweis für Hinweis",letters:"Buchstabensalat",motus:"Wort ergänzen",text:"Freie Antwort",spot:"Auf dem Foto",zoom:"Auszoomen"},spotHint:"Tippe auf die richtige Person und bestätige. Mit zwei Fingern kannst du zoomen.",unzoom:"Herauszoomen",spotMiss:"Daneben! Die richtige Person ist eingekreist.",spotHintN:"Tippe alle richtigen Personen an (nochmal tippen zum Entfernen), dann bestätigen. Mit zwei Fingern kannst du zoomen.",spotMissN:"Blau: richtig; rot: falsch.",
  validate:"Bestätigen",yes:"Richtig",no:"Falsch",yourAnswer:"Deine Antwort",typeName:"Gib den Namen ein",tryAgain:"Nein, versuch’s nochmal",clueNext:"Nächster Hinweis",
  cluePts:p=>`${p} Pkt. im Spiel · jeder Hinweis −20 · ein Fehler zeigt den nächsten Hinweis`,mapLoading:"Karte wird geladen…",mapFail:"Die Karte konnte nicht geladen werden.",
  mapPoint:km=>`Setz deinen Punkt auf die genaue Stelle und bestätige. Richtig bis ${km} km Abstand.`,mapCountry:"Tippe auf das richtige Land und bestätige.",mapAria:"Karte",euroAria:"Europakarte, tippe, um deine Antwort zu setzen",euroHint:"Setz deinen Punkt und bestätige. Richtig bis 150 km Abstand.",
  youWere:(p,d)=>`${p}. Du lagst ${d} km daneben.`,rangeStart:"Anfang der Spanne",rangeEnd:"Ende der Spanne",rangeHint:"Je enger deine Spanne, desto mehr Punkte – solange sie die Antwort enthält.",
- rangeAns:(a,x,y)=>`Antwort: ${a}.`,orderHint:"Tippe die Elemente der Reihe nach an. Tippe erneut, um eines zurückzunehmen.",clearAll:"Alles löschen",
+ rangeAns:(a,x,y)=>`Antwort: ${a}.`,orderHint:"Zieh die Elemente in die richtige Reihenfolge und bestätige.",clearAll:"Alles löschen",
  pairsHint:"Tippe links ein Element an, dann rechts eines, um sie zu verbinden. Tippe ein verbundenes Element an, um die Verbindung zu lösen.",letter:"Buchstabe",erase:"Löschen",hintBtn:"Tipp (−50 Pkt.)",
  answer:a=>`Antwort: ${a}.`,spell:"−20 Punkte für die Rechtschreibung.",missed:n=>`${n} vergessen`,errors:n=>`${n} falsch`,good:"Richtig",almost:"Fast",bad:"Falsch",nextQ:"Nächste Frage",seeScore:"Mein Ergebnis",
  hello:"Hallo Boss!",welcome:["Am Wochenende spielen wir die Fragen der Woche noch einmal.","Mal sehen, ob du ein echter Kletter‑Boss bist.","Jeden Tag gibt es 800 Punkte zu holen.<br>Traust du dir das zu?","Bereit, spielend zu lernen?","Schick dein Ergebnis dem Kumpel, der glaubt, mehr übers Klettern zu wissen als du.","Heute schaffen nur echte Bosse 800 Punkte.","Am Wochenende spielen wir die Fragen der Woche noch einmal."],
@@ -552,12 +561,12 @@ de:{archNote:"Außer Wertung · zählt nicht für deine Serie",horsPs:"Außer We
  storySaved:"Bild gespeichert: füge es deiner Instagram‑Story hinzu.",storyPress:"Halte das Bild gedrückt, um es zu speichern, und füge es dann deiner Story hinzu.",storyAlt:"Bild deines Ergebnisses für die Story",
  pick:"Wähle deine Sprache",qNote:"Die Fragen sind vorerst noch auf Französisch."},
 es:{archNote:"Fuera de clasificación · no cuenta para tu racha",horsPs:"Fuera de clasificación: este apodo ya tiene una puntuación en este quiz.",loc:"es-ES",horsClos:"Fuera de clasificación: las clasificaciones de esta semana están cerradas.",horsCl:"Fuera de clasificación: este quiz terminó, ya salió el siguiente.",bEmpty:"Nadie ha jugado aún. ¡Sé el primero!",bErr:"Clasificación no disponible ahora.",bAll:"Ver la clasificación completa",bTop:"Top",bLess:"Reducir",lbBtn:"Clasificación",boards:"Clasificaciones",bDay:"Hoy",bMonth:"Este mes",bEver:"Histórico",bYou:"Tú",bYourRank:r=>`Estás en el puesto ${r}`,bPts:"pts",bDemo:"Maqueta: los jugadores y las puntuaciones son inventados.",bBack:"Volver",bPseudo:"Elige un apodo para aparecer en las clasificaciones.",name:"Español",daily:"Quiz del día · 5",all:"Probar los 14 formatos",bank:"Quiz aleatorio · banco",bankLabel:"Banco",prev:"Día anterior",next:"Día siguiente",
- labels:{choice:"Respuesta única",multi:"Respuesta múltiple",tf:"Verdadero o falso",odd:"El intruso",map:"Mapa",slider:"Deslizador",range:"Horquilla",order:"Ordenar",pairs:"Unir parejas",reveal:"Revelación · 20 s",clues:"Pista a pista",letters:"Letras desordenadas",motus:"Completa la palabra",text:"Respuesta libre",spot:"En la foto",zoom:"Zoom atrás"},spotHint:"Toca a la persona correcta en la foto.",spotMiss:"¡Fallo! La persona correcta está rodeada.",spotHintN:"Toca a todas las personas correctas (vuelve a tocar para quitar) y valida.",spotMissN:"En azul, las correctas; en rojo, los errores.",
+ labels:{choice:"Respuesta única",multi:"Respuesta múltiple",tf:"Verdadero o falso",odd:"El intruso",map:"Mapa",slider:"Deslizador",range:"Horquilla",order:"Ordenar",pairs:"Unir parejas",reveal:"Revelación · 20 s",clues:"Pista a pista",letters:"Letras desordenadas",motus:"Completa la palabra",text:"Respuesta libre",spot:"En la foto",zoom:"Zoom atrás"},spotHint:"Toca a la persona correcta y valida. Separa dos dedos para hacer zoom.",unzoom:"Alejar",spotMiss:"¡Fallo! La persona correcta está rodeada.",spotHintN:"Toca a todas las personas correctas (vuelve a tocar para quitar) y valida. Separa dos dedos para hacer zoom.",spotMissN:"En azul, las correctas; en rojo, los errores.",
  validate:"Validar",yes:"Verdadero",no:"Falso",yourAnswer:"Tu respuesta",typeName:"Escribe el nombre",tryAgain:"No, inténtalo de nuevo",clueNext:"Siguiente pista",
  cluePts:p=>`${p} pts en juego · cada pista −20 · un error muestra la siguiente pista`,mapLoading:"Cargando el mapa…",mapFail:"No se pudo cargar el mapa.",
  mapPoint:km=>`Coloca tu punto en el lugar exacto y confirma. Correcto a menos de ${km} km.`,mapCountry:"Toca el país correcto y confirma.",mapAria:"Mapa",euroAria:"Mapa de Europa, toca para colocar tu respuesta",euroHint:"Coloca tu punto y confirma. Correcto a menos de 150 km.",
  youWere:(p,d)=>`${p}. Estabas a ${d} km.`,rangeStart:"Inicio de la horquilla",rangeEnd:"Fin de la horquilla",rangeHint:"Cuanto más estrecha sea tu horquilla, más puntos ganas, siempre que contenga la respuesta.",
- rangeAns:(a,x,y)=>`Respuesta: ${a}.`,orderHint:"Toca los elementos en orden. Vuelve a tocar uno para anularlo.",clearAll:"Borrar todo",
+ rangeAns:(a,x,y)=>`Respuesta: ${a}.`,orderHint:"Arrastra los elementos para ordenarlos y valida.",clearAll:"Borrar todo",
  pairsHint:"Toca un elemento a la izquierda y luego uno a la derecha para unirlos. Toca un elemento unido para deshacer.",letter:"Letra",erase:"Borrar",hintBtn:"Pista (−50 pts)",
  answer:a=>`Respuesta: ${a}.`,spell:"−20 puntos por la ortografía.",missed:n=>`${n} olvidada${n>1?"s":""}`,errors:n=>`${n} error${n>1?"es":""}`,good:"¡Correcto!",almost:"Casi",bad:"Incorrecto",nextQ:"Pregunta siguiente",seeScore:"Ver mi puntuación",
  hello:"¡Hola, jefe!",welcome:["El fin de semana repasamos las preguntas de la semana.","Vamos a ver si eres el verdadero jefe de la escalada.","800 puntos en juego cada día.<br>¿Crees que puedes conseguirlos?","¿Listo para aprender divirtiéndote?","Envía tu puntuación a ese amigo que cree saber más de escalada que tú.","Hoy, solo los verdaderos jefes pueden hacer 800 puntos.","El fin de semana repasamos las preguntas de la semana."],
@@ -768,7 +777,8 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
         <div class="dual"><div class="track"></div><div class="fill" id="fill"></div><input type="range" id="lo" min="${q.min}" max="${q.max}" value="${a}" aria-label="${T.rangeStart}"><input type="range" id="hi" min="${q.min}" max="${q.max}" value="${b}" aria-label="${T.rangeEnd}"></div>
         <div class="scale"><span>${q.min}</span><span>${q.max}</span></div>
         <p class="hint">${T.rangeHint}</p></div><button class="btn" id="go">${T.validate}</button>`;break}
-    case"order":body=`<div class="opts one" id="ord">${shuffle(q.items.map((t,i)=>({t,i})),idx+7).map(o=>`<button class="opt" data-i="${o.i}">${o.t}</button>`).join("")}</div><p class="hint">${T.orderHint}</p><div class="actions"><button class="btn ghost" id="reset">${T.clearAll}</button><button class="btn" id="go" disabled>${T.validate}</button></div>`;break;
+    case"order":{let mix=shuffle(q.items.map((t,i)=>({t,i})),idx+7);for(let k=1;mix.every((o,j)=>o.i===j)&&k<20;k++)mix=shuffle(q.items.map((t,i)=>({t,i})),idx+7+k*13);
+      body=`<ol class="ordl" id="ord">${mix.map((o,k)=>`<li class="ordi" data-i="${o.i}"><span class="ordn">${k+1}</span><span class="ordt">${o.t}</span><span class="ordg" aria-hidden="true"></span></li>`).join("")}</ol><p class="hint">${T.orderHint}</p><button class="btn" id="go">${T.validate}</button>`;break}
     case"pairs":{
       const right=shuffle(q.right.map((t,i)=>({t,i})),idx+3);
       body=`<div class="link" id="lk"><svg id="lines" aria-hidden="true"></svg>${q.left.map((l,i)=>`<button class="opt" data-s="L" data-i="${i}">${l}</button><button class="opt" data-s="R" data-i="${right[i].i}">${right[i].t}</button>`).join("")}</div><p class="hint" id="lkh">${T.pairsHint}</p><button class="btn" id="go" disabled>${T.validate}</button>`;break}
@@ -779,7 +789,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       body=`<div class="slots" id="slots">${[...q.word].map((_,i)=>`<span class="slot${wordBreaks(q).has(i)?" wsep":""}"></span>`).join("")}</div><div class="tiles">${mix.map((c,i)=>`<button class="tile" data-c="${c}" aria-label="${T.letter} ${c}">${c}</button>`).join("")}</div><p class="hint" id="indt" hidden></p><div class="actions"><button class="btn ghost" id="reset">${T.erase}</button>${q.indice?`<button class="btn ghost" id="ind">${T.hintBtn}</button>`:""}</div><button class="skiplink" id="skip">${T.skip}</button>`;break}
     case"motus":body=`<div id="motus"></div>`;break;
     case"zoom":body=`<div class="zoomw"><img id="zim" src="${q.img}" alt=""><div class="zbg" id="zbg" style="background-image:url('${q.img}');background-position:${(q.focus||{x:.5}).x*100}% ${(q.focus||{y:.5}).y*100}%;background-size:${(q.zoom||8)*100}%"></div></div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><input class="textin" id="ztx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="zgo">${T.validate}</button><button class="skiplink" id="zskip">${T.skip}</button>`;break;
-    case"spot":body=`<div class="spotw" id="spw"><img src="${q.img}" alt="" draggable="false">${q.spots?`<button class="spgo" id="go" disabled>${T.validate}</button>`:""}</div><p class="hint" id="sph">${q.spots?T.spotHintN:T.spotHint}</p>`;break;
+    case"spot":body=`<div class="spotw" id="spw"><div class="spin" id="spin"><img src="${q.img}" alt="" draggable="false"></div><button class="spz" id="spz" type="button" hidden>${T.unzoom}</button></div><p class="hint" id="sph">${q.spots?T.spotHintN:T.spotHint}</p><button class="btn spgo" id="go" disabled>${T.validate}</button>`;break;
     case"text":body=`<input class="textin" id="tx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.yourAnswer}" aria-label="${T.yourAnswer}"><button class="btn" id="go">${T.validate}</button>`;break;
   }
   document.body.style.paddingBottom=""; // marge ajoutée pour le clavier sur le dézoom
@@ -788,30 +798,47 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   const lock=()=>opts.forEach(o=>o.disabled=true);
 
   if(q.type==="spot"){
-    const w=$("#spw"),im=w.querySelector("img");let over=false;
+    // 04/12 (Gilles) : on peut zoomer dans la photo (deux doigts, ou molette + Ctrl), et la réponse ne compte qu'au bouton Valider
+    const w=$("#spw"),sp=$("#spin"),im=sp.querySelector("img"),go=$("#go"),unz=$("#spz");let over=false;
     const place=(el,x,y)=>{el.style.left=x*100+"%";el.style.top=y*100+"%"};
     const inZ=(s,x,y,r)=>s.ry?Math.hypot((x-s.x)/s.r,(y-s.y)/s.ry)<=1.15:Math.hypot((x-s.x)*r.width,(y-s.y)*r.height)<=s.r*r.width*1.15;
-    const ring=s=>{const g=document.createElement("i");g.className="goal";g.style.width=(s.r*200)+"%";if(s.ry){g.style.aspectRatio="auto";g.style.height=(s.ry*200)+"%"}place(g,s.x,s.y);w.insertBefore(g,w.querySelector(".tap"))};
-    const dot=(x,y)=>{const el=document.createElement("i");el.className="tap";place(el,x,y);w.appendChild(el);return el};
+    const ring=s=>{const g=document.createElement("i");g.className="goal";g.style.width=(s.r*200)+"%";if(s.ry){g.style.aspectRatio="auto";g.style.height=(s.ry*200)+"%"}place(g,s.x,s.y);sp.insertBefore(g,sp.querySelector(".tap"))};
+    const dot=(x,y)=>{const el=document.createElement("i");el.className="tap";place(el,x,y);sp.appendChild(el);return el};
     const pos=e=>{const r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;return x<0||x>1||y<0||y>1?null:{x,y,r}};
-    if(!q.spots){
-      w.onclick=e=>{if(over)return;const p=pos(e);if(!p)return;over=true;const ok=inZ(q.spot,p.x,p.y,p.r),d=dot(p.x,p.y);
-        d.classList.add(ok?"ok":"ko");w.classList.add(ok?"win":"lose");if(!ok)ring(q.spot);$("#sph").hidden=true;
-        done(ok,ok?1:0,"")};
-    }else{
-      const marks=[],go=$("#go");
-      w.onclick=e=>{if(over||e.target.closest(".spgo"))return;const p=pos(e);if(!p)return;
-        const near=marks.findIndex(m=>Math.hypot((m.x-p.x)*p.r.width,(m.y-p.y)*p.r.height)<24);
-        if(near>=0){marks[near].el.remove();marks.splice(near,1)}
-        else if(marks.length<8)marks.push({x:p.x,y:p.y,el:dot(p.x,p.y)});
-        go.disabled=!marks.length};
-      go.onclick=e=>{e.stopPropagation();if(over||!marks.length)return;over=true;go.remove();$("#sph").hidden=true;
-        const r=im.getBoundingClientRect(),isOk=m=>q.spots.some(s=>inZ(s,m.x,m.y,r));
-        marks.forEach(m=>m.el.classList.add(isOk(m)?"ok":"ko"));
-        const found=q.spots.map(s=>marks.some(m=>inZ(s,m.x,m.y,r)));q.spots.forEach((s,i)=>{if(!found[i])ring(s)});
-        const good=found.filter(Boolean).length,bad=marks.filter(m=>!isOk(m)).length,ok=good===q.spots.length&&!bad;w.classList.add(ok?"win":"lose");
-        done(ok,Math.max(0,(good-bad/2)/q.spots.length),"")}; // une erreur coûte la moitié d'une bonne réponse (Gilles, 02/12)
-    }
+    // --- zoom
+    let z=1,ox=0,oy=0,moved=false,g=null;const P=new Map();
+    const clamp=()=>{const W=w.clientWidth,H=w.clientHeight;z=Math.min(5,Math.max(1,z));ox=Math.min(0,Math.max(W-W*z,ox));oy=Math.min(0,Math.max(H-H*z,oy))};
+    const apply=()=>{clamp();sp.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;sp.style.setProperty("--z",z);const zz=z>1.02;w.classList.toggle("zoomed",zz);unz.hidden=!zz||over};
+    const zoomAt=(nz,cx,cy)=>{const k=nz/z;ox=cx-(cx-ox)*k;oy=cy-(cy-oy)*k;z=nz;apply()};
+    const rel=e=>{const r=w.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    w.addEventListener("pointerdown",e=>{if(e.target.closest(".spz"))return;if(!P.size)moved=false;P.set(e.pointerId,rel(e));
+      if(P.size===2){const[a,b]=[...P.values()];g={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,z,ox,oy};moved=true}
+      else if(P.size===1)g={x0:P.get(e.pointerId)[0],y0:P.get(e.pointerId)[1],ox,oy}});
+    w.addEventListener("pointermove",e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,rel(e));
+      if(P.size>=2&&g.d){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,nz=Math.min(5,Math.max(1,g.z*d/g.d));
+        z=nz;ox=cx-(g.cx-g.ox)*nz/g.z;oy=cy-(g.cy-g.oy)*nz/g.z;apply();e.preventDefault()}
+      else if(P.size===1&&g.x0!=null){const[x,y]=P.get(e.pointerId);if(Math.hypot(x-g.x0,y-g.y0)>8)moved=true;if(z>1.02){ox=g.ox+x-g.x0;oy=g.oy+y-g.y0;apply();e.preventDefault()}}});
+    const up=e=>{P.delete(e.pointerId);if(P.size===1){const[k,v]=[...P.entries()][0];g={x0:v[0],y0:v[1],ox,oy}}else if(!P.size)g=null};
+    w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);
+    w.addEventListener("wheel",e=>{if(!e.ctrlKey&&z<=1.02)return;e.preventDefault();const[cx,cy]=rel(e);zoomAt(Math.min(5,Math.max(1,z*Math.exp(-e.deltaY/(e.ctrlKey?100:300)))),cx,cy)},{passive:false});
+    w.addEventListener("gesturestart",e=>e.preventDefault()); // Safari : pas de zoom de toute la page
+    w.addEventListener("dblclick",e=>e.preventDefault());
+    unz.onclick=e=>{e.stopPropagation();z=1;ox=oy=0;apply()};
+    // --- réponse
+    const marks=[];
+    w.onclick=e=>{if(over||e.target.closest(".spz"))return;if(moved){moved=false;return}const p=pos(e);if(!p)return;
+      if(!q.spots){marks.forEach(m=>m.el.remove());marks.length=0;marks.push({x:p.x,y:p.y,el:dot(p.x,p.y)})}
+      else{const near=marks.findIndex(m=>Math.hypot((m.x-p.x)*p.r.width,(m.y-p.y)*p.r.height)<24);
+        if(near>=0){marks[near].el.remove();marks.splice(near,1)}else if(marks.length<8)marks.push({x:p.x,y:p.y,el:dot(p.x,p.y)})}
+      go.disabled=!marks.length};
+    go.onclick=()=>{if(over||!marks.length)return;over=true;go.remove();$("#sph").hidden=true;z=1;ox=oy=0;apply();
+      const r=im.getBoundingClientRect();
+      if(!q.spots){const m=marks[0],ok=inZ(q.spot,m.x,m.y,r);m.el.classList.add(ok?"ok":"ko");w.classList.add(ok?"win":"lose");if(!ok)ring(q.spot);done(ok,ok?1:0,"");return}
+      const isOk=m=>q.spots.some(s=>inZ(s,m.x,m.y,r));
+      marks.forEach(m=>m.el.classList.add(isOk(m)?"ok":"ko"));
+      const found=q.spots.map(s=>marks.some(m=>inZ(s,m.x,m.y,r)));q.spots.forEach((s,i)=>{if(!found[i])ring(s)});
+      const good=found.filter(Boolean).length,bad=marks.filter(m=>!isOk(m)).length,ok=good===q.spots.length&&!bad;w.classList.add(ok?"win":"lose");
+      done(ok,Math.max(0,(good-bad/2)/q.spots.length),"")}; // une erreur coûte la moitié d'une bonne réponse (Gilles, 02/12)
   }
   if(q.type==="zoom"){
     const im=$("#zim"),bg=$("#zbg"),bar=$("#bar"),live=$("#live"),tx=$("#ztx"),Z=q.zoom||8,S=(q.fixe_s??4)*1000,D=(q.duree||20)*1000;let t0=0,t=0,wrong=0,over=false;
@@ -852,7 +879,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     const finish=ok=>{over=true;more.disabled=true;opts.forEach(o=>o.disabled=true);if(!ok&&!q.accept)opts[q.a].classList.add("right");if(q.accept){$("#cltx").disabled=true;const g=$("#clgo");if(g)g.remove()}done(ok,ok?pts():0,ok?"":T.answer(ans));for(let i=shown;i<N;i++)cl.insertAdjacentHTML("beforeend",`<li><b>${i+1}</b>${q.clues[i]}</li>`)};
     const miss=()=>{const last=shown>=N;wrong++;if(last||(q.accept?wrong>=3:wrong>=opts.length-1)){finish(false);return}reveal()};
     more.onclick=reveal;info();
-    if(q.accept){const tx=$("#cltx");const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=nameKeys(q.accept).some(k=>closeTo(v,k.n));
+    if(q.accept){const tx=$("#cltx");kbField(tx,()=>over);const go=()=>{if(over||!tx.value.trim())return;const v=norm(tx.value),ok=nameKeys(q.accept).some(k=>closeTo(v,k.n));
       if(ok){tx.value=q.show;tx.classList.add("right");finish(true)}else{tx.value="";tx.placeholder=T.tryAgain;miss()}};$("#clgo").onclick=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}}
     else opts.forEach(b=>b.onclick=()=>{if(over)return;if(+b.dataset.i===q.a){b.classList.add("right");finish(true)}else{b.classList.add("wrong");b.disabled=true;miss()}});
   }
@@ -910,13 +937,22 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       done(inside,score,T.rangeAns(q.a,a,b))};
   }
   if(q.type==="order"){
-    let seq=[];
-    const paint=()=>opts.forEach(o=>{const k=seq.indexOf(+o.dataset.i);o.querySelector(".n")?.remove();o.classList.toggle("sel",k>=0);if(k>=0)o.insertAdjacentHTML("beforeend",`<span class="n">${k+1}</span>`)});
-    const go=$("#go"),sync=()=>{paint();go.disabled=seq.length!==q.items.length};
-    opts.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=seq.indexOf(i);if(k>=0)seq.splice(k,1);else seq.push(i);sync()});
-    $("#reset").onclick=()=>{seq=[];sync()};
-    go.onclick=()=>{lock();$(".actions").remove();
-      let good=0;seq.forEach((v,k)=>{const o=opts.find(x=>+x.dataset.i===v);o.classList.remove("sel");o.classList.add(v===k?"right":"wrong");if(v===k)good++});
+    // 04/12 (Gilles) : on fait glisser les éléments pour les remettre dans l'ordre
+    const L=$("#ord"),go=$("#go");let drag=null,over=false;
+    const items=()=>[...L.children],renum=()=>items().forEach((li,k)=>li.querySelector(".ordn").textContent=k+1);
+    L.addEventListener("pointerdown",e=>{const li=e.target.closest(".ordi");if(!li||over||drag)return;e.preventDefault();
+      try{li.setPointerCapture(e.pointerId)}catch{}drag={li,id:e.pointerId,y:e.clientY};li.classList.add("drag")});
+    L.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const li=drag.li;
+      let dy=e.clientY-drag.y;const mid=li.offsetTop+li.offsetHeight/2+dy;
+      const nx=li.nextElementSibling,pv=li.previousElementSibling;
+      if(nx&&mid>nx.offsetTop+nx.offsetHeight/2){const t0=li.offsetTop;L.insertBefore(nx,li);drag.y+=li.offsetTop-t0}
+      else if(pv&&mid<pv.offsetTop+pv.offsetHeight/2){const t0=li.offsetTop;L.insertBefore(li,pv);drag.y+=li.offsetTop-t0}
+      dy=e.clientY-drag.y;li.style.transform=`translateY(${dy}px)`;renum()});
+    const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const li=drag.li;drag=null;li.classList.remove("drag");li.style.transform="";renum()};
+    L.addEventListener("pointerup",drop);L.addEventListener("pointercancel",drop);
+    go.onclick=()=>{if(over)return;over=true;go.remove();L.classList.add("done");
+      const seq=items().map(li=>+li.dataset.i);let good=0;
+      items().forEach((li,k)=>{const v=+li.dataset.i;li.classList.add(v===k?"right":"wrong");if(v===k)good++});
       const order=q.items.join(" → ");
       done(good===seq.length,Math.round(orderScore(seq)*100)/100,good===seq.length?"":T.goodOrder(q.affiche||order))};
   }
@@ -961,13 +997,37 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     armSkip($("#skip"),T.skip,T.skipSure,()=>{tiles.forEach(x=>x.disabled=true);["#reset","#ind","#skip"].forEach(k=>{if($(k))$(k).remove()});slots.forEach(s=>s.style.borderColor="var(--magenta)");done(false,0,T.answer(q.reponse||q.word))});
   }
   if(q.type==="text"){
-    const tx=$("#tx");tx.focus();
+    const tx=$("#tx");kbField(tx,()=>tx.disabled);
     const go=()=>{if(!tx.value.trim())return;tx.disabled=true;$("#go").remove();
       const v=norm(tx.value),hits=(q.personne?nameKeys(q.accept):q.accept.map(a=>({a,n:norm(a)}))).map(({a,n})=>({a,n,d:v===n?0:lev(v,n)})).filter(h=>h.d<=(h.n.length>5?2:h.n.length>3?1:0)).sort((x,y)=>x.d-y.d),ok=hits.length>0;
       const info=ok&&q.info?q.info[hits[0].a]||"":""; // ex. 701 : qui a enchaîné le bloc cité, et quand
       if(ok&&!/exemple|example| ou | or /i.test(q.show))tx.value=q.show;tx.classList.add(ok?"right":"wrong");done(ok,ok?1:0,ok?info:T.answer(q.show))};
     $("#go").onclick=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
   }
+}
+// Saisie libre sur téléphone (retour testeur, 04/12) : le clavier ne s'ouvre plus tout seul. Au relâcher du doigt sur la case,
+// on place la carte en haut de l'écran et on rétrécit la photo s'il y en a une, pour que la question, la photo, la case et Valider
+// tiennent au-dessus du clavier ; puis on donne le focus (même principe que le dézoom, validé par Gilles le 03/12).
+function kbField(tx,isOver){
+  const vv=window.visualViewport,card=tx.closest(".card"),im=card&&card.querySelector(".qimg"),btn=tx.nextElementSibling&&tx.nextElementSibling.matches(".btn")?tx.nextElementSibling:tx;let tmo=0;
+  if(!matchMedia("(pointer:coarse)").matches){tx.focus({preventScroll:true});return} // ordinateur : on garde le curseur dans la case
+  const below=()=>btn.getBoundingClientRect().bottom-im.getBoundingClientRect().bottom;
+  const size=(avail,anim)=>{const h=Math.round(Math.min(240,Math.max(70,avail)))+"px";if(!anim){im.style.transition="none";im.style.maxHeight=h;im.offsetHeight;im.style.transition=""}else im.style.maxHeight=h};
+  // on garde l'énoncé visible si tout tient avec une photo d'au moins 110 px ; sinon on place la photo en haut (comme le dézoom)
+  const pre=()=>{if(!vv||isOver()||document.activeElement===tx||vv.height<window.innerHeight-80)return;
+    document.body.style.paddingBottom=window.innerHeight+"px";const h2=card.querySelector("h2.q")||card,room=window.innerHeight*0.52-8;
+    if(!im){window.scrollTo(0,window.scrollY+h2.getBoundingClientRect().top-8);return}
+    const ih=im.getBoundingClientRect().height,fixed=btn.getBoundingClientRect().bottom-h2.getBoundingClientRect().top-ih,top=room-fixed>=110?h2:im;
+    window.scrollTo(0,window.scrollY+top.getBoundingClientRect().top-8);
+    size(room-(top===h2?fixed:below())-12,false)};
+  const fit=()=>{if(!tx.isConnected){vv&&vv.removeEventListener("resize",sched);return}if(!im)return;
+    const kb=vv&&document.activeElement===tx&&vv.height<window.innerHeight-80;
+    if(!kb){im.style.maxHeight="";return}
+    size(vv.height-Math.max(im.getBoundingClientRect().top-vv.offsetTop,0)-below()-12,true)};
+  const sched=()=>{clearTimeout(tmo);tmo=setTimeout(fit,160)};
+  if(vv)vv.addEventListener("resize",sched);
+  tx.addEventListener("touchend",e=>{if(isOver()||tx.disabled||document.activeElement===tx)return;e.preventDefault();pre();tx.focus({preventScroll:true})},{passive:false});
+  tx.addEventListener("focus",sched);tx.addEventListener("blur",sched);
 }
 function mixOpts(q){ // ordre des propositions tiré au hasard à chaque partie (sauf nombres/années, gardés dans l'ordre)
   if(!Array.isArray(q.opts)||!["choice","odd","multi","clues","reveal"].includes(q.format||q.type)||q.opts.length<3)return q;
