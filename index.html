@@ -1206,41 +1206,39 @@ function end(noRec){
 }
 // --- Image de story (1080×1920) ---
 async function storyBlob(o){
-  // Story Instagram, style des badges (Gilles, 05/12) : fond nuit, tuiles aux coins très arrondis avec un relief en dessous,
-  // croix pour les erreurs, adresse du quiz en bas. Dessin direct : Safari ignore les filtres du canvas.
+  // Story Instagram (Gilles, 05/12) : fond nuit, une carte blanche en relief façon badge, le score en grand,
+  // la date au-dessus des tuiles (coche ou croix), l'adresse du quiz en bas. Dessin direct : Safari ignore les filtres du canvas.
   try{await document.fonts.ready}catch{}
   const W=1080,H=1920,S=document.createElement("canvas");S.width=W;S.height=H;const x=S.getContext("2d");
-  const MAG="#E50069",CY="#00C5E6",YE="#FFE300",BG="#141018",TILE="#241E2A",WHITE="#FFFFFF",MUTED="#A39BA9";
+  const MAG="#E50069",YE="#FFE300",INK="#1B1420",SOFT="#F1ECF3",TEAL="#007F96";
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
-  // une tuile façon badge : couleur pleine, relief sombre en bas, reflet clair en haut
-  const tile=(X,Y,w,h,r,c,d)=>{x.fillStyle=c;rr(X,Y,w,h,r);x.fill();x.save();rr(X,Y,w,h,r);x.clip();
-    x.fillStyle="rgba(0,0,0,.18)";x.fillRect(X,Y+h-d,w,d);x.fillStyle="rgba(255,255,255,.28)";x.fillRect(X,Y,w,Math.max(2,d/4));x.restore()};
+  // tuile façon badge : couleur pleine, relief sombre en bas, reflet clair en haut
+  const tile=(X,Y,w,h,r,c,d,a)=>{x.fillStyle=c;rr(X,Y,w,h,r);x.fill();x.save();rr(X,Y,w,h,r);x.clip();
+    x.fillStyle=`rgba(0,0,0,${a??.16})`;x.fillRect(X,Y+h-d,w,d);x.fillStyle="rgba(255,255,255,.3)";x.fillRect(X,Y,w,Math.max(2,d/4));x.restore()};
   const K=.8,cw_=t=>x.measureText(t).width*K,ct=(t,X,Y)=>{x.save();x.translate(X,Y);x.scale(K,1);x.textAlign="left";x.fillText(t,0,0);x.restore()};
-  x.fillStyle=BG;x.fillRect(0,0,W,H);
-  // confettis aux couleurs du quiz
-  [[120,150,CY,20],[930,210,YE,-30],[70,820,MAG,35],[1000,700,CY,-15],[95,1500,YE,25],[990,1250,MAG,-40],[860,1760,CY,15],[210,1800,MAG,-20]].forEach(([X,Y,c,a])=>{x.save();x.translate(X,Y);x.rotate(a*Math.PI/180);x.fillStyle=c;rr(-17,-10,34,20,5);x.fill();x.restore()});
-  x.textBaseline="alphabetic";
-  // date en pastille jaune
-  x.font="700 36px 'JetBrains Mono', monospace";const dt=o.dtxt.toUpperCase(),dw=x.measureText(dt).width+70;
-  x.fillStyle=YE;rr((W-dw)/2,250,dw,72,36);x.fill();x.fillStyle="#1B1420";x.textAlign="center";x.fillText(dt,W/2,298);
-  // titre
-  x.fillStyle=WHITE;x.font="900 140px Archivo, 'Arial Narrow', sans-serif";ct("LE QUIZ",(W-cw_("LE QUIZ"))/2,500);
+  x.fillStyle="#141018";x.fillRect(0,0,W,H);
+  // la carte
+  const cx=60,cy=230,cw=W-120,ch=1440;
+  x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle="#FFFFFF";rr(cx,cy,cw,ch,90);x.fill();x.restore();
+  tile(cx,cy,cw,ch,90,"#FFFFFF",26,.1);
+  x.textBaseline="alphabetic";x.fillStyle=INK;x.font="900 140px Archivo, 'Arial Narrow', sans-serif";ct("LE QUIZ",(W-cw_("LE QUIZ"))/2,500);
   {const a1="DE LA ",a2="GRIMPE",w1=cw_(a1),w2=cw_(a2),x1=(W-w1-w2)/2;ct(a1,x1,632);
    x.fillStyle=YE;x.fillRect(x1+w1-12,520,w2+24,134);x.fillStyle=MAG;ct(a2,x1+w1,632)}
-  x.textAlign="center";x.fillStyle=CY;x.font="700 40px 'JetBrains Mono', monospace";x.fillText(T.storyBy,W/2,710);
-  // le score dans une grande tuile rose
-  const tw=620,th=440,tx=(W-tw)/2,ty=790;tile(tx,ty,tw,th,140,MAG,30);
-  x.fillStyle=WHITE;x.font="900 330px Archivo, sans-serif";ct(String(o.pts),(W-cw_(String(o.pts)))/2,ty+305);
-  x.font="900 92px Archivo, sans-serif";x.globalAlpha=.85;ct("/ "+o.max,(W-cw_("/ "+o.max))/2,ty+400);x.globalAlpha=1;
-  x.textAlign="center";x.fillStyle=MUTED;x.font="700 38px 'JetBrains Mono', monospace";x.fillText(T.storyRes(o.n,o.total),W/2,1330);
-  // une tuile par question : coche sur vert, croix rose sur tuile sombre
-  const n=o.results.length,sq=n>8?82:100,gap=n>8?14:18,gw=n*sq+(n-1)*gap,gy=1380;
+  x.textAlign="center";x.fillStyle=TEAL;x.font="700 40px 'JetBrains Mono', monospace";x.fillText(T.storyBy,W/2,712);
+  // le score
+  const big=String(o.pts),small=" / "+o.max;x.font="900 330px Archivo, sans-serif";const bw=cw_(big);x.font="900 130px Archivo, sans-serif";const sw=cw_(small);
+  const x0=(W-bw-sw)/2;x.fillStyle=YE;x.fillRect(x0-28,970,bw+sw+56,98);x.fillStyle=MAG;x.font="900 330px Archivo, sans-serif";ct(big,x0,1050);x.font="900 130px Archivo, sans-serif";ct(small,x0+bw,1050);
+  // la date, juste au-dessus des tuiles
+  x.font="700 36px 'JetBrains Mono', monospace";const dt=o.dtxt.toUpperCase(),dw=x.measureText(dt).width+70;
+  tile((W-dw)/2,1150,dw,72,36,YE,6);x.fillStyle=INK;x.textAlign="center";x.fillText(dt,W/2,1198);
+  // une tuile par question : coche blanche sur vert, croix rouge sur tuile claire
+  const n=o.results.length,sq=n>8?80:96,gap=n>8?14:18,gw=n*sq+(n-1)*gap,gy=1270;
   o.results.forEach((r,i)=>{const xx=(W-gw)/2+i*(sq+gap);x.lineCap="round";x.lineJoin="round";
-    if(r.ok){tile(xx,gy,sq,sq,30,"#2ECC71",9);x.strokeStyle=WHITE;x.lineWidth=sq*.12;x.beginPath();x.moveTo(xx+sq*.27,gy+sq*.5);x.lineTo(xx+sq*.44,gy+sq*.66);x.lineTo(xx+sq*.74,gy+sq*.33);x.stroke()}
-    else{tile(xx,gy,sq,sq,30,TILE,9);x.strokeStyle="#FF3B5C";x.lineWidth=sq*.12;const m=sq*.3;x.beginPath();x.moveTo(xx+m,gy+m-3);x.lineTo(xx+sq-m,gy+sq-m-3);x.moveTo(xx+sq-m,gy+m-3);x.lineTo(xx+m,gy+sq-m-3);x.stroke()}});
+    if(r.ok){tile(xx,gy,sq,sq,30,"#2ECC71",9);x.strokeStyle="#FFFFFF";x.lineWidth=sq*.12;x.beginPath();x.moveTo(xx+sq*.27,gy+sq*.5);x.lineTo(xx+sq*.44,gy+sq*.66);x.lineTo(xx+sq*.74,gy+sq*.33);x.stroke()}
+    else{tile(xx,gy,sq,sq,30,SOFT,9,.07);x.strokeStyle="#FF3B3B";x.lineWidth=sq*.12;const m=sq*.3;x.beginPath();x.moveTo(xx+m,gy+m-3);x.lineTo(xx+sq-m,gy+sq-m-3);x.moveTo(xx+sq-m,gy+m-3);x.lineTo(xx+m,gy+sq-m-3);x.stroke()}});
   // adresse du quiz
-  x.font="700 44px 'JetBrains Mono', monospace";const url="lequizdelagrimpe.fr",uw=x.measureText(url).width+90;
-  tile((W-uw)/2,1620,uw,100,50,TILE,8);x.fillStyle=WHITE;x.fillText(url,W/2,1684);
+  x.font="700 42px 'JetBrains Mono', monospace";const url="lequizdelagrimpe.fr",uw=x.measureText(url).width+90;
+  tile((W-uw)/2,1490,uw,96,48,SOFT,8,.07);x.fillStyle=INK;x.fillText(url,W/2,1552);
   return await new Promise(r=>S.toBlob(r,"image/png"));
 }
 async function shareStory(o){
