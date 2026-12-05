@@ -1216,11 +1216,10 @@ async function storyBlob(o){
   const tile=(X,Y,w,h,r,c,d,a)=>{x.fillStyle=c;rr(X,Y,w,h,r);x.fill();x.save();rr(X,Y,w,h,r);x.clip();
     x.fillStyle=`rgba(0,0,0,${a??.16})`;x.fillRect(X,Y+h-d,w,d);x.fillStyle="rgba(255,255,255,.3)";x.fillRect(X,Y,w,Math.max(2,d/4));x.restore()};
   const K=.8,cw_=t=>x.measureText(t).width*K,ct=(t,X,Y)=>{x.save();x.translate(X,Y);x.scale(K,1);x.textAlign="left";x.fillText(t,0,0);x.restore()};
-  x.fillStyle="#141018";x.fillRect(0,0,W,H);
+  x.fillStyle="#2A1430";x.fillRect(0,0,W,H); // fond aubergine foncé, uni (Gilles, 05/12)
   // la carte
   const cx=60,cy=230,cw=W-120,ch=1440;
-  x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle="#FFFFFF";rr(cx,cy,cw,ch,90);x.fill();x.restore();
-  tile(cx,cy,cw,ch,90,"#FFFFFF",26,.1);
+  x.save();x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=60;x.shadowOffsetY=20;x.fillStyle="#FFFFFF";rr(cx,cy,cw,ch,90);x.fill();x.restore();
   x.textBaseline="alphabetic";x.fillStyle=INK;x.font="900 140px Archivo, 'Arial Narrow', sans-serif";ct("LE QUIZ",(W-cw_("LE QUIZ"))/2,500);
   {const a1="DE LA ",a2="GRIMPE",w1=cw_(a1),w2=cw_(a2),x1=(W-w1-w2)/2;ct(a1,x1,632);
    x.fillStyle=YE;x.fillRect(x1+w1-12,520,w2+24,134);x.fillStyle=MAG;ct(a2,x1+w1,632)}
@@ -1230,15 +1229,15 @@ async function storyBlob(o){
   const x0=(W-bw-sw)/2;x.fillStyle=YE;x.fillRect(x0-28,970,bw+sw+56,98);x.fillStyle=MAG;x.font="900 330px Archivo, sans-serif";ct(big,x0,1050);x.font="900 130px Archivo, sans-serif";ct(small,x0+bw,1050);
   // la date, juste au-dessus des tuiles
   x.font="700 36px 'JetBrains Mono', monospace";const dt=o.dtxt.toUpperCase(),dw=x.measureText(dt).width+70;
-  tile((W-dw)/2,1150,dw,72,36,YE,6);x.fillStyle=INK;x.textAlign="center";x.fillText(dt,W/2,1198);
-  // une tuile par question : coche blanche sur vert, croix rouge sur tuile claire
+  x.fillStyle=YE;rr((W-dw)/2,1150,dw,72,36);x.fill();x.fillStyle=INK;x.textAlign="center";x.fillText(dt,W/2,1198);
+  // une tuile par question, à plat : coche blanche sur vert, croix rouge dans un simple contour
   const n=o.results.length,sq=n>8?80:96,gap=n>8?14:18,gw=n*sq+(n-1)*gap,gy=1270;
   o.results.forEach((r,i)=>{const xx=(W-gw)/2+i*(sq+gap);x.lineCap="round";x.lineJoin="round";
-    if(r.ok){tile(xx,gy,sq,sq,30,"#2ECC71",9);x.strokeStyle="#FFFFFF";x.lineWidth=sq*.12;x.beginPath();x.moveTo(xx+sq*.27,gy+sq*.5);x.lineTo(xx+sq*.44,gy+sq*.66);x.lineTo(xx+sq*.74,gy+sq*.33);x.stroke()}
-    else{tile(xx,gy,sq,sq,30,SOFT,9,.07);x.strokeStyle="#FF3B3B";x.lineWidth=sq*.12;const m=sq*.3;x.beginPath();x.moveTo(xx+m,gy+m-3);x.lineTo(xx+sq-m,gy+sq-m-3);x.moveTo(xx+sq-m,gy+m-3);x.lineTo(xx+m,gy+sq-m-3);x.stroke()}});
+    if(r.ok){x.fillStyle="#2ECC71";rr(xx,gy,sq,sq,28);x.fill();x.strokeStyle="#FFFFFF";x.lineWidth=sq*.12;x.beginPath();x.moveTo(xx+sq*.27,gy+sq*.5);x.lineTo(xx+sq*.44,gy+sq*.66);x.lineTo(xx+sq*.74,gy+sq*.33);x.stroke()}
+    else{x.strokeStyle="#E6DFEA";x.lineWidth=4;rr(xx+2,gy+2,sq-4,sq-4,26);x.stroke();x.strokeStyle="#FF3B3B";x.lineWidth=sq*.12;const m=sq*.3;x.beginPath();x.moveTo(xx+m,gy+m-3);x.lineTo(xx+sq-m,gy+sq-m-3);x.moveTo(xx+sq-m,gy+m-3);x.lineTo(xx+m,gy+sq-m-3);x.stroke()}});
   // adresse du quiz
   x.font="700 42px 'JetBrains Mono', monospace";const url="lequizdelagrimpe.fr",uw=x.measureText(url).width+90;
-  tile((W-uw)/2,1490,uw,96,48,SOFT,8,.07);x.fillStyle=INK;x.fillText(url,W/2,1552);
+  x.fillStyle=SOFT;rr((W-uw)/2,1490,uw,96,48);x.fill();x.fillStyle=INK;x.fillText(url,W/2,1552);
   return await new Promise(r=>S.toBlob(r,"image/png"));
 }
 async function shareStory(o){
