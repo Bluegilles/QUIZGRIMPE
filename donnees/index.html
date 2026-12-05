@@ -44,7 +44,7 @@ h2{font:700 1.05rem var(--body);margin:22px 0 6px;border-top:1px solid var(--lin
 </div>
 </div>
 <script>
-const C="CONTACT"; // adresse de contact de Gilles, à remplacer
+const C="contact@lequizdelagrimpe.fr"; // adresse de contact (redirigée vers Gilles, 05/12)
 document.querySelectorAll(".contact").forEach(a=>{a.href="mailto:"+C;a.textContent=C});
 function L(l){l=l==="fr"?"fr":"en";document.documentElement.lang=l;document.getElementById("fr").hidden=l!=="fr";document.getElementById("en").hidden=l!=="en";
   document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));document.getElementById("back").textContent=l==="fr"?"← Le quiz":"← The quiz";
