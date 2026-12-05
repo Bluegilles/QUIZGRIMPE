@@ -1274,32 +1274,32 @@ let LB={}; // cache des classements, vidé après chaque score envoyé
 // ================= Comptes par e-mail (04/12, en ligne au « go » de Gilles) =================
 // Un code à usage unique (Supabase Auth) relie l'appareil à une adresse e-mail ; sur un autre téléphone,
 // le même code rend l'appareil du compte : pseudo, scores, série et historique reviennent.
-const COMPTES=false,CKEY="qg-compte",CLATER="qg-compte-plustard";
+const COMPTES=APERCU,/* 05/12 : comptes actifs seulement en aperçu, pour le test de Gilles */CKEY="qg-compte",CLATER="qg-compte-plustard";
 const CPTX={
 fr:{save:"Enregistrer mon pseudo avec mon e-mail",pitch:"Garde ton pseudo et ta série, même si tu changes de téléphone.",add:"Ajouter mon e-mail",later:"Plus tard",find:"Déjà joué sur un autre téléphone ? Retrouver mon pseudo",
   mail:"Ton adresse e-mail",nl:"Je veux bien recevoir des nouvelles du quiz (un e-mail par mois, au plus)",why:"Ton e-mail sert seulement à retrouver ton pseudo. Il n’est jamais partagé.",data:"Tes données",
   send:"Recevoir un code",sent:e=>`Code envoyé à ${e}. Regarde aussi dans tes spams.`,codePh:"Code reçu par e-mail",ok:"Valider",resend:"Renvoyer le code",other:"Changer d’adresse",cancel:"Annuler",
   doneNew:p=>`C’est fait ! ${p} est relié à ton e-mail.`,doneBack:p=>`Bon retour, ${p} ! Tes scores et ta série sont récupérés.`,doneSame:"Ce téléphone est déjà relié à ton e-mail.",
   linked:e=>`Relié à ${e}`,del:"Retirer mon e-mail",delWhy:"Pour retirer ton e-mail, on t’envoie un code de confirmation.",delOk:"Retirer",delDone:"Ton e-mail est retiré. Ton pseudo et tes scores restent sur ce téléphone.",
-  eMail:"Cette adresse ne semble pas valide.",eCode:"Code incorrect ou expiré.",eNone:"Aucun compte avec cette adresse.",eBusy:"Trop de demandes. Réessaie dans une minute.",eLinked:"Ce téléphone est déjà relié à une autre adresse.",eNet:"Oups, ça n’a pas marché. Réessaie."},
+  eMail:"Cette adresse ne semble pas valide.",eCode:"Code incorrect ou expiré.",eNone:"Aucun compte avec cette adresse.",eBusy:"Trop de demandes en ce moment. Réessaie un peu plus tard.",eLinked:"Ce téléphone est déjà relié à une autre adresse.",eNet:"Oups, ça n’a pas marché. Réessaie."},
 en:{save:"Save my nickname with my email",pitch:"Keep your nickname and your streak, even if you change phones.",add:"Add my email",later:"Later",find:"Played on another phone before? Get your nickname back",
   mail:"Your email address",nl:"I’d like news about the quiz (one email a month at most)",why:"Your email is only used to get your nickname back. It’s never shared.",data:"Your data",
   send:"Send me a code",sent:e=>`Code sent to ${e}. Check your spam folder too.`,codePh:"Code from the email",ok:"Confirm",resend:"Send the code again",other:"Use another address",cancel:"Cancel",
   doneNew:p=>`Done! ${p} is now linked to your email.`,doneBack:p=>`Welcome back, ${p}! Your scores and streak are back.`,doneSame:"This phone is already linked to your email.",
   linked:e=>`Linked to ${e}`,del:"Remove my email",delWhy:"To remove your email, we’ll send you a confirmation code.",delOk:"Remove",delDone:"Your email has been removed. Your nickname and scores stay on this phone.",
-  eMail:"That address doesn’t look right.",eCode:"Wrong or expired code.",eNone:"No account with this address.",eBusy:"Too many requests. Try again in a minute.",eLinked:"This phone is already linked to another address.",eNet:"Oops, that didn’t work. Try again."},
+  eMail:"That address doesn’t look right.",eCode:"Wrong or expired code.",eNone:"No account with this address.",eBusy:"Too many requests right now. Please try again a bit later.",eLinked:"This phone is already linked to another address.",eNet:"Oops, that didn’t work. Try again."},
 de:{save:"Spielernamen mit meiner E-Mail speichern",pitch:"Behalte deinen Spielernamen und deine Serie, auch wenn du das Handy wechselst.",add:"E-Mail hinzufügen",later:"Später",find:"Schon auf einem anderen Handy gespielt? Hol dir deinen Namen zurück",
   mail:"Deine E-Mail-Adresse",nl:"Ich möchte Neuigkeiten zum Quiz bekommen (höchstens eine E-Mail im Monat)",why:"Deine E-Mail dient nur dazu, deinen Spielernamen wiederzufinden. Sie wird nie weitergegeben.",data:"Deine Daten",
   send:"Code anfordern",sent:e=>`Code an ${e} geschickt. Schau auch im Spam-Ordner nach.`,codePh:"Code aus der E-Mail",ok:"Bestätigen",resend:"Code erneut senden",other:"Andere Adresse",cancel:"Abbrechen",
   doneNew:p=>`Erledigt! ${p} ist jetzt mit deiner E-Mail verknüpft.`,doneBack:p=>`Willkommen zurück, ${p}! Deine Punkte und deine Serie sind wieder da.`,doneSame:"Dieses Handy ist schon mit deiner E-Mail verknüpft.",
   linked:e=>`Verknüpft mit ${e}`,del:"E-Mail entfernen",delWhy:"Zum Entfernen deiner E-Mail schicken wir dir einen Bestätigungscode.",delOk:"Entfernen",delDone:"Deine E-Mail ist entfernt. Dein Spielername und deine Punkte bleiben auf diesem Handy.",
-  eMail:"Diese Adresse scheint nicht zu stimmen.",eCode:"Falscher oder abgelaufener Code.",eNone:"Kein Konto mit dieser Adresse.",eBusy:"Zu viele Anfragen. Versuch es in einer Minute nochmal.",eLinked:"Dieses Handy ist schon mit einer anderen Adresse verknüpft.",eNet:"Hoppla, das hat nicht geklappt. Versuch es nochmal."},
+  eMail:"Diese Adresse scheint nicht zu stimmen.",eCode:"Falscher oder abgelaufener Code.",eNone:"Kein Konto mit dieser Adresse.",eBusy:"Gerade zu viele Anfragen. Versuch es etwas später nochmal.",eLinked:"Dieses Handy ist schon mit einer anderen Adresse verknüpft.",eNet:"Hoppla, das hat nicht geklappt. Versuch es nochmal."},
 es:{save:"Guardar mi apodo con mi correo",pitch:"Conserva tu apodo y tu racha, aunque cambies de móvil.",add:"Añadir mi correo",later:"Más tarde",find:"¿Ya jugaste en otro móvil? Recupera tu apodo",
   mail:"Tu correo electrónico",nl:"Quiero recibir novedades del quiz (un correo al mes como mucho)",why:"Tu correo solo sirve para recuperar tu apodo. Nunca se comparte.",data:"Tus datos",
   send:"Recibir un código",sent:e=>`Código enviado a ${e}. Mira también en la carpeta de spam.`,codePh:"Código del correo",ok:"Confirmar",resend:"Reenviar el código",other:"Cambiar de correo",cancel:"Cancelar",
   doneNew:p=>`¡Listo! ${p} ya está vinculado a tu correo.`,doneBack:p=>`¡Bienvenido de nuevo, ${p}! Tus puntos y tu racha han vuelto.`,doneSame:"Este móvil ya está vinculado a tu correo.",
   linked:e=>`Vinculado a ${e}`,del:"Quitar mi correo",delWhy:"Para quitar tu correo, te enviaremos un código de confirmación.",delOk:"Quitar",delDone:"Tu correo se ha quitado. Tu apodo y tus puntos se quedan en este móvil.",
-  eMail:"Ese correo no parece válido.",eCode:"Código incorrecto o caducado.",eNone:"No hay ninguna cuenta con este correo.",eBusy:"Demasiadas solicitudes. Vuelve a intentarlo en un minuto.",eLinked:"Este móvil ya está vinculado a otro correo.",eNet:"Vaya, no ha funcionado. Inténtalo de nuevo."}};
+  eMail:"Ese correo no parece válido.",eCode:"Código incorrecto o caducado.",eNone:"No hay ninguna cuenta con este correo.",eBusy:"Demasiadas solicitudes ahora mismo. Vuelve a intentarlo un poco más tarde.",eLinked:"Este móvil ya está vinculado a otro correo.",eNet:"Vaya, no ha funcionado. Inténtalo de nuevo."}};
 function cptGet(){try{return JSON.parse(localStorage.getItem(CKEY)||"null")}catch{return null}}
 function cptSet(o){try{o?localStorage.setItem(CKEY,JSON.stringify(o)):localStorage.removeItem(CKEY)}catch{}}
 const cptAuth=(path,body)=>fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
