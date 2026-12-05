@@ -1206,30 +1206,41 @@ function end(noRec){
 }
 // --- Image de story (1080×1920) ---
 async function storyBlob(o){
+  // Story Instagram, refaite le 05/12 (Gilles) : fond sombre dessiné à la main (Safari ignore les filtres du canvas),
+  // croix pour les erreurs, adresse du quiz en bas de la carte
   try{await document.fonts.ready}catch{}
-  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-  const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();
-  const D=!!o.dark,MAG=v("--magenta")||"#E50069",CY=v("--cyan")||"#00C5E6",YE=v("--yellow")||"#FFE300",INK=D?"#F3EFF5":"#1B1420",CARD=D?"#1C1820":"#fff"; // o.dark : version sombre (maquette 01/12)
-  // fond bleu en haut, rose en bas, bandeau blanc en biais
-  x.fillStyle=CY;x.fillRect(0,0,W,H/2);x.fillStyle=MAG;x.fillRect(0,H/2,W,H/2);
-  x.fillStyle=CARD;x.beginPath();x.moveTo(0,H*.13);x.lineTo(W,H*.07);x.lineTo(W,H*.87);x.lineTo(0,H*.93);x.closePath();x.fill();
-  x.textAlign="center";x.fillStyle=INK;x.font="900 130px Archivo, 'Arial Narrow', sans-serif";x.fillText("LE QUIZ",W/2,545);
-  {const a1="DE LA ",a2="GRIMPE",w1=x.measureText(a1).width,w2=x.measureText(a2).width,x1=(W-w1-w2)/2;x.textAlign="left";x.fillText(a1,x1,680);
-   x.fillStyle=YE;x.fillRect(x1+w1-10,575,w2+20,128);x.fillStyle=MAG;x.fillText(a2,x1+w1,680)}
-  x.textAlign="center";x.fillStyle=D?"#5ED8EE":"#007F96";x.font="700 42px 'JetBrains Mono', monospace";x.fillText(T.storyBy,W/2,760);
-  x.fillStyle=INK;x.font="700 46px Figtree, sans-serif";x.fillText(o.dtxt.charAt(0).toUpperCase()+o.dtxt.slice(1),W/2,860);
-  const big=String(o.pts),small=" / "+o.max;x.font="900 300px Archivo, sans-serif";const bw=x.measureText(big).width;x.font="900 120px Archivo, sans-serif";const sw=x.measureText(small).width;
-  const x0=(W-bw-sw)/2;x.fillStyle=YE;x.fillRect(x0-20,1150,bw+sw+40,95);x.fillStyle=MAG;x.textAlign="left";x.font="900 300px Archivo, sans-serif";x.fillText(big,x0,1225);x.font="900 120px Archivo, sans-serif";x.fillText(small,x0+bw,1225);
-  x.textAlign="center";x.fillStyle=D?"#A39BA9":"#6E6573";x.font="700 38px 'JetBrains Mono', monospace";x.fillText(T.storyRes(o.n,o.total),W/2,1350);
-  const sq=100,gap=24,gw=o.results.length*sq+(o.results.length-1)*gap;o.results.forEach((r,i)=>{x.fillStyle=r.ok?"#2ECC71":"#FF3B3B";const xx=(W-gw)/2+i*(sq+gap);x.beginPath();x.roundRect?x.roundRect(xx,1400,sq,sq,16):x.rect(xx,1400,sq,sq);x.fill()});
-  // mise en scène story (Gilles, 01/12) : la carte aux coins arrondis sur un fond flouté et assombri
-  const S=document.createElement("canvas");S.width=W;S.height=H;const s=S.getContext("2d");
-  s.fillStyle="#141018";s.fillRect(0,0,W,H);
-  try{s.filter="blur(8px) brightness(.17)";s.drawImage(c,-12,-21,W+24,H+42);s.filter="none"}catch{}
-  const cy=150,ch=1620,cw=972,chh=Math.round(ch*cw/W),cx0=(W-cw)/2,cy0=Math.round((H-chh)/2),rad=88;
-  s.save();s.shadowColor="rgba(0,0,0,.45)";s.shadowBlur=60;s.shadowOffsetY=18;s.fillStyle=CARD;s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.fill();s.restore();
-  s.save();s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.clip();s.drawImage(c,0,cy,W,ch,cx0,cy0,cw,chh);s.restore();
-  if(D){s.strokeStyle="#3A3340";s.lineWidth=3;s.beginPath();s.roundRect?s.roundRect(cx0,cy0,cw,chh,rad):s.rect(cx0,cy0,cw,chh);s.stroke()}
+  const W=1080,H=1920,S=document.createElement("canvas");S.width=W;S.height=H;const x=S.getContext("2d");
+  const D=!!o.dark,MAG="#E50069",CY="#00C5E6",YE="#FFE300",INK=D?"#F3EFF5":"#1B1420",CARD=D?"#1C1820":"#FFFFFF",MUTED=D?"#A39BA9":"#6E6573",TEAL=D?"#5ED8EE":"#007F96";
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+  // Archivo condensé comme sur le site : on resserre le texte à 80 % (font-stretch n'existe pas partout dans le canvas)
+  const K=.8,cw_=t=>x.measureText(t).width*K,ct=(t,X,Y)=>{x.save();x.translate(X,Y);x.scale(K,1);x.textAlign="left";x.fillText(t,0,0);x.restore()};
+  // fond : nuit + deux bandes de couleur qui dépassent derrière la carte
+  x.fillStyle="#141018";x.fillRect(0,0,W,H);
+  x.save();x.translate(W*.2,175);x.rotate(-.12);x.fillStyle=CY;x.fillRect(-500,-120,1300,190);x.restore();
+  x.save();x.translate(W*.8,H-175);x.rotate(-.12);x.fillStyle=MAG;x.fillRect(-800,-70,1300,190);x.restore();
+  // la carte
+  const cx=54,cy=170,cw=W-108,ch=H-340;
+  x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=70;x.shadowOffsetY=24;x.fillStyle=CARD;rr(cx,cy,cw,ch,80);x.fill();x.restore();
+  if(D){x.strokeStyle="#3A3340";x.lineWidth=3;rr(cx,cy,cw,ch,80);x.stroke()}
+  x.textAlign="center";x.textBaseline="alphabetic";
+  // titre
+  x.fillStyle=INK;x.font="900 150px Archivo, 'Arial Narrow', sans-serif";ct("LE QUIZ",(W-cw_("LE QUIZ"))/2,450);
+  {const a1="DE LA ",a2="GRIMPE",w1=cw_(a1),w2=cw_(a2),x1=(W-w1-w2)/2;ct(a1,x1,590);
+   x.fillStyle=YE;x.fillRect(x1+w1-12,470,w2+24,142);x.fillStyle=MAG;ct(a2,x1+w1,590)}
+  x.textAlign="center";x.fillStyle=TEAL;x.font="700 40px 'JetBrains Mono', monospace";x.fillText(T.storyBy,W/2,660);
+  x.fillStyle=INK;x.font="700 46px Figtree, sans-serif";x.fillText(o.dtxt.charAt(0).toUpperCase()+o.dtxt.slice(1),W/2,770);
+  // score
+  const big=String(o.pts),small=" / "+o.max;x.font="900 320px Archivo, sans-serif";const bw=cw_(big);x.font="900 130px Archivo, sans-serif";const sw=cw_(small);
+  const x0=(W-bw-sw)/2;x.fillStyle=YE;x.fillRect(x0-28,1010,bw+sw+56,96);x.fillStyle=MAG;x.font="900 320px Archivo, sans-serif";ct(big,x0,1090);x.font="900 130px Archivo, sans-serif";ct(small,x0+bw,1090);
+  x.textAlign="center";x.fillStyle=MUTED;x.font="700 38px 'JetBrains Mono', monospace";x.fillText(T.storyRes(o.n,o.total),W/2,1215);
+  // grille : carré vert pour une bonne réponse, croix rouge pour une erreur
+  const n=o.results.length,sq=n>8?80:96,gap=n>8?16:22,gw=n*sq+(n-1)*gap,gy=1275;
+  o.results.forEach((r,i)=>{const xx=(W-gw)/2+i*(sq+gap);
+    if(r.ok){x.fillStyle="#2ECC71";rr(xx,gy,sq,sq,22);x.fill();x.strokeStyle="#FFFFFF";x.lineWidth=sq*.11;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(xx+sq*.27,gy+sq*.52);x.lineTo(xx+sq*.44,gy+sq*.68);x.lineTo(xx+sq*.74,gy+sq*.34);x.stroke()}
+    else{x.strokeStyle="#FF3B3B";x.lineWidth=sq*.15;x.lineCap="round";const m=sq*.22;x.beginPath();x.moveTo(xx+m,gy+m);x.lineTo(xx+sq-m,gy+sq-m);x.moveTo(xx+sq-m,gy+m);x.lineTo(xx+m,gy+sq-m);x.stroke()}});
+  // adresse du quiz, en pastille, dans la police de « par Bluegilles »
+  x.font="700 42px 'JetBrains Mono', monospace";const url="lequizdelagrimpe.fr",uw=x.measureText(url).width+84,uy=1540;
+  x.fillStyle=D?"#2A2430":"#F1ECF3";rr((W-uw)/2,uy,uw,92,46);x.fill();x.fillStyle=INK;x.fillText(url,W/2,uy+60);
   return await new Promise(r=>S.toBlob(r,"image/png"));
 }
 async function shareStory(o){
