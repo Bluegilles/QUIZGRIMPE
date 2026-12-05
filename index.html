@@ -836,7 +836,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       marks.forEach(m=>m.el.classList.add(isOk(m)?"ok":"ko"));
       const found=q.spots.map(s=>marks.some(m=>inZ(s,m.x,m.y,r)));q.spots.forEach((s,i)=>{if(!found[i])ring(s)});
       const good=found.filter(Boolean).length,bad=marks.filter(m=>!isOk(m)).length,ok=good===q.spots.length&&!bad;w.classList.add(ok?"win":"lose");
-      done(ok,Math.max(0,(good-bad/2)/q.spots.length),"")}; // une erreur coûte la moitié d'une bonne réponse (Gilles, 02/12)
+      done(ok,good?Math.max((good-bad/2)/q.spots.length,good/q.spots.length/2):0,"")}; // une erreur coûte la moitié d'une bonne réponse (Gilles, 02/12) ; mais une bonne réponse garde toujours au moins la moitié de sa part (Gilles, 05/12)
   }
   if(q.type==="zoom"){
     const im=$("#zim"),bg=$("#zbg"),bar=$("#bar"),live=$("#live"),tx=$("#ztx"),Z=q.zoom||8,S=(q.fixe_s??4)*1000,D=(q.duree||20)*1000;let t0=0,t=0,wrong=0,over=false;
