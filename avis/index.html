@@ -2,6 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* 05/12 : l'ancienne adresse (vercel.app) emmène vers lequizdelagrimpe.fr en emportant les données du joueur : pseudo, identifiant, scores, série */
+(function(){var N="www.lequizdelagrimpe.fr",O="lequizdelagrimpe.vercel.app";
+try{if(location.hostname===O){var d={},n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("qg-")===0){d[k]=localStorage.getItem(k);n++}}
+  var h=n?"#qgm="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d))))):"";
+  location.replace("https://"+N+location.pathname+location.search+h);return}
+ var m=location.hash.match(/^#qgm=(.+)$/);if(m){history.replaceState(null,"",location.pathname+location.search);
+  var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),hs=localStorage.getItem("qg-historique");
+  var fresh=!localStorage.getItem("qg-pseudo")&&(!hs||hs==="[]");
+  for(var k in o){if(k.indexOf("qg-")===0&&(fresh||localStorage.getItem(k)===null))localStorage.setItem(k,o[k])}}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ton avis · Le Quiz de la Grimpe</title>

@@ -1,4 +1,13 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<script>/* 05/12 : l'ancienne adresse (vercel.app) emmène vers lequizdelagrimpe.fr en emportant les données du joueur : pseudo, identifiant, scores, série */
+(function(){var N="www.lequizdelagrimpe.fr",O="lequizdelagrimpe.vercel.app";
+try{if(location.hostname===O){var d={},n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("qg-")===0){d[k]=localStorage.getItem(k);n++}}
+  var h=n?"#qgm="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d))))):"";
+  location.replace("https://"+N+location.pathname+location.search+h);return}
+ var m=location.hash.match(/^#qgm=(.+)$/);if(m){history.replaceState(null,"",location.pathname+location.search);
+  var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),hs=localStorage.getItem("qg-historique");
+  var fresh=!localStorage.getItem("qg-pseudo")&&(!hs||hs==="[]");
+  for(var k in o){if(k.indexOf("qg-")===0&&(fresh||localStorage.getItem(k)===null))localStorage.setItem(k,o[k])}}}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>Le Quiz de la Grimpe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -1169,7 +1178,7 @@ function end(noRec){
   const grid=results.map(r=>r.ok?"✅":"❌").join(""),F=FIN[LANG||"fr"],SD=statsData();
   const r5=pts*500/max,verdict=r5>=400&&r5<450?(e=>e[Math.floor(Math.random()*e.length)])(T.ends45):T.ends[r5>=500?5:r5>=450?4:r5>=300?3:r5>=200?2:r5>=100?1:0];
   const dtxt=mode==="bank"?new Date().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):currentDate().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
-  const share=`Quiz de la Grimpe · Bluegilles · ${dtxt}\n${grid} ${pts} / ${max}\nhttps://lequizdelagrimpe.vercel.app`;
+  const share=`Quiz de la Grimpe · Bluegilles · ${dtxt}\n${grid} ${pts} / ${max}\nhttps://lequizdelagrimpe.fr`;
   $("#stage").innerHTML=`<section class="card end">
     <div class="endhead"><div class="score">${pts}<small> / ${max}</small></div>
     <p class="endres">${T.result(n,qs.length)}</p>
