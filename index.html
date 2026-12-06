@@ -1155,8 +1155,8 @@ function blazeForm(host,cur){
   inp.onkeydown=e=>{if(e.key==="Enter")$("#go1").click()};
   return{value:()=>inp.value.trim()||inp.placeholder,error:m=>{const e=host.querySelector("#aerr");e.textContent=m||P.bad;e.hidden=false;inp.focus()}};
 }
-// Bouton « Donne ton avis » : fin de la semaine de test n° 2, du vendredi 4/12 au lundi 7/12 (Gilles 03/12)
-const AVIS={du:"2026-12-04",au:"2026-12-07",txt:{fr:"Donne ton avis · 2 min",en:"Give your feedback · 2 min",de:"Deine Meinung · 2 Min.",es:"Danos tu opinión · 2 min"},sub:{fr:"Fin de la semaine de test : aide-moi à améliorer le quiz.",en:"The test week is over: help me make the quiz better.",de:"Die Testwoche ist vorbei: Hilf mir, das Quiz zu verbessern.",es:"Se acabó la semana de prueba: ayúdame a mejorar el quiz."}};
+// Bouton « Donne ton avis » : fin de la semaine de test n° 2, du vendredi 4/12 au dimanche 6/12 inclus (Gilles 06/12 : il disparaît au lancement public)
+const AVIS={du:"2026-12-04",au:"2026-12-06",txt:{fr:"Donne ton avis · 2 min",en:"Give your feedback · 2 min",de:"Deine Meinung · 2 Min.",es:"Danos tu opinión · 2 min"},sub:{fr:"Fin de la semaine de test : aide-moi à améliorer le quiz.",en:"The test week is over: help me make the quiz better.",de:"Die Testwoche ist vorbei: Hilf mir, das Quiz zu verbessern.",es:"Se acabó la semana de prueba: ayúdame a mejorar el quiz."}};
 function avisBtn(){const t=ymd(new Date()),l=LANG||"fr";if(t<AVIS.du||t>AVIS.au)return"";return`<a class="btn avisbtn" href="avis/">${AVIS.txt[l]||AVIS.txt.fr}</a><p class="hint avishint">${AVIS.sub[l]||AVIS.sub.fr}</p>`}
 // Écran de fin, version hiérarchisée (Gilles 27/11) : score → série / mes scores → place → partager → classement → la suite
 const FIN={
