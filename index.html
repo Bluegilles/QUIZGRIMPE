@@ -1582,7 +1582,7 @@ $("#vj").onclick=()=>{VJ=!VJ;try{localStorage.setItem("qg-vue",VJ?"joueur":"gill
 if(JOUEUR||APERCU){$("#vj").remove();$("#vpl").remove()}
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().map(k=>{const d=new Date(k+"T12:00:00");return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=ymd(new Date())).map(k=>{const d=new Date(k+"T12:00:00");/* 06/12 : seulement les quiz à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
