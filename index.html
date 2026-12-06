@@ -405,7 +405,9 @@ function wordBreaks(q){const b=new Set(),p=String(q.reponse||"").normalize("NFD"
 const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,ok=[];for(let v=mn;v<=mx+1e-9;v+=stp){if(Math.abs(v-t)>q.tol+1e-9)ok.push(Math.round(v/stp)*stp)}const m=sc?Math.floor(mx/2):Math.round((mn+mx)/2/stp)*stp;if(!ok.length)return m;const near=ok.filter(v=>Math.abs(v-m)<=(mx-mn)/4);const pool=near.length?near:ok;return pool[Math.floor(Math.random()*pool.length)]};
 const rStart=q=>{const span=q.max-q.min,w=Math.max(1,Math.round(span*.4)),c=[];for(let lo=q.min;lo+w<=q.max;lo++){if(q.a<lo||q.a>lo+w)c.push(lo)}const lo=c.length?c[Math.floor(Math.random()*c.length)]:q.min;return[lo,lo+w]};
 const mixWord=(w,sh)=>{let m=sh([...w]),n=0;while(m.join("")===w&&n++<20)m=sh([...w]);return m};
-const uv=(v,u)=>u==="k"&&v>=1000?`${String(+(v/1000).toFixed(2)).replace(".",",")} M`:`${String(+(+v).toFixed(2)).replace(".",",")}${u?" "+u:""}`;
+// 06/12 : d = nombre de décimales fixe (curseur à pas décimal) pour que le chiffre ne « clignote » pas entre 3 et 3,5
+const uv=(v,u,d)=>u==="k"&&v>=1000?`${String(+(v/1000).toFixed(2)).replace(".",",")} M`:`${(d?(+v).toFixed(d):String(+(+v).toFixed(2))).replace(".",",")}${u?" "+u:""}`;
+const stepDec=st=>{const t=String(st||1).split(".")[1];return t?t.length:0};
 const geoEsc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // ================= Cartes réelles (Natural Earth 1:50m, via world-atlas) =================
 const GEO_ISO={"Allemagne":"276","Autriche":"040","Suisse":"756","France":"250","Royaume-Uni":"826","Espagne":"724","Chine":"156","Italie":"380","Japon":"392","Russie":"643","Corée du Sud":"410","Norvège":"578","Finlande":"246","États-Unis":"840","Australie":"036","Afrique du Sud":"710","Grèce":"300","Portugal":"620","Canada":"124","Inde":"356","Slovénie":"705","Tchéquie":"203","Pologne":"616","Indonésie":"360","Serbie":"688","Belgique":"056","Pays-Bas":"528","Iran":"364"};
@@ -776,7 +778,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"map":body=q.mode?`<div id="geo"></div>`:`<svg class="map" id="map" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${T.euroAria}">${landPaths()}<g id="pins"></g></svg><p class="hint">${T.euroHint}</p>`;break;
     case"slider":{
       const sc=q.scale,mn=sc?0:q.min,mx=sc?sc.length-1:q.max,stp=sc?1:q.step,mid=sStart(q,sc,mn,mx,stp);
-      const lab=v=>sc?sc[v]:uv(v,q.unit);
+      const lab=v=>sc?sc[v]:uv(v,q.unit,stepDec(stp));
       body=`<div class="slider"><output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
     case"range":{
       const [a,b]=rStart(q);
@@ -929,7 +931,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
   }
   if(q.type==="slider"){
-    const r=$("#rng"),sc=q.scale,lab=v=>sc?sc[v]:uv(v,q.unit);
+    const r=$("#rng"),sc=q.scale,lab=v=>sc?sc[v]:uv(v,q.unit,sc?0:stepDec(q.step));
     r.oninput=()=>$("#out").textContent=lab(+r.value);
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;
