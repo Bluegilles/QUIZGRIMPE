@@ -589,19 +589,19 @@ es:{archNote:"Fuera de clasificación · no cuenta para tu racha",horsPs:"Fuera 
  storySaved:"Imagen guardada: añádela a tu historia de Instagram.",storyPress:"Mantén pulsada la imagen para guardarla y añádela a tu historia.",storyAlt:"Imagen de tu puntuación para compartir en una historia",
  pick:"Elige tu idioma",qNote:"Por ahora, las preguntas siguen en francés."}};
 const I18N2={
- fr:{skip:"Passer",skipSure:"Sûr ? Touche encore",pairsGood:(g,n)=>`${g} fil${g>1?"s":""} juste${g>1?"s":""} sur ${n}.`,bDay:"Aujourd’hui",bWeek:"Cette semaine",bMonth:"Ce mois-ci",goodOrder:o=>`Bon ordre : ${o}.`,seeVideo:"Voir la vidéo",moreInfo:"En savoir plus",kb:["AZERTYUIOP","QSDFGHJKLM","WXCVBN⌫"],
+ fr:{skip:"Passer",skipSure:"Sûr ? Touche encore",pairsGood:(g,n)=>`${g} / ${n}`,bDay:"Aujourd’hui",bWeek:"Cette semaine",bMonth:"Ce mois-ci",goodOrder:o=>`Bon ordre : ${o}.`,seeVideo:"Voir la vidéo",moreInfo:"En savoir plus",kb:["AZERTYUIOP","QSDFGHJKLM","WXCVBN⌫"],
   moStart:(n,t,g)=>`Tape un nom de ${n} lettres : il se valide tout seul. <b>Tu as ${t} essais.</b>${g?" Les lettres en pointillés sont données.":""}`,
   moPre:(n,l)=>`La partie est déjà commencée : lis les couleurs, puis tape un nom de ${n} lettres. <b>Il te reste ${l} essais.</b>`,
   moLeg:["bien placée","mal placée","absente"],moRev:"Révéler une lettre (−20 pts)",moAllRev:w=>`Tu as révélé tout le mot : ${w}.`,moWas:w=>`C’était ${w}.`,moRevd:n=>`${n} lettre${n>1?"s":""} révélée${n>1?"s":""}.`},
- en:{skip:"Skip",skipSure:"Sure? Tap again",pairsGood:(g,n)=>`${g} out of ${n} links correct.`,bDay:"Today",bWeek:"This week",bMonth:"This month",goodOrder:o=>`Correct order: ${o}.`,seeVideo:"Watch the video",moreInfo:"Learn more",kb:["QWERTYUIOP","ASDFGHJKL","ZXCVBNM⌫"],
+ en:{skip:"Skip",skipSure:"Sure? Tap again",pairsGood:(g,n)=>`${g} / ${n}`,bDay:"Today",bWeek:"This week",bMonth:"This month",goodOrder:o=>`Correct order: ${o}.`,seeVideo:"Watch the video",moreInfo:"Learn more",kb:["QWERTYUIOP","ASDFGHJKL","ZXCVBNM⌫"],
   moStart:(n,t,g)=>`Type ${[8,11,18].includes(n)?"an":"a"} ${n}-letter name: it submits by itself. <b>You have ${t} tries.</b>${g?" The dotted letters are given.":""}`,
   moPre:(n,l)=>`The game has already started: read the colours, then type ${[8,11,18].includes(n)?"an":"a"} ${n}-letter name. <b>You have ${l} tries left.</b>`,
   moLeg:["right place","wrong place","not in the word"],moRev:"Reveal a letter (−20 pts)",moAllRev:w=>`You revealed the whole word: ${w}.`,moWas:w=>`It was ${w}.`,moRevd:n=>`${n} letter${n>1?"s":""} revealed.`},
- de:{skip:"Überspringen",skipSure:"Sicher? Nochmal tippen",pairsGood:(g,n)=>`${g} von ${n} Verbindungen richtig.`,bDay:"Heute",bWeek:"Diese Woche",bMonth:"Dieser Monat",goodOrder:o=>`Richtige Reihenfolge: ${o}.`,seeVideo:"Video ansehen",moreInfo:"Mehr erfahren",kb:["QWERTZUIOP","ASDFGHJKL","YXCVBNM⌫"],
+ de:{skip:"Überspringen",skipSure:"Sicher? Nochmal tippen",pairsGood:(g,n)=>`${g} / ${n}`,bDay:"Heute",bWeek:"Diese Woche",bMonth:"Dieser Monat",goodOrder:o=>`Richtige Reihenfolge: ${o}.`,seeVideo:"Video ansehen",moreInfo:"Mehr erfahren",kb:["QWERTZUIOP","ASDFGHJKL","YXCVBNM⌫"],
   moStart:(n,t,g)=>`Tippe einen Namen mit ${n} Buchstaben: Er wird automatisch bestätigt. <b>Du hast ${t} Versuche.</b>${g?" Die gepunkteten Buchstaben sind vorgegeben.":""}`,
   moPre:(n,l)=>`Das Spiel hat schon begonnen: Lies die Farben und tippe dann einen Namen mit ${n} Buchstaben. <b>Du hast noch ${l} Versuche.</b>`,
   moLeg:["richtige Stelle","falsche Stelle","nicht im Wort"],moRev:"Buchstaben aufdecken (−20 Pkt.)",moAllRev:w=>`Du hast das ganze Wort aufgedeckt: ${w}.`,moWas:w=>`Es war ${w}.`,moRevd:n=>`${n} Buchstabe${n>1?"n":""} aufgedeckt.`},
- es:{skip:"Saltar",skipSure:"¿Seguro? Toca otra vez",pairsGood:(g,n)=>`${g} de ${n} uniones correctas.`,bDay:"Hoy",bWeek:"Esta semana",bMonth:"Este mes",goodOrder:o=>`Orden correcto: ${o}.`,seeVideo:"Ver el vídeo",moreInfo:"Saber más",kb:["QWERTYUIOP","ASDFGHJKL","ZXCVBNM⌫"],
+ es:{skip:"Saltar",skipSure:"¿Seguro? Toca otra vez",pairsGood:(g,n)=>`${g} / ${n}`,bDay:"Hoy",bWeek:"Esta semana",bMonth:"Este mes",goodOrder:o=>`Orden correcto: ${o}.`,seeVideo:"Ver el vídeo",moreInfo:"Saber más",kb:["QWERTYUIOP","ASDFGHJKL","ZXCVBNM⌫"],
   moStart:(n,t,g)=>`Escribe un nombre de ${n} letras: se valida solo. <b>Tienes ${t} intentos.</b>${g?" Las letras punteadas ya están dadas.":""}`,
   moPre:(n,l)=>`La partida ya ha empezado: lee los colores y escribe un nombre de ${n} letras. <b>Te quedan ${l} intentos.</b>`,
   moLeg:["bien colocada","mal colocada","no está"],moRev:"Revelar una letra (−20 pts)",moAllRev:w=>`Has revelado toda la palabra: ${w}.`,moWas:w=>`Era ${w}.`,moRevd:n=>`${n} letra${n>1?"s":""} revelada${n>1?"s":""}.`}};
