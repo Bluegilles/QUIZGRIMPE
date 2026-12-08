@@ -1135,7 +1135,7 @@ function pseudoBlock(host,after){
   host.innerHTML=`<div class="pseudo"><p class="eyebrow">${P.eyebrow}</p><h3>${P.title}</h3><p class="sub">${P.sub}</p>
     <div class="pick"><input class="textin" id="pin" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(g.txt)}" aria-label="${P.title}"><button class="dice" id="pdice" title="${P.dice}" aria-label="${P.dice}">🎲</button></div>
     <button class="chip" id="pform" hidden></button>
-    <p class="err" id="perr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p>
+    <p class="err" id="perr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p><p id="pmw" hidden><button class="lnk" id="pmine"></button></p>
     <button class="btn go" id="pok">${P.ok}</button>
     <div class="foot"><button class="lnk" id="plater">${P.later}</button><p class="note">${P.note}</p></div></div>`;
   const inp=host.querySelector("#pin"),fb=host.querySelector("#pform");
@@ -1143,8 +1143,12 @@ function pseudoBlock(host,after){
   showForm();
   host.querySelector("#pdice").onclick=()=>{g=pseudoGen();inp.value=g.txt;showForm();host.querySelector("#perr").hidden=true};
   fb.onclick=()=>{pForm=1-pForm;g={...g,txt:(g.pair[pForm]+" "+g.w).replace(/ /g,"_")};inp.value=g.txt;showForm()};
-  host.querySelector("#pok").onclick=async()=>{const v=inp.value.trim(),er=host.querySelector("#perr"),bt=host.querySelector("#pok");if(!pseudoOk(v)){er.textContent=P.bad;er.hidden=false;return}
-    bt.disabled=true;const ok=await pseudoPrendre(v);bt.disabled=false;if(ok===false){er.textContent=P.taken;er.hidden=false;return}PPRIS=false;pseudoSet(v);host.innerHTML=`<div class="pseudo done"><h3>${P.hi(hesc(v))}</h3><p class="note">${P.note}</p></div>`;if(after)after(v)};
+  // 08/12 (Gilles) : pseudo déjà pris → proposer de le retrouver avec son e-mail
+  const mine=()=>{if(!COMPTES)return;const w=host.querySelector("#pmw"),b=host.querySelector("#pmine");b.textContent=CPTX[LANG||"fr"].mine;w.hidden=false;
+    b.onclick=()=>cptFlow(host,"find",r=>{if(r==="ok"){const n=pseudoGet()||"";host.innerHTML=`<div class="pseudo done"><h3>${P.hi(hesc(n))}</h3></div>`;if(after)after(n)}else pseudoBlock(host,after)})};
+  if(PPRIS)mine();
+  host.querySelector("#pok").onclick=async()=>{const v=inp.value.trim(),er=host.querySelector("#perr"),bt=host.querySelector("#pok");host.querySelector("#pmw").hidden=true;if(!pseudoOk(v)){er.textContent=P.bad;er.hidden=false;return}
+    bt.disabled=true;const ok=await pseudoPrendre(v);bt.disabled=false;if(ok===false){er.textContent=P.taken;er.hidden=false;mine();return}PPRIS=false;pseudoSet(v);host.innerHTML=`<div class="pseudo done"><h3>${P.hi(hesc(v))}</h3><p class="note">${P.note}</p></div>`;if(after)after(v)};
   host.querySelector("#plater").onclick=()=>{host.innerHTML=""};
 }
 function blazeForm(host,cur){
@@ -1280,25 +1284,25 @@ let LB={}; // cache des classements, vidé après chaque score envoyé
 // le même code rend l'appareil du compte : pseudo, scores, série et historique reviennent.
 const COMPTES=true,/* 08/12 : comptes ouverts à tous (go de Gilles) */CKEY="qg-compte",CLATER="qg-compte-plustard";
 const CPTX={
-fr:{save:"Enregistrer mon pseudo<br>avec mon e-mail",pitch:"Garde ton pseudo et ton cumul de points, même si tu changes de téléphone.",add:"Ajouter mon e-mail",later:"Plus tard",find:"Déjà joué sur un autre téléphone ? Retrouver mon pseudo",
+fr:{mine:"C’est le tien ? Retrouve-le avec ton e-mail",save:"Enregistrer mon pseudo<br>avec mon e-mail",pitch:"Garde ton pseudo et ton cumul de points, même si tu changes de téléphone.",add:"Ajouter mon e-mail",later:"Plus tard",find:"Déjà joué sur un autre téléphone ? Retrouver mon pseudo",
   mail:"Ton adresse e-mail",nl:"Je veux bien recevoir des nouvelles du quiz (un e-mail par mois, au plus)",why:"Ton e-mail sert seulement à retrouver ton pseudo. Il n’est jamais partagé.",data:"Tes données",
   send:"Recevoir un code",sent:e=>`Code envoyé à ${e}. Pas reçu ? Regarde dans tes spams, surtout avec Hotmail ou Outlook.`,codePh:"Code reçu par e-mail",ok:"Valider",resend:"Renvoyer le code",other:"Changer d’adresse",cancel:"Annuler",
   doneNew:p=>`C’est fait ! ${p} est relié à ton e-mail.`,doneBack:p=>`Bon retour, ${p} ! Tes scores et ta série sont récupérés.`,doneSame:"Ce téléphone est déjà relié à ton e-mail.",
   linked:e=>`Relié à ${e}`,del:"Retirer mon e-mail",delWhy:"Pour retirer ton e-mail, on t’envoie un code de confirmation.",delOk:"Retirer",delDone:"Ton e-mail est retiré. Ton pseudo et tes scores restent sur ce téléphone.",
   eMail:"Cette adresse ne semble pas valide.",eCode:"Code incorrect ou expiré.",eNone:"Aucun compte avec cette adresse.",eBusy:"Trop de demandes en ce moment. Réessaie un peu plus tard.",eLinked:"Ce téléphone est déjà relié à une autre adresse.",eNet:"Oups, ça n’a pas marché. Réessaie.",sending:"Envoi en cours…",eSlow:"L’envoi prend trop de temps. Réessaie dans un moment."},
-en:{save:"Save my nickname with my email",pitch:"Keep your nickname and your points total, even if you change phones.",add:"Add my email",later:"Later",find:"Played on another phone before? Get your nickname back",
+en:{mine:"Is it yours? Get it back with your email",save:"Save my nickname with my email",pitch:"Keep your nickname and your points total, even if you change phones.",add:"Add my email",later:"Later",find:"Played on another phone before? Get your nickname back",
   mail:"Your email address",nl:"I’d like news about the quiz (one email a month at most)",why:"Your email is only used to get your nickname back. It’s never shared.",data:"Your data",
   send:"Send me a code",sent:e=>`Code sent to ${e}. Not there? Check your spam folder, especially with Hotmail or Outlook.`,codePh:"Code from the email",ok:"Confirm",resend:"Send the code again",other:"Use another address",cancel:"Cancel",
   doneNew:p=>`Done! ${p} is now linked to your email.`,doneBack:p=>`Welcome back, ${p}! Your scores and streak are back.`,doneSame:"This phone is already linked to your email.",
   linked:e=>`Linked to ${e}`,del:"Remove my email",delWhy:"To remove your email, we’ll send you a confirmation code.",delOk:"Remove",delDone:"Your email has been removed. Your nickname and scores stay on this phone.",
   eMail:"That address doesn’t look right.",eCode:"Wrong or expired code.",eNone:"No account with this address.",eBusy:"Too many requests right now. Please try again a bit later.",eLinked:"This phone is already linked to another address.",eNet:"Oops, that didn’t work. Try again.",sending:"Sending…",eSlow:"Sending is taking too long. Please try again in a moment."},
-de:{save:"Spielernamen mit meiner E-Mail speichern",pitch:"Behalte deinen Spielernamen und deine Gesamtpunktzahl, auch wenn du das Handy wechselst.",add:"E-Mail hinzufügen",later:"Später",find:"Schon auf einem anderen Handy gespielt? Hol dir deinen Namen zurück",
+de:{mine:"Ist es deiner? Hol ihn dir mit deiner E-Mail zurück",save:"Spielernamen mit meiner E-Mail speichern",pitch:"Behalte deinen Spielernamen und deine Gesamtpunktzahl, auch wenn du das Handy wechselst.",add:"E-Mail hinzufügen",later:"Später",find:"Schon auf einem anderen Handy gespielt? Hol dir deinen Namen zurück",
   mail:"Deine E-Mail-Adresse",nl:"Ich möchte Neuigkeiten zum Quiz bekommen (höchstens eine E-Mail im Monat)",why:"Deine E-Mail dient nur dazu, deinen Spielernamen wiederzufinden. Sie wird nie weitergegeben.",data:"Deine Daten",
   send:"Code anfordern",sent:e=>`Code an ${e} geschickt. Nicht angekommen? Schau im Spam-Ordner nach, vor allem bei Hotmail oder Outlook.`,codePh:"Code aus der E-Mail",ok:"Bestätigen",resend:"Code erneut senden",other:"Andere Adresse",cancel:"Abbrechen",
   doneNew:p=>`Erledigt! ${p} ist jetzt mit deiner E-Mail verknüpft.`,doneBack:p=>`Willkommen zurück, ${p}! Deine Punkte und deine Serie sind wieder da.`,doneSame:"Dieses Handy ist schon mit deiner E-Mail verknüpft.",
   linked:e=>`Verknüpft mit ${e}`,del:"E-Mail entfernen",delWhy:"Zum Entfernen deiner E-Mail schicken wir dir einen Bestätigungscode.",delOk:"Entfernen",delDone:"Deine E-Mail ist entfernt. Dein Spielername und deine Punkte bleiben auf diesem Handy.",
   eMail:"Diese Adresse scheint nicht zu stimmen.",eCode:"Falscher oder abgelaufener Code.",eNone:"Kein Konto mit dieser Adresse.",eBusy:"Gerade zu viele Anfragen. Versuch es etwas später nochmal.",eLinked:"Dieses Handy ist schon mit einer anderen Adresse verknüpft.",eNet:"Hoppla, das hat nicht geklappt. Versuch es nochmal.",sending:"Wird gesendet…",eSlow:"Das Senden dauert zu lange. Versuch es gleich nochmal."},
-es:{save:"Guardar mi apodo con mi correo",pitch:"Conserva tu apodo y tus puntos acumulados, aunque cambies de móvil.",add:"Añadir mi correo",later:"Más tarde",find:"¿Ya jugaste en otro móvil? Recupera tu apodo",
+es:{mine:"¿Es el tuyo? Recupéralo con tu e-mail",save:"Guardar mi apodo con mi correo",pitch:"Conserva tu apodo y tus puntos acumulados, aunque cambies de móvil.",add:"Añadir mi correo",later:"Más tarde",find:"¿Ya jugaste en otro móvil? Recupera tu apodo",
   mail:"Tu correo electrónico",nl:"Quiero recibir novedades del quiz (un correo al mes como mucho)",why:"Tu correo solo sirve para recuperar tu apodo. Nunca se comparte.",data:"Tus datos",
   send:"Recibir un código",sent:e=>`Código enviado a ${e}. ¿No te llega? Mira en la carpeta de spam, sobre todo con Hotmail u Outlook.`,codePh:"Código del correo",ok:"Confirmar",resend:"Reenviar el código",other:"Cambiar de correo",cancel:"Cancelar",
   doneNew:p=>`¡Listo! ${p} ya está vinculado a tu correo.`,doneBack:p=>`¡Bienvenido de nuevo, ${p}! Tus puntos y tu racha han vuelto.`,doneSame:"Este móvil ya está vinculado a tu correo.",
