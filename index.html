@@ -427,7 +427,7 @@ async function geoQuestion(q,host,finish){
   let feats;try{feats=await geoLoad()}catch(e){host.innerHTML=`<p class="hint">${T.mapFail}</p>`;return}
   if(typeof d3==="undefined"){host.innerHTML=`<p class="hint">${T.mapFail}</p>`;return}
   const W=600,H=440,isPoint=q.mode==="point",target=GEO_ISO[isPoint?q.carte:q.pays];
-  const tf=feats.find(f=>f.id===target),box0=GEO_BOX[isPoint?q.carte:q.continent],dz=q.dezoom||1;
+  const tf=feats.find(f=>f.id===target),box0=q.box||GEO_BOX[isPoint?q.carte:q.continent]||(isPoint?GEO_BOX.Monde:null),dz=q.dezoom||1;
   const box=box0&&dz!==1?(()=>{const cx=(box0[0]+box0[2])/2,cy=(box0[1]+box0[3])/2,hx=(box0[2]-box0[0])*dz/2,hy=(box0[3]-box0[1])*dz/2;return[cx-hx,cy-hy,cx+hx,cy+hy]})():box0;
   const proj=d3.geoMercator();
   const fitObj=box?{type:"MultiPoint",coordinates:[[box[0],box[1]],[box[2],box[3]],[box[0],box[3]],[box[2],box[1]]]}:tf;
@@ -1605,6 +1605,10 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   document.querySelector("header").after(host);draw();
 }
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
+// 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
+// À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
+const SITE_V="2026-12-08b";
+fetch("version.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{if(!o||!o.v||o.v===SITE_V)return;let k;try{k=sessionStorage.getItem("qg-recharge")}catch(e){}if(k===o.v)return;try{sessionStorage.setItem("qg-recharge",o.v)}catch(e){}const u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())}).catch(()=>{});
 const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(o=>{PROG=progDecode(o);if(!Object.keys(PROG).length&&!JOUEUR)PROG=null}).catch(()=>{});
 if(JOUEUR)progLoad.then(start);
 else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
