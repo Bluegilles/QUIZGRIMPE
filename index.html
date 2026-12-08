@@ -1169,10 +1169,10 @@ const AVIS={du:"2026-12-04",au:"2026-12-06",txt:{fr:"Donne ton avis · 2 min",en
 function avisBtn(){const t=ymd(new Date()),l=LANG||"fr";if(t<AVIS.du||t>AVIS.au)return"";return`<a class="btn avisbtn" href="avis/">${AVIS.txt[l]||AVIS.txt.fr}</a><p class="hint avishint">${AVIS.sub[l]||AVIS.sub.fr}</p>`}
 // Écran de fin, version hiérarchisée (Gilles 27/11) : score → série / mes scores → place → partager → classement → la suite
 const FIN={
-fr:{share:"Partager ton score",ig:"Instagram",wa:"WhatsApp",copy:"Copier mon score",ms:"Mes scores ›",serie:n=>`🔥 Série : ${n} jour${n>1?"s":""}`,rank:(r,n)=>`Tu es ${r}${r===1?"er":"e"} sur ${n} joueurs pour l’instant.`},
-en:{share:"Share your score",ig:"Instagram",wa:"WhatsApp",copy:"Copy my score",ms:"My scores ›",serie:n=>`🔥 Streak: ${n} day${n>1?"s":""}`,rank:(r,n)=>`You’re ${r}${r%10===1&&r%100!==11?"st":r%10===2&&r%100!==12?"nd":r%10===3&&r%100!==13?"rd":"th"} out of ${n} players so far.`},
-de:{share:"Teile dein Ergebnis",ig:"Instagram",wa:"WhatsApp",copy:"Ergebnis kopieren",ms:"Meine Punkte ›",serie:n=>`🔥 Serie: ${n} Tag${n>1?"e":""}`,rank:(r,n)=>`Du bist bisher ${r}. von ${n} Spielern.`},
-es:{share:"Comparte tu puntuación",ig:"Instagram",wa:"WhatsApp",copy:"Copiar mi puntuación",ms:"Mis puntos ›",serie:n=>`🔥 Racha: ${n} día${n>1?"s":""}`,rank:(r,n)=>`Vas ${r}.º de ${n} jugadores por ahora.`}};
+fr:{share:"Partager ton score",ig:"Instagram",wa:"WhatsApp",copy:"Copier mon score",ms:"Mes scores ›",serie:n=>`🔥 Série : ${n} jour${n>1?"s":""}`,rank:(r,n)=>`Tu es ${r}${r===1?"er":"e"} sur ${n} joueurs pour l’instant.`,pct:p=>`Tu fais mieux que ${p} % des joueurs aujourd’hui.`},
+en:{share:"Share your score",ig:"Instagram",wa:"WhatsApp",copy:"Copy my score",ms:"My scores ›",serie:n=>`🔥 Streak: ${n} day${n>1?"s":""}`,rank:(r,n)=>`You’re ${r}${r%10===1&&r%100!==11?"st":r%10===2&&r%100!==12?"nd":r%10===3&&r%100!==13?"rd":"th"} out of ${n} players so far.`,pct:p=>`You beat ${p}% of today’s players.`},
+de:{share:"Teile dein Ergebnis",ig:"Instagram",wa:"WhatsApp",copy:"Ergebnis kopieren",ms:"Meine Punkte ›",serie:n=>`🔥 Serie: ${n} Tag${n>1?"e":""}`,rank:(r,n)=>`Du bist bisher ${r}. von ${n} Spielern.`,pct:p=>`Du bist heute besser als ${p} % der Spieler.`},
+es:{share:"Comparte tu puntuación",ig:"Instagram",wa:"WhatsApp",copy:"Copiar mi puntuación",ms:"Mis puntos ›",serie:n=>`🔥 Racha: ${n} día${n>1?"s":""}`,rank:(r,n)=>`Vas ${r}.º de ${n} jugadores por ahora.`,pct:p=>`Hoy lo haces mejor que el ${p} % de los jugadores.`}};
 // Compte à rebours jusqu'au prochain quiz, avec le jour entre parenthèses (Gilles 27/11) : « dans 52 h 10 min (lundi matin) »
 function nextStart(){const t=new Date(),k=PROG?Object.keys(PROG).sort().find(x=>x>ymd(t)):null;let d;
   if(k)d=new Date(k+"T00:00:00");else{d=new Date(t);d.setHours(24,0,0,0);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1)}return d}
@@ -1203,7 +1203,7 @@ function end(noRec){
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
-  if(mode==="daily"&&!APERCU)getBoard("day",pts).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(me&&N>=10)$("#rank").textContent=F.rank(+me.rang,N)}).catch(()=>{});
+  if(mode==="daily"&&!APERCU)Promise.resolve(SCORE_P).then(()=>getBoard("day",pts)).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(!me||N<10)return;const r=+me.rang,pc=Math.round(100*(N-r)/N);$("#rank").textContent=r<=10||pc<1?F.rank(r,N):F.pct(pc)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   if(mode==="daily")cptPitch($("#cpthost"));
   $("#rvb").onclick=()=>showReview(qs,results,dtxt);
@@ -1280,7 +1280,8 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
     if(/detail/.test(t)&&row.detail){delete row.detail;return sbCall("scores",row).then(refus)} // colonne pas encore créée
     if(/duree/.test(t)&&row.duree!=null){delete row.duree;return sbCall("scores",row).then(refus)} // base pas encore mise à jour
     if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
-  sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
+  return SCORE_P=sbCall("scores",row).then(refus).then(()=>{LB={}}).catch(()=>{})}
+let SCORE_P=null; // 08/12 : le rang de fin de quiz attend que le score soit enregistré
 let LB={}; // cache des classements, vidé après chaque score envoyé
 // ================= Comptes par e-mail (04/12, en ligne au « go » de Gilles) =================
 // Un code à usage unique (Supabase Auth) relie l'appareil à une adresse e-mail ; sur un autre téléphone,
@@ -1607,7 +1608,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08b";
+const SITE_V="2026-12-08c";
 fetch("version.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{if(!o||!o.v||o.v===SITE_V)return;let k;try{k=sessionStorage.getItem("qg-recharge")}catch(e){}if(k===o.v)return;try{sessionStorage.setItem("qg-recharge",o.v)}catch(e){}const u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())}).catch(()=>{});
 const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(o=>{PROG=progDecode(o);if(!Object.keys(PROG).length&&!JOUEUR)PROG=null}).catch(()=>{});
 if(JOUEUR)progLoad.then(start);
