@@ -751,15 +751,16 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   let form=null;
   {const g=!APERCU&&nm&&mode==="daily"&&dayOffset===0&&histLoad().find(h=>h.quiz===ymd(currentDate()));if(g){homePlayed(g);return}}
   if(!nm){
-    $("#stage").innerHTML=`<section class="card welcome first"><h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}${COMPTES?`<button class="chg" id="cptf">${CPTX[LANG||"fr"].find}</button>`:""}</section>`;
+    $("#stage").innerHTML=`<section class="card welcome first">${defiBan()}<h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}${COMPTES?`<button class="chg" id="cptf">${CPTX[LANG||"fr"].find}</button>`:""}</section>`;
     form=blazeForm($("#onb"),"");$("#onb .askq").classList.add("sr");
     if($("#cptf"))$("#cptf").onclick=()=>{$("#go1").style.display="none";$("#cptf").style.display="none";cptFlow($("#onb"),"find",()=>start())};
   }else{
-    $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)} · ${mx().nq(qs.length)}</p></section>`;
+    $("#stage").innerHTML=`<section class="card welcome">${defiBan()}<h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)} · ${mx().nq(qs.length)}</p></section>`;
     $("#go1").focus();
   }
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
 }
+function defiBan(){if(!defiActif()||dayOffset!==0)return"";const F=FIN[LANG||"fr"],same=DEFI.j===ymd(currentDate());return`<div class="defiban">${(same?F.banSame:F.banOld)(hesc(DEFI.p),DEFI.s,800,defiDate(DEFI.j))}</div>`}
 function rope(){$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}">${i+1}</span>`}).join("")}
 function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
@@ -1169,10 +1170,10 @@ const AVIS={du:"2026-12-04",au:"2026-12-06",txt:{fr:"Donne ton avis · 2 min",en
 function avisBtn(){const t=ymd(new Date()),l=LANG||"fr";if(t<AVIS.du||t>AVIS.au)return"";return`<a class="btn avisbtn" href="avis/">${AVIS.txt[l]||AVIS.txt.fr}</a><p class="hint avishint">${AVIS.sub[l]||AVIS.sub.fr}</p>`}
 // Écran de fin, version hiérarchisée (Gilles 27/11) : score → série / mes scores → place → partager → classement → la suite
 const FIN={
-fr:{share:"Partager ton score",ig:"Instagram",wa:"WhatsApp",copy:"Copier mon score",ms:"Mes scores ›",serie:n=>`🔥 Série : ${n} jour${n>1?"s":""}`,rank:(r,n)=>`Tu es ${r}${r===1?"er":"e"} sur ${n} joueurs pour l’instant.`,pct:p=>`Tu fais mieux que ${p} % des joueurs aujourd’hui.`},
-en:{share:"Share your score",ig:"Instagram",wa:"WhatsApp",copy:"Copy my score",ms:"My scores ›",serie:n=>`🔥 Streak: ${n} day${n>1?"s":""}`,rank:(r,n)=>`You’re ${r}${r%10===1&&r%100!==11?"st":r%10===2&&r%100!==12?"nd":r%10===3&&r%100!==13?"rd":"th"} out of ${n} players so far.`,pct:p=>`You beat ${p}% of today’s players.`},
-de:{share:"Teile dein Ergebnis",ig:"Instagram",wa:"WhatsApp",copy:"Ergebnis kopieren",ms:"Meine Punkte ›",serie:n=>`🔥 Serie: ${n} Tag${n>1?"e":""}`,rank:(r,n)=>`Du bist bisher ${r}. von ${n} Spielern.`,pct:p=>`Du bist heute besser als ${p} % der Spieler.`},
-es:{share:"Comparte tu puntuación",ig:"Instagram",wa:"WhatsApp",copy:"Copiar mi puntuación",ms:"Mis puntos ›",serie:n=>`🔥 Racha: ${n} día${n>1?"s":""}`,rank:(r,n)=>`Vas ${r}.º de ${n} jugadores por ahora.`,pct:p=>`Hoy lo haces mejor que el ${p} % de los jugadores.`}};
+fr:{shareBtn:"Partager mon score",defiBtn:"Défier un pote",story:"Story Instagram",defiMsg:(p,a,m)=>`${p?p+" te défie":"Je te défie"} au Quiz de la Grimpe 🧗\nJ’ai fait ${a} / ${m} aujourd’hui.\nTu fais mieux ?`,banSame:(p,a,m,d)=>`<b>${p}</b> te défie<span class="dsc">${a} / ${m}</span>sur le quiz du ${d}.<br>À toi de faire mieux !`,banOld:(p,a,m,d)=>`<b>${p}</b> avait fait ${a} / ${m} au quiz du ${d}.<br>À toi de jouer celui d’aujourd’hui !`,win:(p,n)=>`Tu bats ${p} de ${n} point${n>1?"s":""} !`,lose:(p,n)=>`${p} garde l’avantage, de ${n} point${n>1?"s":""}.`,tie:p=>`Égalité parfaite avec ${p} !`,you:"Toi",vs:"contre",share:"Partager ton score",ig:"Instagram",wa:"WhatsApp",copy:"Copier mon score",ms:"Mes scores ›",serie:n=>`🔥 Série : ${n} jour${n>1?"s":""}`,rank:(r,n)=>`Tu es ${r}${r===1?"er":"e"} sur ${n} joueurs pour l’instant.`,pct:p=>`Tu fais mieux que ${p} % des joueurs aujourd’hui.`},
+en:{shareBtn:"Share my score",defiBtn:"Challenge a friend",story:"Instagram story",defiMsg:(p,a,m)=>`${p?p+" challenges you":"I challenge you"} to the Quiz de la Grimpe 🧗\nI scored ${a} / ${m} today.\nCan you beat it?`,banSame:(p,a,m,d)=>`<b>${p}</b> challenges you<span class="dsc">${a} / ${m}</span>on the quiz of ${d}.<br>Your turn to beat it!`,banOld:(p,a,m,d)=>`<b>${p}</b> scored ${a} / ${m} on the quiz of ${d}.<br>Your turn to play today’s!`,win:(p,n)=>`You beat ${p} by ${n} point${n>1?"s":""}!`,lose:(p,n)=>`${p} stays ahead, by ${n} point${n>1?"s":""}.`,tie:p=>`Dead heat with ${p}!`,you:"You",vs:"vs",share:"Share your score",ig:"Instagram",wa:"WhatsApp",copy:"Copy my score",ms:"My scores ›",serie:n=>`🔥 Streak: ${n} day${n>1?"s":""}`,rank:(r,n)=>`You’re ${r}${r%10===1&&r%100!==11?"st":r%10===2&&r%100!==12?"nd":r%10===3&&r%100!==13?"rd":"th"} out of ${n} players so far.`,pct:p=>`You beat ${p}% of today’s players.`},
+de:{shareBtn:"Mein Ergebnis teilen",defiBtn:"Fordere jemanden heraus",story:"Instagram-Story",defiMsg:(p,a,m)=>`${p?p+" fordert dich heraus":"Ich fordere dich heraus"} – Quiz de la Grimpe 🧗\nIch habe heute ${a} / ${m} geschafft.\nSchaffst du mehr?`,banSame:(p,a,m,d)=>`<b>${p}</b> fordert dich heraus<span class="dsc">${a} / ${m}</span>beim Quiz vom ${d}.<br>Jetzt bist du dran!`,banOld:(p,a,m,d)=>`<b>${p}</b> hatte ${a} / ${m} beim Quiz vom ${d}.<br>Spiel jetzt das heutige!`,win:(p,n)=>`Du schlägst ${p} um ${n} Punkt${n>1?"e":""}!`,lose:(p,n)=>`${p} bleibt vorn, mit ${n} Punkt${n>1?"en":""} Vorsprung.`,tie:p=>`Gleichstand mit ${p}!`,you:"Du",vs:"gegen",share:"Teile dein Ergebnis",ig:"Instagram",wa:"WhatsApp",copy:"Ergebnis kopieren",ms:"Meine Punkte ›",serie:n=>`🔥 Serie: ${n} Tag${n>1?"e":""}`,rank:(r,n)=>`Du bist bisher ${r}. von ${n} Spielern.`,pct:p=>`Du bist heute besser als ${p} % der Spieler.`},
+es:{shareBtn:"Compartir mi puntuación",defiBtn:"Reta a un colega",story:"Historia de Instagram",defiMsg:(p,a,m)=>`${p?p+" te reta":"Te reto"} al Quiz de la Grimpe 🧗\nHoy he hecho ${a} / ${m}.\n¿Lo superas?`,banSame:(p,a,m,d)=>`<b>${p}</b> te reta<span class="dsc">${a} / ${m}</span>en el quiz del ${d}.<br>¡Te toca superarlo!`,banOld:(p,a,m,d)=>`<b>${p}</b> hizo ${a} / ${m} en el quiz del ${d}.<br>¡Te toca jugar el de hoy!`,win:(p,n)=>`¡Le ganas a ${p} por ${n} punto${n>1?"s":""}!`,lose:(p,n)=>`${p} sigue por delante, por ${n} punto${n>1?"s":""}.`,tie:p=>`¡Empate exacto con ${p}!`,you:"Tú",vs:"contra",share:"Comparte tu puntuación",ig:"Instagram",wa:"WhatsApp",copy:"Copiar mi puntuación",ms:"Mis puntos ›",serie:n=>`🔥 Racha: ${n} día${n>1?"s":""}`,rank:(r,n)=>`Vas ${r}.º de ${n} jugadores por ahora.`,pct:p=>`Hoy lo haces mejor que el ${p} % de los jugadores.`}};
 // Compte à rebours jusqu'au prochain quiz, avec le jour entre parenthèses (Gilles 27/11) : « dans 52 h 10 min (lundi matin) »
 function nextStart(){const t=new Date(),k=PROG?Object.keys(PROG).sort().find(x=>x>ymd(t)):null;let d;
   if(k)d=new Date(k+"T00:00:00");else{d=new Date(t);d.setHours(24,0,0,0);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1)}return d}
@@ -1189,17 +1190,20 @@ function end(noRec){
   const grid=results.map(r=>r.ok?"✅":"❌").join(""),F=FIN[LANG||"fr"],SD=statsData();
   const r5=pts*500/max,verdict=r5>=400&&r5<450?(e=>e[Math.floor(Math.random()*e.length)])(T.ends45):T.ends[r5>=500?5:r5>=450?4:r5>=300?3:r5>=200?2:r5>=100?1:0];
   const dtxt=mode==="bank"?new Date().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):currentDate().toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
-  const share=`Quiz de la Grimpe · Bluegilles · ${dtxt}\n${grid} ${pts} / ${max}\nhttps://lequizdelagrimpe.fr`;
+  const me=pseudoGet()||"",qk=ymd(currentDate());
+  const share=`Quiz de la Grimpe · Bluegilles · ${dtxt}\n${grid} ${pts} / ${max}\nhttps://lequizdelagrimpe.fr/${me?"?de="+encodeURIComponent(me):""}`;
+  const defiTxt=`${F.defiMsg(me,pts,max)}\nhttps://lequizdelagrimpe.fr/?defi=${encodeURIComponent(me||"?")}&s=${pts}&j=${qk}`;
+  const cmp=mode==="daily"&&defiActif()&&DEFI.j===qk&&max===800?pts-DEFI.s:null;
+  const cmpHTML=cmp==null?"":`<div class="defivs"><div><b class="m">${pts}</b>${F.you}</div><span>${F.vs}</span><div><b>${DEFI.s}</b>${hesc(DEFI.p)}</div></div><p class="defires ${cmp>0?"w":cmp<0?"l":""}">${cmp>0?F.win(hesc(DEFI.p),cmp):cmp<0?F.lose(hesc(DEFI.p),-cmp):F.tie(hesc(DEFI.p))}</p>`;
   $("#stage").innerHTML=`<section class="card end">
     <div class="endhead"><div class="score">${pts}<small> / ${max}</small></div>
     <p class="endres">${T.result(n,qs.length)}</p>
-    <div class="grid">${grid}</div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button></div>
+    <div class="grid">${grid}</div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button></div>${cmpHTML}
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
     <p class="endrank" id="rank"></p><div id="pseudohost"></div><div id="cpthost"></div>${avisBtn()}
-    <p class="sharelab">${F.share}</p><div class="shares2"><button class="btn" id="ig">${F.ig}</button><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${F.wa}</a></div>
-    <button class="lnk" id="cp">${F.copy}</button>
+    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button><button class="btn defi" id="dfi">${F.defiBtn}</button><button class="lnk" id="ig">${F.story}</button></div>
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
@@ -1208,7 +1212,9 @@ function end(noRec){
   if(mode==="daily")cptPitch($("#cpthost"));
   $("#rvb").onclick=()=>showReview(qs,results,dtxt);
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt,dark:matchMedia("(prefers-color-scheme: dark)").matches});
-  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(share);$("#cp").textContent=T.copied}catch{$("#cp").textContent=T.copyFail}};
+  const envoi=async(btn,txt)=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(txt);btn.textContent=T.copied}catch{btn.textContent=T.copyFail}};
+  $("#shr").onclick=()=>envoi($("#shr"),share);$("#dfi").onclick=()=>envoi($("#dfi"),defiTxt);
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
   $("#lb").onclick=()=>showBoards("day",pts,()=>end(true));
   $("#tomenu").onclick=goMenu;
@@ -1276,7 +1282,9 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
   if(T0){const s=Math.round((Date.now()-T0)/1000);if(s>=0&&s<36000)row.duree=s}
   // détail de chaque question (04/12) : numéro, points, réussie, secondes, indices
   row.detail=results.slice(0,20).map((r,i)=>({n:r.n??qs[i]?.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{})}));
+  try{const o=localStorage.getItem("qg-origine");if(o)row.origine=o.slice(0,60)}catch(e){}
   const refus=async r=>{if(r.ok)return;const t=await r.text().catch(()=>"");
+    if(row.origine!=null){delete row.origine;return sbCall("scores",row).then(refus)} // colonne « origine » pas encore créée
     if(/detail/.test(t)&&row.detail){delete row.detail;return sbCall("scores",row).then(refus)} // colonne pas encore créée
     if(/duree/.test(t)&&row.duree!=null){delete row.duree;return sbCall("scores",row).then(refus)} // base pas encore mise à jour
     if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
@@ -1608,7 +1616,13 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08c";
+const SITE_V="2026-12-08d";
+// 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
+const DEFI=(()=>{try{const u=new URLSearchParams(location.search),p=(u.get("defi")||"").trim().slice(0,30),sc=parseInt(u.get("s"),10),j=u.get("j")||"";if(!p||!(sc>=0&&sc<=1000)||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,s:sc,j}}catch(e){return null}})();
+(()=>{try{const u=new URLSearchParams(location.search),de=(u.get("de")||"").trim().slice(0,30);const o=DEFI?"defi:"+DEFI.p:de?"partage:"+de:"";if(o&&!localStorage.getItem("qg-origine"))localStorage.setItem("qg-origine",o)}catch(e){}})();
+const defiActif=()=>DEFI&&mode==="daily"&&!APERCU&&lower(DEFI.p)!==lower(pseudoGet()||"");
+function lower(x){return String(x||"").trim().toLowerCase()}
+function defiDate(j){return new Date(j+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"})}
 fetch("version.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{if(!o||!o.v||o.v===SITE_V)return;let k;try{k=sessionStorage.getItem("qg-recharge")}catch(e){}if(k===o.v)return;try{sessionStorage.setItem("qg-recharge",o.v)}catch(e){}const u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())}).catch(()=>{});
 const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(o=>{PROG=progDecode(o);if(!Object.keys(PROG).length&&!JOUEUR)PROG=null}).catch(()=>{});
 if(JOUEUR)progLoad.then(start);
@@ -1647,6 +1661,13 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .endrank:empty{display:none}
 .sharelab{margin:10px 0 -4px;text-align:center;font:600 .8rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .shares2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.shares3{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}.shares3 .lnk{align-self:center;background:none;border:0;padding:6px 4px;color:var(--ink);font:600 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.btn.defi{background:var(--cyan);color:#05343D}
+.defiban{background:#E0F8FC;color:#05343D;border-radius:12px;padding:14px 12px;text-align:center;line-height:1.45;margin-bottom:6px}
+.defiban .dsc{display:block;font:900 2rem/1.15 var(--display);font-stretch:75%;color:var(--magenta)}
+.defivs{margin-top:4px;display:flex;justify-content:center;gap:28px;align-items:flex-end;text-align:center;font-size:.85rem;color:var(--muted)}
+.defivs b{display:block;font:900 1.9rem/1 var(--display);font-stretch:75%;color:var(--muted)}.defivs b.m{color:var(--magenta)}.defivs span{padding-bottom:4px}
+.defires{margin:0;text-align:center;font-weight:600;border-radius:10px;padding:8px;background:var(--soft)}.defires.w{background:#E5F7EC;color:#14532D}
 .shares2 .btn{text-align:center;text-decoration:none}
 .end #lb{width:100%}
 .boards .mystats{display:flex;flex-direction:column;gap:12px;margin-top:12px}.tab{white-space:nowrap}
