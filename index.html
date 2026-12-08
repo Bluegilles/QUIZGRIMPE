@@ -1412,11 +1412,11 @@ const gridSq=g=>[...(g||"")].map(c=>`<i class="${c==="✅"?"ok":"ko"}"></i>`).jo
 function showScores(back){
   const X=mx(),P=PTXT[LANG||"fr"];back=back||goMenu;
   $("#stage").innerHTML=`<section class="card page"><button class="pback" id="bk">‹ ${back===goMenu?X.menu:T.bBack}</button><h2 class="ptitle">${X.scores}</h2>
-    <div class="mystats">${statsHTML()}</div><div class="mystats" id="defistat" style="margin-top:18px"></div><div class="pfoot" id="pchgw">${pseudoGet()?`<button class="lnk" id="pchg">${P.change}</button>`:""}</div><div id="cptst"></div></section>`;
+    <div class="mystats">${statsHTML()}</div><div class="pfoot" id="pchgw">${pseudoGet()?`<button class="lnk" id="pchg">${P.change}</button>`:""}</div><div id="cptst"></div></section>`;
   $("#bk").onclick=back;
   const sp=$("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()};
   const pc=$("#pchg");if(pc)pc.onclick=()=>pseudoBlock($("#pchgw"),()=>showScores(back));
-  defisStats($("#defistat")); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
+  defisStats($("#defitile")); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
   const bars=[...document.querySelectorAll(".bars2 [data-q]")],pane=$("#rvsel");
   const pick=b=>{bars.forEach(x=>x.classList.toggle("sel",x===b));const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
     pane.innerHTML=`<div class="rvsi"><b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b><span>${b.dataset.p} / 800</span></div>${b.dataset.rv?`<button class="btn" id="rvgo">${X.review}</button>`:""}`;
@@ -1537,17 +1537,16 @@ function noQuiz(){ // pas de quiz ce jour-là : « Jouer au quiz de vendredi » 
 }
 // --- Mes scores : historique des quiz du jour, gardé sur le téléphone (Gilles 27/11) ---
 const STX={
-fr:{title:"Mes scores",btn:"Mes scores",played:"Quiz joués",avg:"Score moyen",best:"Meilleur score",streak:"Série",days:n=>n>1?"jours":"jour",last:"Mes derniers quiz",never:"Tu n’as pas encore joué.",today:"Jouer au quiz du jour",empty:"Joue ton premier quiz pour voir tes scores ici.",home:n=>`🔥 Série : ${n} jour${n>1?"s":""} de suite`,note:"Le week‑end ne casse pas la série.",dTitle:"Mes défis",dSent:"Défis envoyés",dTaken:"Défis relevés par d’autres",dWon:"Défis gagnés",dLost:"Défis perdus",dNone:"Défie un pote à la fin d’un quiz pour voir tes défis ici.",dNote:"Envoyés : depuis ce téléphone. Gagnés et perdus : tous tes duels, ceux que tu lances et ceux que tu relèves."},
-en:{title:"My scores",btn:"My scores",played:"Quizzes played",avg:"Average score",best:"Best score",streak:"Streak",days:n=>n>1?"days":"day",last:"My last quizzes",never:"You haven’t played yet.",today:"Play today’s quiz",empty:"Play your first quiz to see your scores here.",home:n=>`🔥 Streak: ${n} day${n>1?"s":""} in a row`,note:"Weekends don’t break your streak.",dTitle:"My challenges",dSent:"Challenges sent",dTaken:"Taken up by others",dWon:"Challenges won",dLost:"Challenges lost",dNone:"Challenge a friend at the end of a quiz to see your challenges here.",dNote:"Sent: from this phone. Won and lost: all your duels, the ones you start and the ones you take up."},
-de:{title:"Meine Punkte",btn:"Meine Punkte",played:"Gespielte Quiz",avg:"Durchschnitt",best:"Bestes Ergebnis",streak:"Serie",days:n=>n>1?"Tage":"Tag",last:"Meine letzten Quiz",never:"Du hast noch nicht gespielt.",today:"Das heutige Quiz spielen",empty:"Spiel dein erstes Quiz, um hier deine Punkte zu sehen.",home:n=>`🔥 Serie: ${n} Tag${n>1?"e":""} in Folge`,note:"Das Wochenende unterbricht die Serie nicht.",dTitle:"Meine Duelle",dSent:"Gesendete Duelle",dTaken:"Von anderen angenommen",dWon:"Gewonnene Duelle",dLost:"Verlorene Duelle",dNone:"Fordere am Ende eines Quiz jemanden heraus, um deine Duelle hier zu sehen.",dNote:"Gesendet: von diesem Handy. Gewonnen und verloren: alle deine Duelle, gestartet oder angenommen."},
-es:{title:"Mis puntos",btn:"Mis puntos",played:"Quizzes jugados",avg:"Media",best:"Mejor puntuación",streak:"Racha",days:n=>n>1?"días":"día",last:"Mis últimos quizzes",never:"Todavía no has jugado.",today:"Jugar al quiz de hoy",empty:"Juega tu primer quiz para ver aquí tus puntos.",home:n=>`🔥 Racha: ${n} día${n>1?"s":""} seguido${n>1?"s":""}`,note:"El fin de semana no rompe la racha.",dTitle:"Mis retos",dSent:"Retos enviados",dTaken:"Aceptados por otros",dWon:"Retos ganados",dLost:"Retos perdidos",dNone:"Reta a un colega al final de un quiz para ver tus retos aquí.",dNote:"Enviados: desde este móvil. Ganados y perdidos: todos tus duelos, los que lanzas y los que aceptas."}};
+fr:{title:"Mes scores",btn:"Mes scores",played:"Quiz joués",avg:"Score moyen",best:"Meilleur score",streak:"Série",days:n=>n>1?"jours":"jour",last:"Mes derniers quiz",never:"Tu n’as pas encore joué.",today:"Jouer au quiz du jour",empty:"Joue ton premier quiz pour voir tes scores ici.",home:n=>`🔥 Série : ${n} jour${n>1?"s":""} de suite`,note:"Le week‑end ne casse pas la série.",dTitle:"Mes défis",dRec:(w,l,t)=>`${w} victoire${w>1?"s":""}, ${l} défaite${l>1?"s":""}${t?`, ${t} égalité${t>1?"s":""}`:""}`},
+en:{title:"My scores",btn:"My scores",played:"Quizzes played",avg:"Average score",best:"Best score",streak:"Streak",days:n=>n>1?"days":"day",last:"My last quizzes",never:"You haven’t played yet.",today:"Play today’s quiz",empty:"Play your first quiz to see your scores here.",home:n=>`🔥 Streak: ${n} day${n>1?"s":""} in a row`,note:"Weekends don’t break your streak.",dTitle:"My challenges",dRec:(w,l,t)=>`${w} win${w!==1?"s":""}, ${l} loss${l!==1?"es":""}${t?`, ${t} draw${t!==1?"s":""}`:""}`},
+de:{title:"Meine Punkte",btn:"Meine Punkte",played:"Gespielte Quiz",avg:"Durchschnitt",best:"Bestes Ergebnis",streak:"Serie",days:n=>n>1?"Tage":"Tag",last:"Meine letzten Quiz",never:"Du hast noch nicht gespielt.",today:"Das heutige Quiz spielen",empty:"Spiel dein erstes Quiz, um hier deine Punkte zu sehen.",home:n=>`🔥 Serie: ${n} Tag${n>1?"e":""} in Folge`,note:"Das Wochenende unterbricht die Serie nicht.",dTitle:"Meine Duelle",dRec:(w,l,t)=>`${w} Sieg${w!==1?"e":""}, ${l} Niederlage${l!==1?"n":""}${t?`, ${t} Unentschieden`:""}`},
+es:{title:"Mis puntos",btn:"Mis puntos",played:"Quizzes jugados",avg:"Media",best:"Mejor puntuación",streak:"Racha",days:n=>n>1?"días":"día",last:"Mis últimos quizzes",never:"Todavía no has jugado.",today:"Jugar al quiz de hoy",empty:"Juega tu primer quiz para ver aquí tus puntos.",home:n=>`🔥 Racha: ${n} día${n>1?"s":""} seguido${n>1?"s":""}`,note:"El fin de semana no rompe la racha.",dTitle:"Mis retos",dRec:(w,l,t)=>`${w} victoria${w!==1?"s":""}, ${l} derrota${l!==1?"s":""}${t?`, ${t} empate${t!==1?"s":""}`:""}`}};
 // 08/12 : « Mes défis » : envoyés (compteur de ce téléphone), relevés, gagnés et perdus (Supabase, fonction mes_defis)
 function defisEnvoyes(){try{return+localStorage.getItem("qg-defis")||0}catch(e){return 0}}
-async function defisStats(host){if(!host)return;const S=STX[LANG||"fr"],env=defisEnvoyes();let d=null;
-  if(JOUEUR)try{const r=await fetch(SB.url+"/rest/v1/rpc/mes_defis",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({moi:devId()})});if(r.ok){const j=await r.json();d=Array.isArray(j)?j[0]:j}}catch(e){}
-  const rel=d?+d.releves||0:0,won=d?+d.gagnes||0:0,lost=d?+d.perdus||0:0;
-  if(!env&&!rel&&!won&&!lost){host.innerHTML=`<h3 class="lbh">${S.dTitle}</h3><p class="hint">${S.dNone}</p>`;return}
-  host.innerHTML=`<h3 class="lbh">${S.dTitle}</h3><div class="stgrid"><div class="st"><b>${env}</b><span>${S.dSent}</span></div><div class="st"><b>${rel}</b><span>${S.dTaken}</span></div><div class="st hot"><b>${won}</b><span>${S.dWon}</span></div><div class="st"><b>${lost}</b><span>${S.dLost}</span></div></div><p class="hint">${S.dNote}</p>`}
+async function defisStats(host){if(!host||!JOUEUR)return;const S=STX[LANG||"fr"];let d=null; // 08/12 : bilan façon boxe, victoires – défaites (Gilles)
+  try{const r=await fetch(SB.url+"/rest/v1/rpc/mes_defis",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({moi:devId()})});if(r.ok){const j=await r.json();d=Array.isArray(j)?j[0]:j}}catch(e){}
+  const w=d?+d.gagnes||0:0,l=d?+d.perdus||0:0,t=d?+d.egalites||0:0;if(!w&&!l&&!t)return;
+  host.innerHTML=`<b>${w} – ${l}${t?` – ${t}`:""}</b><span>⚔️ ${S.dTitle} · ${S.dRec(w,l,t)}</span>`;host.hidden=false}
 function statsData(){
   const seen=new Set(),list=[],onTime=new Set();
   // série : seuls les quiz joués le jour même comptent (le vendredi : jusqu'au dimanche) ; les archives comptent dans les scores, pas dans la série (Gilles, 29/11)
@@ -1567,7 +1566,7 @@ function statsHTML(){
   const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
     return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i><span>${dt.getDay()===1?dt.getDate():""}</span></button>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
-      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div></div>
+      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
       <h3 class="lbh">${X.last(last.length)}</h3><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
@@ -1626,7 +1625,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08g";
+const SITE_V="2026-12-08h";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1654,7 +1653,7 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .avisbtn{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;background:var(--yellow)!important;color:var(--ink)!important;margin-top:14px}.avishint{text-align:center;margin:6px 0 4px}
 .mystats .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mystats .st{border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:4px}
-.mystats .st b{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:2.1rem;line-height:1;color:var(--ink)}
+.mystats .st2{grid-column:1/-1}.st b{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:2.1rem;line-height:1;color:var(--ink)}
 .mystats .st b small{font-size:.9rem;color:var(--muted);font-weight:700;margin-left:2px}
 .mystats .st span{font-size:.82rem;color:var(--muted)}
 .mystats .st.hot{background:var(--yellow);border-color:var(--yellow)}.st.hot span,.st.hot b small{color:var(--ink)}
