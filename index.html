@@ -229,6 +229,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .onb .err{margin:0;color:#B00020;font-weight:600;font-size:.85rem}
 body.joueur #vpl,body.joueur .date,body.joueur .modes,body.joueur .note{display:none!important}
 body.joueur #lbTop{margin-left:0}
+body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin des modes dans l’aperçu */
 .vj{display:block;margin:28px auto 0;background:none;border:0;color:var(--muted);font-size:.75rem;text-decoration:underline;cursor:pointer}
 .slot.wsep{margin-left:14px}
 .slot.filled{cursor:pointer}
@@ -1436,19 +1437,20 @@ function reviewDay(day){
   showReview(L.map(q0=>{const q=loc(q0);return{...q,type:q.format}}),res,new Date(day+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}));
 }
 
-function boardDate(){const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
+function boardDate(){if(LBJOUR)return new Date(LBJOUR+"T12:00:00");const d=currentDate();if(dayOffset===0){const k=baseOffset();if(k)d.setDate(d.getDate()+k)}return d}
 function periode(tab){const t=new Date(),f=ymd(t),q=ymd(boardDate());if(tab==="week"){const l=new Date(q+"T12:00:00");l.setDate(l.getDate()-((l.getDay()+6)%7));return[ymd(l),f]}return tab==="day"?[q,q]:tab==="month"?[f.slice(0,8)+"01",f]:["2026-01-01",f]}
 function demoRows(tab,myPts){ // maquette : 10 noms inventés, le joueur 143e
   const mine={day:myPts??292,week:1310,month:4120,ever:18460}[tab],R={day:143,week:176,month:212,ever:388}[tab],off=tab==="month"?2:tab==="week"?7:tab==="ever"?5:0,top=DEMO[tab],last=top[top.length-1],N=R+25,all=[...NEAR_NAMES,...DEMO_NAMES],rows=[];
   for(let r=1;r<=N;r++){let v,n;if(r<=top.length){v=top[r-1];n=DEMO_NAMES[((r-1)*3+off)%10]}else{v=r<R?Math.round(last-(last-mine-1)*(r-top.length)/(R-1-top.length)):Math.round(mine-(r-R)*mine*.004);n=all[(r*7+off)%all.length]+"_"+(r%97)}
     rows.push(r===R?{rang:r,pseudo:pseudoGet()||T.bYou,points:mine,moi:true}:{rang:r,pseudo:n,points:v,moi:false})}
   return rows}
+let LBJOUR=null; // 08/12 : en aperçu, jour du classement choisi (aujourd’hui ou la veille)
 let LBVRAI=false; // 07/12 : en aperçu, le bouton « Classements » montre les vrais classements
 async function getBoard(tab,myPts){
   if(!JOUEUR&&!LBVRAI)return{rows:demoRows(tab,myPts),demo:true};
-  if(LB[tab]&&Date.now()-LB[tab].t<30000)return LB[tab]; // cache de 30 s : un classement ouvert plus tôt se met à jour (30/11)
+  const LK=tab+(LBJOUR||"");if(LB[LK]&&Date.now()-LB[LK].t<30000)return LB[LK]; // cache de 30 s : un classement ouvert plus tôt se met à jour (30/11)
   try{const[debut,fin]=periode(tab);const r=await fetch(SB.url+"/rest/v1/rpc/classement",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({debut,fin,moi:devId()})});
-    if(!r.ok)throw 0;const rows=(await r.json()).map(o=>({...o,moi:!!o.est_moi}));return LB[tab]={rows,demo:false,t:Date.now()}}
+    if(!r.ok)throw 0;const rows=(await r.json()).map(o=>({...o,moi:!!o.est_moi}));return LB[LK]={rows,demo:false,t:Date.now()}}
   catch(e){return{rows:[],demo:false,err:true}}
 }
 const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span><span class="nm">${hesc(o.pseudo)}</span><span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
@@ -1584,12 +1586,15 @@ vjApply();
 $("#vpl").onclick=()=>{homePlayed({score:380,pts:610,max:800,grid:"✅✅❌✅✅✅❌✅"});scrollTo(0,0)};
 $("#vj").onclick=()=>{VJ=!VJ;try{localStorage.setItem("qg-vue",VJ?"joueur":"gilles")}catch(e){}vjApply();start();scrollTo(0,0)};
 if(JOUEUR||APERCU){$("#vj").remove();$("#vpl").remove()}
+if(APERCU)document.body.classList.add("apercu");
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=ymd(new Date())).map(k=>{const d=new Date(k+"T12:00:00");/* 06/12 : seulement les quiz à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classements</button>`+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
-    {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
+  const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);l.setDate(l.getDate()-((l.getDay()+6)%7));return ymd(l)})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<ymd(new Date())).pop();
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
+    {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=ymd(new Date());showBoards("day");scrollTo(0,0)}}
+    {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
-    host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
+    host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
 }
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
