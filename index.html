@@ -755,7 +755,7 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
     $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)} · ${mx().nq(qs.length)}</p></section>`;
     $("#go1").focus();
   }
-  $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);return}PPRIS=false;pseudoSet(v)}render()};
+  $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
 }
 function rope(){$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}">${i+1}</span>`}).join("")}
 function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
