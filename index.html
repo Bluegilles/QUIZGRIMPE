@@ -1204,7 +1204,7 @@ function end(noRec){
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
     <p class="endrank" id="rank"></p><div id="pseudohost"></div><div id="cpthost"></div>${avisBtn()}
-    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button><button class="btn defi" id="dfi">${F.defiBtn}</button><button class="lnk" id="ig">${F.story}</button></div>
+    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button>${APERCU?"":`<button class="btn defi" id="dfi">${F.defiBtn}</button>`}<button class="lnk" id="ig">${F.story}</button></div>
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
@@ -1215,7 +1215,7 @@ function end(noRec){
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt,dark:matchMedia("(prefers-color-scheme: dark)").matches});
   const envoi=async(btn,txt)=>{try{if(navigator.share){await navigator.share({text:txt});return true}}catch(e){if(e&&e.name==="AbortError")return false}
     try{await navigator.clipboard.writeText(txt);btn.textContent=T.copied;return true}catch{btn.textContent=T.copyFail;return false}};
-  $("#shr").onclick=()=>envoi($("#shr"),share);$("#dfi").onclick=async()=>{if(await envoi($("#dfi"),defiTxt))try{localStorage.setItem("qg-defis",defisEnvoyes()+1)}catch(e){}};
+  $("#shr").onclick=()=>envoi($("#shr"),share);if($("#dfi"))$("#dfi").onclick=async()=>{if(await envoi($("#dfi"),defiTxt))try{localStorage.setItem("qg-defis",defisEnvoyes()+1)}catch(e){}};
   if(nq)$("#re").onclick=()=>{mode="daily";dayOffset=nq.k;hasardK=nq.label===T.randomQuiz?nq.k:null;qs=buildQuiz();idx=0;results=[];T0=null;render()};
   $("#lb").onclick=()=>showBoards("day",pts,()=>end(true));
   $("#tomenu").onclick=goMenu;
@@ -1625,7 +1625,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08h";
+const SITE_V="2026-12-08i";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
