@@ -1284,8 +1284,9 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
   // détail de chaque question (04/12) : numéro, points, réussie, secondes, indices
   row.detail=results.slice(0,20).map((r,i)=>({n:r.n??qs[i]?.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{})}));
   try{const o=localStorage.getItem("qg-origine");if(o)row.origine=o.slice(0,60)}catch(e){}
+  if(defiActif())row.defi=DEFI.p; // 08/12 : partie jouée en réponse à un défi (pour les badges de défi)
   const refus=async r=>{if(r.ok)return;const t=await r.text().catch(()=>"");
-    if(row.origine!=null){delete row.origine;return sbCall("scores",row).then(refus)} // colonne « origine » pas encore créée
+    if(row.origine!=null||row.defi!=null){delete row.origine;delete row.defi;return sbCall("scores",row).then(refus)} // colonnes « origine » et « defi » pas encore créées
     if(/detail/.test(t)&&row.detail){delete row.detail;return sbCall("scores",row).then(refus)} // colonne pas encore créée
     if(/duree/.test(t)&&row.duree!=null){delete row.duree;return sbCall("scores",row).then(refus)} // base pas encore mise à jour
     if(/scores_pseudo_quiz/.test(t)){const h=$("#horsPs");if(h){h.textContent=T.horsPs;h.hidden=false}}}; // un seul score par pseudo et par quiz (01/12)
@@ -1617,7 +1618,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08e";
+const SITE_V="2026-12-08f";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
