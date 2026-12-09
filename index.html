@@ -313,10 +313,10 @@ function ecartScore(q,d){ // d = écart (≥ 0) dans l'unité de la question
 function orderScore(seq){let g=0,t=0;for(let i=0;i<seq.length;i++)for(let j=i+1;j<seq.length;j++){t++;if(seq[i]<seq[j])g++}return t?Math.max(0,2*g/t-1):1}
 // Paires : 4 paires → 100 / 60 / 30 / 0 ; 3 paires → 100 / 40 / 0 (Gilles, 17/11)
 function pairsScore(good,n){const T={4:{4:1,2:.6,1:.3,0:0},3:{3:1,1:.4,0:0}};return T[n]&&T[n][good]!==undefined?T[n][good]:good/n}
-function dvPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(170-L*Math.cos(r)).toFixed(1)]}
-function dvSVG(){return`<svg class="dvsvg" viewBox="0 0 300 190" role="img" aria-hidden="true"><line id="dvc" x1="90" y1="170" x2="90" y2="30" stroke="var(--yellow)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round" style="display:none"/><line x1="90" y1="170" x2="250" y2="170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><line id="dvw" x1="90" y1="170" x2="90" y2="30" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path id="dva" fill="none" stroke="var(--magenta)" stroke-width="3"/></svg>`}
-function dvSet(v){const w=document.getElementById("dvw"),a=document.getElementById("dva");if(!w)return;const[x,y]=dvPt(v,140);w.setAttribute("x2",x);w.setAttribute("y2",y);const[x1,y1]=dvPt(v,46),[x2,y2]=dvPt(90,46);a.setAttribute("d",v>=89.5?"":`M${x1} ${y1} A46 46 0 0 1 ${x2} ${y2}`)}
-function dvAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=dvPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
+function angPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(170-L*Math.cos(r)).toFixed(1)]}
+function angSVG(){return`<svg class="dvsvg" viewBox="0 0 300 190" role="img" aria-hidden="true"><line id="dvc" x1="90" y1="170" x2="90" y2="30" stroke="var(--yellow)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round" style="display:none"/><line x1="90" y1="170" x2="250" y2="170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><line id="dvw" x1="90" y1="170" x2="90" y2="30" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path id="dva" fill="none" stroke="var(--magenta)" stroke-width="3"/></svg>`}
+function angSet(v){const w=document.getElementById("dvw"),a=document.getElementById("dva");if(!w)return;const[x,y]=angPt(v,140);w.setAttribute("x2",x);w.setAttribute("y2",y);const[x1,y1]=angPt(v,46),[x2,y2]=angPt(90,46);a.setAttribute("d",v>=89.5?"":`M${x1} ${y1} A46 46 0 0 1 ${x2} ${y2}`)}
+function angAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=angPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
 function sliderScore(q,v){
   if(q.scale){const c=Math.abs(v-q.scale.indexOf(q.a));return Math.max(0,1-.2*c)}
   if(q.okmin!=null){const d=v<q.okmin?q.okmin-v:v>q.okmax?v-q.okmax:0;return ecartScore(q,d)} // plusieurs bonnes valeurs, ex. 2 ou 3 (Gilles, 08/12)
@@ -790,7 +790,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"slider":{
       const sc=q.scale,mn=sc?0:q.min,mx=sc?sc.length-1:q.max,stp=sc?1:q.step,mid=sStart(q,sc,mn,mx,stp);
       const lab=v=>sc?sc[v]:uv(v,q.unit,stepDec(stp));
-      body=`<div class="slider">${q.visu==="devers"?dvSVG():""}<output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
+      body=`<div class="slider">${q.visu==="devers"?angSVG():""}<output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
     case"range":{
       const [a,b]=rStart(q);
       body=`<div class="slider"><output id="out">${a} – ${b}</output>
@@ -943,9 +943,9 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   }
   if(q.type==="slider"){
     const r=$("#rng"),sc=q.scale,lab=v=>sc?sc[v]:uv(v,q.unit,sc?0:stepDec(q.step));
-    r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")dvSet(+r.value)};if(q.visu==="devers")dvSet(+r.value);
+    r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")angSet(+r.value)};if(q.visu==="devers")angSet(+r.value);
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
-      const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")dvAns(q.a);
+      const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
       const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;
       done(ok,f,ok?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
