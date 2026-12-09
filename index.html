@@ -95,6 +95,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .map path{fill:var(--land);stroke:var(--cyan);stroke-width:.8}
 .hint{font-size:.85rem;color:var(--muted);margin:0}
 .slider{display:flex;flex-direction:column;gap:8px}
+.dvsvg{width:100%;max-width:300px;align-self:center;display:block}.dvsvg+output{text-align:center}
 .slider output{font-family:var(--display);font-weight:800;font-size:2.2rem;font-variant-numeric:tabular-nums;line-height:1.1}
 .slider input{width:100%;accent-color:var(--magenta)}
 .slider label{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -312,6 +313,10 @@ function ecartScore(q,d){ // d = écart (≥ 0) dans l'unité de la question
 function orderScore(seq){let g=0,t=0;for(let i=0;i<seq.length;i++)for(let j=i+1;j<seq.length;j++){t++;if(seq[i]<seq[j])g++}return t?Math.max(0,2*g/t-1):1}
 // Paires : 4 paires → 100 / 60 / 30 / 0 ; 3 paires → 100 / 40 / 0 (Gilles, 17/11)
 function pairsScore(good,n){const T={4:{4:1,2:.6,1:.3,0:0},3:{3:1,1:.4,0:0}};return T[n]&&T[n][good]!==undefined?T[n][good]:good/n}
+function dvPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(170-L*Math.cos(r)).toFixed(1)]}
+function dvSVG(){return`<svg class="dvsvg" viewBox="0 0 300 190" role="img" aria-hidden="true"><line id="dvc" x1="90" y1="170" x2="90" y2="30" stroke="var(--yellow)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round" style="display:none"/><line x1="90" y1="170" x2="250" y2="170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><line id="dvw" x1="90" y1="170" x2="90" y2="30" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path id="dva" fill="none" stroke="var(--magenta)" stroke-width="3"/></svg>`}
+function dvSet(v){const w=document.getElementById("dvw"),a=document.getElementById("dva");if(!w)return;const[x,y]=dvPt(v,140);w.setAttribute("x2",x);w.setAttribute("y2",y);const[x1,y1]=dvPt(v,46),[x2,y2]=dvPt(90,46);a.setAttribute("d",v>=89.5?"":`M${x1} ${y1} A46 46 0 0 1 ${x2} ${y2}`)}
+function dvAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=dvPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
 function sliderScore(q,v){
   if(q.scale){const c=Math.abs(v-q.scale.indexOf(q.a));return Math.max(0,1-.2*c)}
   if(q.okmin!=null){const d=v<q.okmin?q.okmin-v:v>q.okmax?v-q.okmax:0;return ecartScore(q,d)} // plusieurs bonnes valeurs, ex. 2 ou 3 (Gilles, 08/12)
@@ -411,7 +416,7 @@ const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,ok=[];for(let v=m
 const rStart=q=>{const span=q.max-q.min,w=Math.max(1,Math.round(span*.4)),c=[];for(let lo=q.min;lo+w<=q.max;lo++){if(q.a<lo||q.a>lo+w)c.push(lo)}const lo=c.length?c[Math.floor(Math.random()*c.length)]:q.min;return[lo,lo+w]};
 const mixWord=(w,sh)=>{let m=sh([...w]),n=0;while(m.join("")===w&&n++<20)m=sh([...w]);return m};
 // 06/12 : d = nombre de décimales fixe (curseur à pas décimal) pour que le chiffre ne « clignote » pas entre 3 et 3,5
-const uv=(v,u,d)=>u==="k"&&v>=1000?`${String(+(v/1000).toFixed(2)).replace(".",",")} M`:`${(d?(+v).toFixed(d):String(+(+v).toFixed(2))).replace(".",",")}${u?" "+u:""}`;
+const uv=(v,u,d)=>u==="k"&&v>=1000?`${String(+(v/1000).toFixed(2)).replace(".",",")} M`:`${(d?(+v).toFixed(d):String(+(+v).toFixed(2))).replace(".",",")}${u?(u==="°"?"":" ")+u:""}`;
 const stepDec=st=>{const t=String(st||1).split(".")[1];return t?t.length:0};
 const geoEsc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // ================= Cartes réelles (Natural Earth 1:50m, via world-atlas) =================
@@ -785,7 +790,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"slider":{
       const sc=q.scale,mn=sc?0:q.min,mx=sc?sc.length-1:q.max,stp=sc?1:q.step,mid=sStart(q,sc,mn,mx,stp);
       const lab=v=>sc?sc[v]:uv(v,q.unit,stepDec(stp));
-      body=`<div class="slider"><output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
+      body=`<div class="slider">${q.visu==="devers"?dvSVG():""}<output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
     case"range":{
       const [a,b]=rStart(q);
       body=`<div class="slider"><output id="out">${a} – ${b}</output>
@@ -938,9 +943,9 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   }
   if(q.type==="slider"){
     const r=$("#rng"),sc=q.scale,lab=v=>sc?sc[v]:uv(v,q.unit,sc?0:stepDec(q.step));
-    r.oninput=()=>$("#out").textContent=lab(+r.value);
+    r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")dvSet(+r.value)};if(q.visu==="devers")dvSet(+r.value);
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
-      const v=+r.value,target=sc?sc.indexOf(q.a):q.a;
+      const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")dvAns(q.a);
       const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;
       done(ok,f,ok?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
@@ -1627,7 +1632,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-09a";
+const SITE_V="2026-12-09b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
