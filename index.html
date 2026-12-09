@@ -138,7 +138,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .welcome{text-align:center;padding:28px 8px}.welcome .q{margin:0 0 10px}.welcome .wdate{margin:0 0 22px}
 .score{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:4.5rem;line-height:1;color:var(--magenta);background:linear-gradient(transparent 62%,var(--yellow) 62%,var(--yellow) 90%,transparent 90%);padding:0 6px;font-variant-numeric:tabular-nums}
 .grid{font-size:1.4rem;letter-spacing:.12em;word-break:break-all}
-.end{padding-top:22px}.end .score{margin-top:4px}.end .grid{font-size:.95rem;margin:2px 0 0;line-height:1}.endres{margin:8px 0 4px;font-family:var(--mono,monospace);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.endmsg{justify-content:center;text-align:center;margin:4px 0 6px}.endhead{display:flex;flex-direction:column;align-items:center}.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:320px;margin:0 auto}
+.end{padding-top:16px;gap:10px}.end .score{font-size:3.9rem}.end .endres{margin:6px 0 2px}.end .rvbtn{margin-top:4px}.end .shares3{margin-top:2px;gap:8px}.end .shares3 .btn{padding-top:12px;padding-bottom:12px}.end .cpt{margin-top:6px}.end .score{margin-top:4px}.end .grid{font-size:.95rem;margin:2px 0 0;line-height:1}.endres{margin:8px 0 4px;font-family:var(--mono,monospace);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.endmsg{justify-content:center;text-align:center;margin:4px 0 6px}.endhead{display:flex;flex-direction:column;align-items:center}.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:320px;margin:0 auto}
 .boards .q{margin:0}.tabs{display:flex;gap:6px}.tab{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 6px;font:600 .85rem var(--body);cursor:pointer}.tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.board li,.me{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.95rem}
 .board li:nth-child(1) .rk{color:var(--magenta)}.rk{font-family:var(--display);font-weight:900;font-size:1.1rem;text-align:center}.pt{font-variant-numeric:tabular-nums;font-weight:600}
@@ -761,7 +761,7 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
 }
 function defiBan(){if(!defiActif())return"";defiScore().then(sc=>{const h=$("#defiban");if(!h||sc==null)return;h.innerHTML=FIN[LANG||"fr"].banSame(hesc(DEFI.p),sc,800,defiDate(DEFI.j));h.hidden=false});return`<div class="defiban" id="defiban" hidden></div>`}
-function rope(){$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}">${i+1}</span>`}).join("")}
+function rope(){$("#rope").style.display="";$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}">${i+1}</span>`}).join("")}
 function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
 
@@ -1196,6 +1196,7 @@ function end(noRec){
   const cmpHTML=defiActif()&&max===800?`<div id="defihost"></div>`:"";
   if(cmpHTML)defiScore().then(sc=>{const h=$("#defihost");if(!h||sc==null)return;const c=pts-sc,P=hesc(DEFI.p);
     h.innerHTML=`<div class="defivs"><div><b class="m">${pts}</b>${F.you}</div><span>${F.vs}</span><div><b>${sc}</b>${P}</div></div><p class="defires ${c>0?"w":""}">${c>0?F.win(P,c):c<0?F.lose(P,-c):F.tie(P)}</p>`});
+  $("#rope").style.display="none"; // 09/12 : plus de 1‑2‑3… au‑dessus du score (Gilles)
   $("#stage").innerHTML=`<section class="card end">
     <div class="endhead"><div class="score">${pts}<small> / ${max}</small></div>
     <p class="endres">${T.result(n,qs.length)}</p>
@@ -1203,8 +1204,9 @@ function end(noRec){
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
-    <p class="endrank" id="rank"></p><div id="pseudohost"></div><div id="cpthost"></div>${avisBtn()}
+    <p class="endrank" id="rank"></p><div id="pseudohost"></div>
     <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button>${APERCU?"":`<button class="btn defi" id="dfi">${F.defiBtn}</button>`}<button class="lnk" id="ig">${F.story}</button></div>
+    <div id="cpthost"></div>${avisBtn()}
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
@@ -1625,7 +1627,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-08j";
+const SITE_V="2026-12-09a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
