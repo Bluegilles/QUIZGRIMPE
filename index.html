@@ -38,6 +38,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .modes{display:flex;border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .modes button{flex:1;font:600 .85rem var(--body);padding:8px;border:none;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--magenta);color:#fff}
+.apercu .bolt[data-saut]{cursor:pointer}
 .rope{display:flex;align-items:center;position:relative;justify-content:space-between;padding:0 4px;gap:2px}
 .rope::before{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:2px dashed var(--cyan)}
 .bolt{position:relative;width:22px;height:22px;flex:none;border-radius:50%;background:var(--surface);border:2px solid var(--line);
@@ -766,7 +767,11 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
 }
 function defiBan(){if(!defiActif())return"";defiScore().then(sc=>{const h=$("#defiban");if(!h||sc==null)return;h.innerHTML=FIN[LANG||"fr"].banSame(hesc(DEFI.p),sc,800,defiDate(DEFI.j));h.hidden=false});return`<div class="defiban" id="defiban" hidden></div>`}
-function rope(){$("#rope").style.display="";$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}">${i+1}</span>`}).join("")}
+function rope(){$("#rope").style.display="";$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}"${APERCU?` data-saut="${i}" role="button" tabindex="0"`:""}>${i+1}</span>`}).join("");
+  if(APERCU)$("#rope").querySelectorAll("[data-saut]").forEach(b=>b.onclick=()=>{ // 09/12 : en aperçu, aller directement à une question (Gilles)
+    const i=+b.dataset.saut;if(i===idx&&results.length<=idx)return;stopTimer();
+    results=results.slice(0,i);while(results.length<i)results.push({ok:false,pts:0,n:qs[results.length].num??null,saut:true});
+    idx=i;render();scrollTo(0,0)})}
 function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
 
@@ -1632,7 +1637,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-09c";
+const SITE_V="2026-12-09d";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
