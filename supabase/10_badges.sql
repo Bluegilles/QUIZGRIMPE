@@ -190,7 +190,8 @@ b_pts as (
 
 -- COMMUNAUTÉ
 b_com as (
-  select device, 'avant_gardiste', min(loc::date) from s where loc::date < (select d from lanc) group by device
+  -- Avant-gardiste : a joué au moins une fois jusqu'au 30/11 inclus (les testeurs).
+  select device, 'avant_gardiste', min(loc::date) from s where loc::date <= date '2026-11-30' group by device
   union all
   -- La personne venue par ton lien (partage ou défi) a joué au moins un quiz.
   select j.device, 'benda_bilili', min(x.d)
