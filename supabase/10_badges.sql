@@ -136,7 +136,8 @@ b_score as (
      and (select bool_and(coalesce((e->>'ok')::boolean, false)) from jsonb_array_elements(detail) e)
    group by device
   union all
-  select device, 'quicksilver', min(quiz) from s where duree < 120 group by device
+  -- Quicksilver : quiz fini en moins de 2 minutes, à partir du 11/12.
+  select device, 'quicksilver', min(quiz) from s where duree < 120 and quiz >= date '2026-12-11' group by device
   union all
   select device, 'tout_pile', min(quiz) from s where score >= 500 and score % 100 = 0 group by device
   union all
