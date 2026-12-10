@@ -142,7 +142,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .grid{font-size:1.4rem;letter-spacing:.12em;word-break:break-all}
 .end{padding-top:16px;gap:10px}.end .score{font-size:3.9rem}.end .endres{margin:6px 0 2px}.end .rvbtn{margin-top:4px}.end .shares3{margin-top:2px;gap:8px}.end .shares3 .btn{padding-top:12px;padding-bottom:12px}.end .cpt{margin-top:6px}.end .score{margin-top:4px}.end .grid{font-size:.95rem;margin:2px 0 0;line-height:1}.endres{margin:8px 0 4px;font-family:var(--mono,monospace);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.endmsg{justify-content:center;text-align:center;margin:4px 0 6px}.endhead{display:flex;flex-direction:column;align-items:center}.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:320px;margin:0 auto}
 .boards .q{margin:0}.tabs{display:flex;gap:6px}.tab{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 6px;font:600 .85rem var(--body);cursor:pointer}.tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.board li,.me{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.95rem}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.board li,.me{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.95rem}
 .board li:nth-child(1) .rk{color:var(--magenta)}.rk{font-family:var(--display);font-weight:900;font-size:1.1rem;text-align:center}.pt{font-variant-numeric:tabular-nums;font-weight:600}
 .me{background:var(--yellow);border-radius:10px;border:none;font-weight:700}.demo{font-style:italic}#lbTop{margin-left:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:5px 10px;cursor:pointer;font:600 .9rem var(--body,inherit);color:var(--ink);white-space:nowrap}
 .fl svg{display:block}
@@ -1639,7 +1639,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-10a";
+const SITE_V="2026-12-10b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
