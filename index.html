@@ -7,7 +7,7 @@ try{if(location.hostname===O){var d={},n=0;for(var i=0;i<localStorage.length;i++
  var m=location.hash.match(/^#qgm=(.+)$/);if(m){history.replaceState(null,"",location.pathname+location.search);
   var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))),hs=localStorage.getItem("qg-historique");
   var fresh=!localStorage.getItem("qg-pseudo")&&(!hs||hs==="[]");
-  for(var k in o){if(k.indexOf("qg-")===0&&(fresh||localStorage.getItem(k)===null))localStorage.setItem(k,o[k])}}}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  for(var k in o){if(k.indexOf("qg-")===0&&(fresh||localStorage.getItem(k)===null))localStorage.setItem(k,o[k])}}}catch(e){}})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="description" content="Un quiz d’escalade par jour : 8 questions sur la grimpe, ses lieux et ses champions, par Bluegilles."><meta property="og:type" content="website"><meta property="og:site_name" content="Le Quiz de la Grimpe"><meta property="og:title" content="Le Quiz de la Grimpe"><meta property="og:description" content="Un quiz d’escalade par jour : 8 questions sur la grimpe, ses lieux et ses champions, par Bluegilles."><meta property="og:url" content="https://www.lequizdelagrimpe.fr/"><meta property="og:locale" content="fr_FR"><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>Le Quiz de la Grimpe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -25,7 +25,7 @@ try{if(location.hostname===O){var d={},n=0;for(var i=0;i<localStorage.length;i++
   color-scheme:light;
 
   /* 10/12 : couleurs fixes (identiques en mode clair et sombre) */
-  --blanc:#FFFFFF; --encre:#1B1420; --noir:#000000; --gris:#6E6573; --gris-clair:#CFC8D3; --gris-fonce:#4A4250; --gris-pale:#F2F4F6; --gris-carte:#C9D3DA; --gris-voile:#F4F1F5; --trait:#ECE6EE; --rouge:#E8352B; --rouge-erreur:#B00020; --rouge-erreur-nuit:#FF6B81; --rouge-message:#D0453A; --orange-moyen:#B25E00; --orange-moyen-nuit:#F0A040; --rose-fonce:#B80054; --rose-pale:#FDE6F0; --rose-carte:#F9C6DC; --rose-nuit:#4A2338; --rose-nuit-2:#6A1E43; --cyan-pale:#E5F9FC; --cyan-pale-2:#E6F8FC; --cyan-pale-3:#E0F8FC; --cyan-carte:#BDEFF8; --cyan-nuit:#05343D; --cyan-nuit-2:#1C5965; --vert-pale:#E5F7EC; --vert-fonce:#14532D; --nuit:#141018; --nuit-2:#221D27; --nuit-3:#3A3340; --ombre-forte:rgba(0,0,0,.35); --ombre:rgba(0,0,0,.2); --ombre-bulle:rgba(0,0,0,.25); --ombre-legere:rgba(0,0,0,.1); --ombre-fine:rgba(0,0,0,.08); --ombre-glisse:rgba(27,20,32,.18); --voile:rgba(27,20,32,.45); --voile-fort:rgba(27,20,32,.72); --voile-zoom:rgba(27,20,32,.75); --voile-bulle:rgba(27,20,32,.78); --voile-bulle-nuit:rgba(243,239,245,.82); --halo-rose:rgba(229,0,105,.35); --jaune-30:rgba(255,227,0,.3); --cyan-30:rgba(0,197,230,.3); --rouge-30:rgba(232,53,43,.3);
+  --blanc:#FFFFFF; --encre:#1B1420; --noir:#000000; --gris:#6E6573; --gris-fonce:#4A4250; --gris-pale:#F2F4F6; --gris-carte:#C9D3DA; --gris-voile:#F4F1F5; --trait:#ECE6EE; --rouge:#E8352B; --rouge-erreur:#B00020; --rouge-erreur-nuit:#FF6B81; --rouge-message:#D0453A; --orange-moyen:#B25E00; --orange-moyen-nuit:#F0A040; --rose-fonce:#B80054; --rose-pale:#FDE6F0; --rose-carte:#F9C6DC; --rose-nuit:#4A2338; --rose-nuit-2:#6A1E43; --cyan-pale:#E5F9FC; --cyan-pale-2:#E6F8FC; --cyan-pale-3:#E0F8FC; --cyan-carte:#BDEFF8; --cyan-nuit:#05343D; --cyan-nuit-2:#1C5965; --vert-pale:#E5F7EC; --vert-fonce:#14532D; --nuit:#141018; --nuit-2:#221D27; --nuit-3:#3A3340; --ombre-forte:rgba(0,0,0,.35); --ombre:rgba(0,0,0,.2); --ombre-bulle:rgba(0,0,0,.25); --ombre-legere:rgba(0,0,0,.1); --ombre-fine:rgba(0,0,0,.08); --ombre-glisse:rgba(27,20,32,.18); --voile:rgba(27,20,32,.45); --voile-fort:rgba(27,20,32,.72); --voile-zoom:rgba(27,20,32,.75); --voile-bulle:rgba(27,20,32,.78); --voile-bulle-nuit:rgba(243,239,245,.82); --halo-rose:rgba(229,0,105,.35); --jaune-30:rgba(255,227,0,.3); --cyan-30:rgba(0,197,230,.3); --rouge-30:rgba(232,53,43,.3);
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
@@ -50,7 +50,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .bolt.ok{background:var(--cyan);border-color:var(--cyan);color:var(--ink)}
 .bolt.ko{background:var(--magenta);border-color:var(--magenta);color:var(--blanc)}
 .card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--cyan);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px -18px var(--halo-rose)}
-.kind{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta);display:flex;justify-content:space-between;gap:8px}
+.kind{font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--magenta);display:flex;justify-content:space-between;gap:8px}
 .kind span:last-child{color:var(--muted)}
 .q{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.15;margin:0;text-wrap:balance}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -102,7 +102,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .dvsvg{width:100%;max-width:300px;align-self:center;display:block}.dvsvg+output{text-align:center}
 .slider output{font-family:var(--display);font-weight:800;font-size:2.2rem;font-variant-numeric:tabular-nums;line-height:1.1}
 .slider input{width:100%;accent-color:var(--magenta)}
-.slider label{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.slider label{font-family:var(--body);font-size:.85rem;color:var(--muted)}
 .dual{position:relative;height:36px}
 .dual .track{position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:var(--line)}
 .dual .fill{position:absolute;top:15px;height:6px;border-radius:3px;background:var(--magenta)}
@@ -113,7 +113,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .dual input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--blanc);border:3px solid var(--magenta);cursor:grab}
 .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
 .btn{font:600 1rem var(--body);padding:12px 20px;border-radius:10px;border:none;background:var(--magenta);color:var(--blanc);cursor:pointer}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}.btn:not(:disabled):active{transform:scale(.98)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
 .actions .btn{flex:1}
@@ -129,7 +129,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .slot{width:36px;height:44px;border-bottom:3px solid var(--magenta);display:grid;place-items:center;font:800 1.5rem var(--display)}
 .tiles{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center}
 .tile{width:44px;height:48px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font:800 1.4rem var(--display);color:var(--ink);cursor:pointer}
-.tile:disabled{opacity:.2}
+.tile:disabled{opacity:.2;cursor:not-allowed}
 .textin{font:600 1.1rem var(--body);padding:16px;border-radius:10px;border:1.5px solid var(--line);width:100%;color:var(--ink);background:var(--surface)}
 .textin.right{border-color:var(--cyan);background:var(--cyan-tint)}
 .textin.wrong{border-color:var(--magenta);background:var(--magenta-tint)}
@@ -143,7 +143,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .welcome{text-align:center;padding:28px 8px}.welcome .q{margin:0 0 12px}.welcome .wdate{margin:0 0 24px}
 .score{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:4.5rem;line-height:1;color:var(--magenta);background:linear-gradient(transparent 62%,var(--yellow) 62%,var(--yellow) 90%,transparent 90%);padding:0 8px;font-variant-numeric:tabular-nums}
 .grid{font-size:1.4rem;letter-spacing:.12em;word-break:break-all}
-.end{padding-top:16px;gap:12px}.end .score{font-size:3.9rem}.end .endres{margin:8px 0 2px}.end .rvbtn{margin-top:4px}.end .shares3{margin-top:2px;gap:8px}.end .shares3 .btn{padding-top:12px;padding-bottom:12px}.end .cpt{margin-top:8px}.end .score{margin-top:4px}.end .grid{font-size:.95rem;margin:2px 0 0;line-height:1}.endres{margin:8px 0 4px;font-family:var(--mono,monospace);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.endmsg{justify-content:center;text-align:center;margin:4px 0 8px}.endhead{display:flex;flex-direction:column;align-items:center}.langs{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:320px;margin:0 auto}
+.end{padding-top:16px;gap:12px}.end .score{font-size:3.9rem}.end .endres{margin:8px 0 2px}.end .rvbtn{margin-top:4px}.end .shares3{margin-top:2px;gap:8px}.end .shares3 .btn{padding-top:12px;padding-bottom:12px}.end .cpt{margin-top:8px}.end .score{margin-top:4px}.end .grid{font-size:.95rem;margin:2px 0 0;line-height:1}.endres{margin:8px 0 4px;font-family:var(--body);font-size:.95rem;color:var(--muted)}.endmsg{justify-content:center;text-align:center;margin:4px 0 8px}.endhead{display:flex;flex-direction:column;align-items:center}.langs{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:320px;margin:0 auto}
 .boards .q{margin:0}.tabs{display:flex;gap:8px}.tab{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 8px;font:600 .85rem var(--body);cursor:pointer}.tab[aria-pressed="true"]{background:var(--ink);color:var(--blanc);border-color:var(--ink)}
 .board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.board li,.me{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.95rem}
 .board li:nth-child(1) .rk{color:var(--magenta)}.rk{font-family:var(--display);font-weight:900;font-size:1.1rem;text-align:center}.pt{font-variant-numeric:tabular-nums;font-weight:600}
@@ -197,7 +197,7 @@ h1 .hl{color:var(--magenta);background:linear-gradient(transparent 58%,var(--yel
 .tile{flex:0 1 44px;min-width:0;width:auto;font-size:min(1.4rem,6vw)}
 .qimg{display:block;max-width:100%;max-height:240px;margin:0 auto 4px;border-radius:10px;object-fit:contain;transition:max-height .3s ease}
 .pseudo{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:20px 16px 16px;margin:8px 0;display:flex;flex-direction:column;gap:12px;text-align:left}
-.pseudo .eyebrow{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-ink);margin:0}
+.pseudo .eyebrow{font:600 .85rem var(--body);color:var(--cyan-ink);margin:0}
 .pseudo h3{margin:0;font:800 1.35rem/1.15 var(--display);color:var(--ink)}
 .pseudo .sub{margin:0;font-size:.9rem;color:var(--muted)}
 .pseudo .pick{display:flex;gap:8px;align-items:stretch}
@@ -243,7 +243,7 @@ body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin d
 .slot.filled{cursor:pointer}
 .mo-leg{margin:0;font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mo-c{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font:800 .7rem var(--display);margin-left:8px}
-.mo-c.g{background:var(--cyan)}.mo-c.y{background:var(--yellow)}.mo-c.a{background:var(--gris-clair);color:var(--blanc)}
+.mo-c.g{background:var(--cyan)}.mo-c.y{background:var(--yellow)}.mo-c.a{background:var(--gris);color:var(--blanc)}
 .mo-grid{display:grid;gap:8px;margin:0 auto;width:min(100%,calc(var(--n,5)*54px))}
 .mo-row{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:8px}
 .mo-row.pre + .mo-row:not(.pre){margin-top:8px}
@@ -251,13 +251,13 @@ body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin d
 .mo-cell.full{border-color:var(--muted)}
 .mo-cell.g{background:var(--cyan);border-color:var(--cyan)}
 .mo-cell.y{background:var(--yellow);border-color:var(--yellow)}
-.mo-cell.a{background:var(--gris-clair);border-color:var(--gris-clair);color:var(--blanc)}
+.mo-cell.a{background:var(--gris);border-color:var(--gris);color:var(--blanc)}
 .mo-cell.ghost{color:var(--cyan-ink);border-style:dashed;border-color:var(--cyan);opacity:.75}
 .mo-kb{display:flex;flex-direction:column;gap:8px}
 .mo-kb div{display:flex;gap:4px;justify-content:center}
 .mo-key{flex:1 1 0;max-width:40px;height:46px;border:none;border-radius:6px;background:var(--line);font:700 .95rem var(--body);color:var(--ink);cursor:pointer;padding:0}
 .mo-key.wide{max-width:64px;flex:1.6 1 0}
-.mo-key.g{background:var(--cyan)}.mo-key.y{background:var(--yellow)}.mo-key.a{background:var(--gris-clair);color:var(--blanc)}
+.mo-key.g{background:var(--cyan)}.mo-key.y{background:var(--yellow)}.mo-key.a{background:var(--gris);color:var(--blanc)}
 .board li.me{background:var(--yellow);border-radius:10px;border:none;font-weight:700}
 .board li.near{margin:4px 0}
 .board li.fadeout{-webkit-mask-image:linear-gradient(var(--noir) 20%,transparent);mask-image:linear-gradient(var(--noir) 20%,transparent);border-bottom:none}
@@ -286,7 +286,7 @@ body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin d
       <span id="dlabel"></span>
       <button id="next" aria-label="Jour suivant">›</button>
     </div>
-    <div class="hdtools"><button id="lbTop" hidden>🏆 Leaderboard</button><div class="langsel"><button id="rules" aria-label="Règles du jeu">?</button><button id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Langue"></button><div class="langmenu" id="langmenu" hidden></div></div></div>
+    <div class="hdtools"><button id="lbTop" hidden>Leaderboard</button><div class="langsel"><button id="rules" aria-label="Règles du jeu">?</button><button id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Langue"></button><div class="langmenu" id="langmenu" hidden></div></div></div>
   </header>
   <div class="modes" role="group" aria-label="Mode de jeu">
     <button id="mDaily" aria-pressed="true">Quiz du jour · 5</button>
@@ -335,13 +335,13 @@ function rangeScore(q,a,b){ // écart = moitié de la largeur + distance jusqu'a
 function armSkip(b,lab,sure,go){if(b)b.onclick=go}
 // --- « Mot à compléter » : une rangée, des lettres données, on remplit les trous (Gilles 27/11, remplace le mot caché à la Wordle) ---
 const CPL={fr:{q:{grimpeur:"Complète le nom de ce grimpeur.",lieu:"Complète le nom de ce site d’escalade.",grimpeuse:"Complète le nom de cette grimpeuse.",falaise:"Complète le nom de cette falaise.",site:"Complète le nom de ce site.",voie:"Complète le nom de cette voie.",bloc:"Complète le nom de ce bloc.",marque:"Complète le nom de cette marque."},def:"Complète ce mot.",
-  rule:"3 essais · chaque essai raté ou lettre révélée coûte 20 pts",left:n=>n>1?`Raté ! −20 pts. Plus que ${n} essais.`:"Raté ! −20 pts. Dernier essai.",miss:n=>`${n} essai${n>1?"s":""} raté${n>1?"s":""}.`,rev:"Révéler une lettre"},
+  rule:"3 essais. Chaque essai raté ou lettre révélée coûte 20 pts.",left:n=>n>1?`Raté ! −20 pts. Plus que ${n} essais.`:"Raté ! −20 pts. Dernier essai.",miss:n=>`${n} essai${n>1?"s":""} raté${n>1?"s":""}.`,rev:"Révéler une lettre"},
  en:{q:{grimpeur:"Complete this climber’s name.",lieu:"Complete the name of this climbing area.",grimpeuse:"Complete this climber’s name.",falaise:"Complete the name of this crag.",site:"Complete the name of this area.",voie:"Complete the name of this route.",bloc:"Complete the name of this boulder.",marque:"Complete the name of this brand."},def:"Complete the word.",
-  rule:"3 tries · each wrong try or revealed letter costs 20 pts",left:n=>n>1?`Wrong! −20 pts. ${n} tries left.`:"Wrong! −20 pts. Last try.",miss:n=>`${n} wrong ${n>1?"tries":"try"}.`,rev:"Reveal a letter"},
+  rule:"3 tries. Each wrong try or revealed letter costs 20 pts.",left:n=>n>1?`Wrong! −20 pts. ${n} tries left.`:"Wrong! −20 pts. Last try.",miss:n=>`${n} wrong ${n>1?"tries":"try"}.`,rev:"Reveal a letter"},
  de:{q:{grimpeur:"Ergänze den Namen dieses Kletterers.",grimpeuse:"Ergänze den Namen dieser Kletterin.",lieu:"Ergänze den Namen dieses Klettergebiets.",falaise:"Ergänze den Namen dieses Klettergebiets.",site:"Ergänze den Namen dieses Klettergebiets.",voie:"Ergänze den Namen dieser Route.",bloc:"Ergänze den Namen dieses Boulders.",marque:"Ergänze den Namen dieser Marke."},def:"Ergänze das Wort.",
-  rule:"3 Versuche · jeder Fehlversuch und jeder aufgedeckte Buchstabe kostet 20 Pkt.",left:n=>n>1?`Falsch! −20 Pkt. Noch ${n} Versuche.`:"Falsch! −20 Pkt. Letzter Versuch.",miss:n=>`${n} Fehlversuch${n>1?"e":""}.`,rev:"Buchstaben aufdecken"},
+  rule:"3 Versuche. Jeder Fehlversuch und jeder aufgedeckte Buchstabe kostet 20 Pkt.",left:n=>n>1?`Falsch! −20 Pkt. Noch ${n} Versuche.`:"Falsch! −20 Pkt. Letzter Versuch.",miss:n=>`${n} Fehlversuch${n>1?"e":""}.`,rev:"Buchstaben aufdecken"},
  es:{q:{grimpeur:"Completa el nombre de este escalador.",grimpeuse:"Completa el nombre de esta escaladora.",lieu:"Completa el nombre de esta zona de escalada.",falaise:"Completa el nombre de esta zona de escalada.",site:"Completa el nombre de esta zona de escalada.",voie:"Completa el nombre de esta vía.",bloc:"Completa el nombre de este bloque.",marque:"Completa el nombre de esta marca."},def:"Completa la palabra.",
-  rule:"3 intentos · cada intento fallido o letra revelada cuesta 20 pts",left:n=>n>1?`¡Fallo! −20 pts. Te quedan ${n} intentos.`:"¡Fallo! −20 pts. Último intento.",miss:n=>`${n} intento${n>1?"s":""} fallido${n>1?"s":""}.`,rev:"Revelar una letra"}};
+  rule:"3 intentos. Cada intento fallido o letra revelada cuesta 20 pts.",left:n=>n>1?`¡Fallo! −20 pts. Te quedan ${n} intentos.`:"¡Fallo! −20 pts. Último intento.",miss:n=>`${n} intento${n>1?"s":""} fallido${n>1?"s":""}.`,rev:"Revelar una letra"}};
 function completeGame(q,host,finish){
   const Lx=I18N[LANG||"fr"],C=CPL[LANG]||CPL.fr,W=q.word,N=W.length,brk=wordBreaks(q);
   const known=Array(N).fill(false);
@@ -544,7 +544,7 @@ fr:{archNote:"Hors classement · ne compte pas pour la série",horsPs:"Hors clas
  pairsHint:"Touche un élément à gauche puis un à droite pour les relier. Touche un élément relié pour défaire le fil.",letter:"Lettre",erase:"Effacer",hintBtn:"Indice (−50 pts)",
  answer:a=>`Réponse : ${a}.`,spell:"−20 points pour l’orthographe.",missed:n=>`${n} oubli${n>1?"s":""}`,errors:n=>`${n} erreur${n>1?"s":""}`,good:"Bonne réponse",almost:"Presque",bad:"Faux",nextQ:"Question suivante",seeScore:"Voir mon score",
  hello:"Salut boss !",welcome:["Le week‑end, on reprend les questions de la semaine.","On va voir si t’es un vrai boss de l’escalade.","800 points à gagner chaque jour.<br>Est‑ce que tu penses que tu en es capable ?","Est‑ce que tu es prêt à apprendre en t’amusant ?","Envoie ton score à ton pote qui pense mieux connaître l’escalade que toi.","Aujourd’hui, seuls les vrais boss peuvent faire 800 points.","Le week‑end, on reprend les questions de la semaine."],
- quizOf:d=>`Quiz du ${d}`,go:"C’est parti pour le quiz du jour !",result:(n,t)=>`Résultat · ${n}/${t} bonnes réponses`,
+ quizOf:d=>`Quiz du ${d}`,go:"C’est parti pour le quiz du jour !",result:(n,t)=>`${n}/${t} bonnes réponses`,
  ends:["Si ça te va, on arrondit ton score à zéro 🙆 Il va falloir bosser avant le prochain quiz.","🤨 Hum. Tu étais à ça 👌 d’un très mauvais score !","C’est très moyen tout ça 🤷","Bien joué ! 🫵 On ne va pas nier que tu as de vraies connaissances.","Excellent 💪 Selon mes calculs, si tu fais mieux, t’es au max.","Incroyable ! Clairement le boss ! 👑"],
  ends45:["Très solide 🔥","Gros score 😎","Bien joué ! 🫵"],
  shareIG:"Partager sur Instagram",shareWA:"Partager dans WhatsApp",copy:"Copier mon score",copied:"Copié",copyFail:"Copie impossible",yesterday:"Faire le quiz de la veille",randomQuiz:"Faire un quiz au hasard",
@@ -561,7 +561,7 @@ en:{archNote:"Not ranked · doesn’t count towards your streak",horsPs:"Not ran
  pairsHint:"Tap an item on the left, then one on the right to link them. Tap a linked item to undo.",letter:"Letter",erase:"Clear",hintBtn:"Hint (−50 pts)",
  answer:a=>`Answer: ${a}.`,spell:"−20 points for spelling.",missed:n=>`${n} missed`,errors:n=>`${n} wrong`,good:"Correct",almost:"Almost",bad:"Wrong",nextQ:"Next question",seeScore:"See my score",
  hello:"Hey boss!",welcome:["At the weekend, we replay the week’s questions.","Let’s see if you’re a real climbing boss.","800 points up for grabs every day.<br>Think you can do it?","Ready to learn while having fun?","Send your score to the friend who thinks they know climbing better than you.","Today, only real bosses can score 800 points.","At the weekend, we replay the week’s questions."],
- quizOf:d=>`Quiz of ${d}`,go:"Let’s go for today’s quiz!",result:(n,t)=>`Result · ${n}/${t} correct answers`,
+ quizOf:d=>`Quiz of ${d}`,go:"Let’s go for today’s quiz!",result:(n,t)=>`${n}/${t} correct answers`,
  ends:["If that’s OK with you, we’ll round your score down to zero 🙆 Time to study before the next quiz.","🤨 Hmm. You were this close 👌 to a really bad score!","That’s all pretty average 🤷","Well played! 🫵 No denying you really know your stuff.","Excellent 💪 By my calculations, if you do any better, you’re maxed out.","Incredible! Clearly the boss! 👑"],
  ends45:["Rock solid 🔥","Big score 😎","Well played! 🫵"],
  shareIG:"Share on Instagram",shareWA:"Share on WhatsApp",copy:"Copy my score",copied:"Copied",copyFail:"Couldn’t copy",yesterday:"Play yesterday’s quiz",randomQuiz:"Play a random quiz",
@@ -578,7 +578,7 @@ de:{archNote:"Außer Wertung · zählt nicht für deine Serie",horsPs:"Außer We
  pairsHint:"Tippe links ein Element an, dann rechts eines, um sie zu verbinden. Tippe ein verbundenes Element an, um die Verbindung zu lösen.",letter:"Buchstabe",erase:"Löschen",hintBtn:"Tipp (−50 Pkt.)",
  answer:a=>`Antwort: ${a}.`,spell:"−20 Punkte für die Rechtschreibung.",missed:n=>`${n} vergessen`,errors:n=>`${n} falsch`,good:"Richtig",almost:"Fast",bad:"Falsch",nextQ:"Nächste Frage",seeScore:"Mein Ergebnis",
  hello:"Hallo Boss!",welcome:["Am Wochenende spielen wir die Fragen der Woche noch einmal.","Mal sehen, ob du ein echter Kletter‑Boss bist.","Jeden Tag gibt es 800 Punkte zu holen.<br>Traust du dir das zu?","Bereit, spielend zu lernen?","Schick dein Ergebnis dem Kumpel, der glaubt, mehr übers Klettern zu wissen als du.","Heute schaffen nur echte Bosse 800 Punkte.","Am Wochenende spielen wir die Fragen der Woche noch einmal."],
- quizOf:d=>`Quiz vom ${d}`,go:"Los geht’s mit dem Quiz des Tages!",result:(n,t)=>`Ergebnis · ${n}/${t} richtige Antworten`,
+ quizOf:d=>`Quiz vom ${d}`,go:"Los geht’s mit dem Quiz des Tages!",result:(n,t)=>`${n}/${t} richtige Antworten`,
  ends:["Wenn’s dir recht ist, runden wir dein Ergebnis auf null ab 🙆 Vor dem nächsten Quiz heißt es lernen.","🤨 Hm. Du warst so 👌 nah an einem richtig schlechten Ergebnis!","Das ist alles ziemlich mittelmäßig 🤷","Gut gemacht! 🫵 Man kann nicht leugnen, dass du dich echt auskennst.","Ausgezeichnet 💪 Nach meinen Berechnungen bist du am Maximum, wenn du noch besser wirst.","Unglaublich! Ganz klar der Boss! 👑"],
  ends45:["Sehr stark 🔥","Starkes Ergebnis 😎","Gut gemacht! 🫵"],
  shareIG:"Auf Instagram teilen",shareWA:"Auf WhatsApp teilen",copy:"Ergebnis kopieren",copied:"Kopiert",copyFail:"Kopieren nicht möglich",yesterday:"Quiz von gestern spielen",randomQuiz:"Ein zufälliges Quiz spielen",
@@ -595,7 +595,7 @@ es:{archNote:"Fuera de clasificación · no cuenta para tu racha",horsPs:"Fuera 
  pairsHint:"Toca un elemento a la izquierda y luego uno a la derecha para unirlos. Toca un elemento unido para deshacer.",letter:"Letra",erase:"Borrar",hintBtn:"Pista (−50 pts)",
  answer:a=>`Respuesta: ${a}.`,spell:"−20 puntos por la ortografía.",missed:n=>`${n} olvidada${n>1?"s":""}`,errors:n=>`${n} error${n>1?"es":""}`,good:"¡Correcto!",almost:"Casi",bad:"Incorrecto",nextQ:"Pregunta siguiente",seeScore:"Ver mi puntuación",
  hello:"¡Hola, jefe!",welcome:["El fin de semana repasamos las preguntas de la semana.","Vamos a ver si eres el verdadero jefe de la escalada.","800 puntos en juego cada día.<br>¿Crees que puedes conseguirlos?","¿Listo para aprender divirtiéndote?","Envía tu puntuación a ese amigo que cree saber más de escalada que tú.","Hoy, solo los verdaderos jefes pueden hacer 800 puntos.","El fin de semana repasamos las preguntas de la semana."],
- quizOf:d=>`Quiz del ${d}`,go:"¡Vamos con el quiz del día!",result:(n,t)=>`Resultado · ${n}/${t} respuestas correctas`,
+ quizOf:d=>`Quiz del ${d}`,go:"¡Vamos con el quiz del día!",result:(n,t)=>`${n}/${t} respuestas correctas`,
  ends:["Si te parece, redondeamos tu puntuación a cero 🙆 Toca estudiar antes del próximo quiz.","🤨 Mmm. Estuviste así 👌 de cerca de una puntuación muy mala.","Todo esto es muy normalito 🤷","¡Bien jugado! 🫵 No vamos a negar que sabes de verdad.","Excelente 💪 Según mis cálculos, si lo haces mejor, llegas al máximo.","¡Increíble! ¡Está claro que eres el jefe! 👑"],
  ends45:["Muy sólido 🔥","Gran puntuación 😎","¡Bien jugado! 🫵"],
  shareIG:"Compartir en Instagram",shareWA:"Compartir en WhatsApp",copy:"Copiar mi puntuación",copied:"Copiado",copyFail:"No se pudo copiar",yesterday:"Jugar el quiz de ayer",randomQuiz:"Jugar un quiz al azar",
@@ -651,7 +651,7 @@ function applyLangStatic(){
   const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt};
   set("#mDaily",T.daily);set("#mAll",T.all);set("#mBank",T.bank);set(".by",T.storyBy);
   const p=document.querySelector("#prev"),n=document.querySelector("#next");if(p)p.setAttribute("aria-label",T.prev);if(n)n.setAttribute("aria-label",T.next);
-  const lb=document.querySelector("#lbTop");if(lb)lb.textContent="🏆 "+T.lbBtn;
+  const lb=document.querySelector("#lbTop");if(lb)lb.textContent=T.lbBtn;
   const ls=document.querySelector("#lang"),cur=LANG||"fr";if(ls)ls.innerHTML=`<span class="fl">${FLAG[cur]}</span>${cur.toUpperCase()} ▾`;
   const lm=document.querySelector("#langmenu");if(lm)lm.innerHTML=LANGS.map(l=>`<button data-m="${l}" class="${l===cur?"on":""}"><span class="fl">${FLAG[l]}</span>${I18N[l].name}</button>`).join("");
 }
@@ -764,7 +764,7 @@ function start(){if($("#mDaily"))$("#mDaily").textContent=quizLabel();
     form=blazeForm($("#onb"),"");$("#onb .askq").classList.add("sr");
     if($("#cptf"))$("#cptf").onclick=()=>{$("#go1").style.display="none";$("#cptf").style.display="none";cptFlow($("#onb"),"find",()=>start())};
   }else{
-    $("#stage").innerHTML=`<section class="card welcome">${defiBan()}<h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)} · ${mx().nq(qs.length)}</p></section>`;
+    $("#stage").innerHTML=`<section class="card welcome">${defiBan()}<h2 class="q">${hi}<br>${P.again}</h2><div id="onb"></div><button class="btn" id="go1">${quizLabel()}</button>${archNote()}<p class="hint hdate">${wlab.charAt(0).toUpperCase()+wlab.slice(1)}<br>${mx().nq(qs.length)}</p></section>`;
     $("#go1").focus();
   }
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
@@ -1131,10 +1131,10 @@ const PSEUDO={
   w:[["Regleta","f"],["Placa","f"],["Arista","f"],["Fisura","f"],["Pinza","f"],["Romo","m"],["Lance","m"],["Talonaje","m"],["Magnesio","m"],["Desplome","m"],["Crux","m"],["Flash","m"],["Encadene","m"]],
   a:[["Dorado","Dorada"],["Salvaje","Salvaje"],["Loco","Loca"],["Pegajoso","Pegajosa"],["Volador","Voladora"],["Astuto","Astuta"],["Zen","Zen"],["Cósmico","Cósmica"],["Ligero","Ligera"],["Mágico","Mágica"]],order:"na"}};
 const PTXT={
- fr:{eyebrow:"🏆 Classement",title:"Choisis ton pseudo",sub:"Pour apparaître dans le classement. Garde celui-ci, tire-en un autre ou écris le tien.",dice:"Tirer un autre pseudo",ok:"C’est mon pseudo",later:"Plus tard",taken:"Ce pseudo est déjà pris. Choisis-en un autre.",bad:"Choisis un autre pseudo (3 à 24 caractères, sans gros mots).",hi:n=>`Bienvenue dans le classement, ${n} !`,note:"Pas d’e-mail, pas de compte : ton pseudo reste sur cet appareil.",change:"Changer de pseudo",hiName:n=>`Salut ${n} !`,hiBoss:"Salut boss !",playDay:w=>`Jouer au quiz de ${w}`,dayQuiz:w=>`Le quiz de ${w}`,veilleQ:"Le quiz de la veille",hasardQ:"Un quiz au hasard",doneDay:(w,n)=>`Tu as déjà fait le quiz de ${w} : ${n} pts.`,noQuiz:"Pas de quiz aujourd’hui 🧗",nextOn:d=>`Prochain quiz : ${d}.`,done:n=>`Tu as déjà fait le quiz du jour : ${n} pts.`,again:"C’est parti pour un nouveau quiz",daily:"Le quiz du jour",intro:"Bienvenue dans le quiz.",ask:n=>`Ça te dérange si je t’appelle <span class="pname">${n}</span> ?`,yes:"Non, vas-y !",orType:"Ou alors, tape ton pseudo ici :",typeOk:"OK",blaze:"C’est quoi ton blaze ?",chg:"Changer mon pseudo",welcome1:"Bienvenue boss, c’est quoi ton blaze ?",play:"C’est parti !"},
- en:{eyebrow:"🏆 Leaderboard",title:"Pick your nickname",sub:"To appear on the leaderboard. Keep this one, roll another or type your own.",dice:"Roll another nickname",ok:"That’s my name",later:"Later",taken:"This nickname is already taken. Pick another one.",bad:"Pick another nickname (3 to 24 characters, no swear words).",hi:n=>`Welcome to the leaderboard, ${n}!`,note:"No email, no account: your nickname stays on this device.",change:"Change nickname",hiName:n=>`Hey ${n}!`,hiBoss:"Hey boss!",playDay:w=>`Play ${w}’s quiz`,dayQuiz:w=>`${w}’s quiz`,veilleQ:"Yesterday’s quiz",hasardQ:"A random quiz",doneDay:(w,n)=>`You’ve already played ${w}’s quiz: ${n} pts.`,noQuiz:"No quiz today 🧗",nextOn:d=>`Next quiz: ${d}.`,done:n=>`You’ve already played today’s quiz: ${n} pts.`,again:"Ready for a new quiz",daily:"Today’s quiz",intro:"Welcome to the quiz.",ask:n=>`Mind if I call you <span class="pname">${n}</span>?`,yes:"Go for it!",orType:"Or type your nickname here:",typeOk:"OK",blaze:"What’s your nickname?",chg:"Change my nickname",welcome1:"Welcome boss, what’s your nickname?",play:"Let’s play!"},
- de:{eyebrow:"🏆 Rangliste",title:"Wähle deinen Spitznamen",sub:"Um in der Rangliste zu erscheinen. Behalte ihn, würfle neu oder schreib deinen eigenen.",dice:"Neuen Namen würfeln",ok:"Das ist mein Name",later:"Später",taken:"Dieser Spitzname ist schon vergeben. Wähle einen anderen.",bad:"Wähle einen anderen Namen (3 bis 24 Zeichen, keine Schimpfwörter).",hi:n=>`Willkommen in der Rangliste, ${n}!`,note:"Keine E-Mail, kein Konto: dein Name bleibt auf diesem Gerät.",change:"Namen ändern",hiName:n=>`Hallo ${n}!`,hiBoss:"Hallo Boss!",playDay:w=>`Das Quiz vom ${w} spielen`,dayQuiz:w=>`Das Quiz vom ${w}`,veilleQ:"Das Quiz von gestern",hasardQ:"Ein zufälliges Quiz",doneDay:(w,n)=>`Du hast das Quiz vom ${w} schon gespielt: ${n} Pkt.`,noQuiz:"Heute kein Quiz 🧗",nextOn:d=>`Nächstes Quiz: ${d}.`,done:n=>`Du hast das Quiz des Tages schon gespielt: ${n} Pkt.`,again:"Auf geht’s zu einem neuen Quiz",daily:"Das Quiz des Tages",intro:"Willkommen beim Quiz.",ask:n=>`Darf ich dich <span class="pname">${n}</span> nennen?`,yes:"Klar, gern!",orType:"Oder tipp hier deinen Namen ein:",typeOk:"OK",blaze:"Wie lautet dein Spitzname?",chg:"Meinen Namen ändern",welcome1:"Willkommen, Boss! Wie lautet dein Spitzname?",play:"Los geht’s!"},
- es:{eyebrow:"🏆 Clasificación",title:"Elige tu apodo",sub:"Para aparecer en la clasificación. Quédate con este, tira otro o escribe el tuyo.",dice:"Tirar otro apodo",ok:"Es mi apodo",later:"Más tarde",taken:"Este apodo ya está en uso. Elige otro.",bad:"Elige otro apodo (de 3 a 24 caracteres, sin palabrotas).",hi:n=>`¡Bienvenido a la clasificación, ${n}!`,note:"Sin correo ni cuenta: tu apodo se queda en este dispositivo.",change:"Cambiar de apodo",hiName:n=>`¡Hola, ${n}!`,hiBoss:"¡Hola, jefe!",playDay:w=>`Jugar el quiz del ${w}`,dayQuiz:w=>`El quiz del ${w}`,veilleQ:"El quiz de ayer",hasardQ:"Un quiz al azar",doneDay:(w,n)=>`Ya jugaste el quiz del ${w}: ${n} pts.`,noQuiz:"Hoy no hay quiz 🧗",nextOn:d=>`Próximo quiz: ${d}.`,done:n=>`Ya jugaste el quiz del día: ${n} pts.`,again:"Vamos con un nuevo quiz",daily:"El quiz del día",intro:"Bienvenido al quiz.",ask:n=>`¿Te importa si te llamo <span class="pname">${n}</span>?`,yes:"¡Adelante!",orType:"O escribe tu apodo aquí:",typeOk:"OK",blaze:"¿Cuál es tu apodo?",chg:"Cambiar mi apodo",welcome1:"¡Bienvenido, jefe! ¿Cuál es tu apodo?",play:"¡Vamos!"}};
+ fr:{eyebrow:"Classement",title:"Choisis ton pseudo",sub:"Pour apparaître dans le classement. Garde celui-ci, tire-en un autre ou écris le tien.",dice:"Tirer un autre pseudo",ok:"C’est mon pseudo",later:"Plus tard",taken:"Ce pseudo est déjà pris. Choisis-en un autre.",bad:"Choisis un autre pseudo (3 à 24 caractères, sans gros mots).",hi:n=>`Bienvenue dans le classement, ${n} !`,note:"Pas d’e-mail, pas de compte : ton pseudo reste sur cet appareil.",change:"Changer de pseudo",hiName:n=>`Salut ${n} !`,hiBoss:"Salut boss !",playDay:w=>`Jouer au quiz de ${w}`,dayQuiz:w=>`Le quiz de ${w}`,veilleQ:"Le quiz de la veille",hasardQ:"Un quiz au hasard",doneDay:(w,n)=>`Tu as déjà fait le quiz de ${w} : ${n} pts.`,noQuiz:"Pas de quiz aujourd’hui 🧗",nextOn:d=>`Prochain quiz : ${d}.`,done:n=>`Tu as déjà fait le quiz du jour : ${n} pts.`,again:"C’est parti pour un nouveau quiz",daily:"Le quiz du jour",intro:"Bienvenue dans le quiz.",ask:n=>`Ça te dérange si je t’appelle <span class="pname">${n}</span> ?`,yes:"Non, vas-y !",orType:"Ou alors, tape ton pseudo ici :",typeOk:"OK",blaze:"C’est quoi ton blaze ?",chg:"Changer mon pseudo",welcome1:"Bienvenue boss, c’est quoi ton blaze ?",play:"C’est parti !"},
+ en:{eyebrow:"Leaderboard",title:"Pick your nickname",sub:"To appear on the leaderboard. Keep this one, roll another or type your own.",dice:"Roll another nickname",ok:"That’s my name",later:"Later",taken:"This nickname is already taken. Pick another one.",bad:"Pick another nickname (3 to 24 characters, no swear words).",hi:n=>`Welcome to the leaderboard, ${n}!`,note:"No email, no account: your nickname stays on this device.",change:"Change nickname",hiName:n=>`Hey ${n}!`,hiBoss:"Hey boss!",playDay:w=>`Play ${w}’s quiz`,dayQuiz:w=>`${w}’s quiz`,veilleQ:"Yesterday’s quiz",hasardQ:"A random quiz",doneDay:(w,n)=>`You’ve already played ${w}’s quiz: ${n} pts.`,noQuiz:"No quiz today 🧗",nextOn:d=>`Next quiz: ${d}.`,done:n=>`You’ve already played today’s quiz: ${n} pts.`,again:"Ready for a new quiz",daily:"Today’s quiz",intro:"Welcome to the quiz.",ask:n=>`Mind if I call you <span class="pname">${n}</span>?`,yes:"Go for it!",orType:"Or type your nickname here:",typeOk:"OK",blaze:"What’s your nickname?",chg:"Change my nickname",welcome1:"Welcome boss, what’s your nickname?",play:"Let’s play!"},
+ de:{eyebrow:"Rangliste",title:"Wähle deinen Spitznamen",sub:"Um in der Rangliste zu erscheinen. Behalte ihn, würfle neu oder schreib deinen eigenen.",dice:"Neuen Namen würfeln",ok:"Das ist mein Name",later:"Später",taken:"Dieser Spitzname ist schon vergeben. Wähle einen anderen.",bad:"Wähle einen anderen Namen (3 bis 24 Zeichen, keine Schimpfwörter).",hi:n=>`Willkommen in der Rangliste, ${n}!`,note:"Keine E-Mail, kein Konto: dein Name bleibt auf diesem Gerät.",change:"Namen ändern",hiName:n=>`Hallo ${n}!`,hiBoss:"Hallo Boss!",playDay:w=>`Das Quiz vom ${w} spielen`,dayQuiz:w=>`Das Quiz vom ${w}`,veilleQ:"Das Quiz von gestern",hasardQ:"Ein zufälliges Quiz",doneDay:(w,n)=>`Du hast das Quiz vom ${w} schon gespielt: ${n} Pkt.`,noQuiz:"Heute kein Quiz 🧗",nextOn:d=>`Nächstes Quiz: ${d}.`,done:n=>`Du hast das Quiz des Tages schon gespielt: ${n} Pkt.`,again:"Auf geht’s zu einem neuen Quiz",daily:"Das Quiz des Tages",intro:"Willkommen beim Quiz.",ask:n=>`Darf ich dich <span class="pname">${n}</span> nennen?`,yes:"Klar, gern!",orType:"Oder tipp hier deinen Namen ein:",typeOk:"OK",blaze:"Wie lautet dein Spitzname?",chg:"Meinen Namen ändern",welcome1:"Willkommen, Boss! Wie lautet dein Spitzname?",play:"Los geht’s!"},
+ es:{eyebrow:"Clasificación",title:"Elige tu apodo",sub:"Para aparecer en la clasificación. Quédate con este, tira otro o escribe el tuyo.",dice:"Tirar otro apodo",ok:"Es mi apodo",later:"Más tarde",taken:"Este apodo ya está en uso. Elige otro.",bad:"Elige otro apodo (de 3 a 24 caracteres, sin palabrotas).",hi:n=>`¡Bienvenido a la clasificación, ${n}!`,note:"Sin correo ni cuenta: tu apodo se queda en este dispositivo.",change:"Cambiar de apodo",hiName:n=>`¡Hola, ${n}!`,hiBoss:"¡Hola, jefe!",playDay:w=>`Jugar el quiz del ${w}`,dayQuiz:w=>`El quiz del ${w}`,veilleQ:"El quiz de ayer",hasardQ:"Un quiz al azar",doneDay:(w,n)=>`Ya jugaste el quiz del ${w}: ${n} pts.`,noQuiz:"Hoy no hay quiz 🧗",nextOn:d=>`Próximo quiz: ${d}.`,done:n=>`Ya jugaste el quiz del día: ${n} pts.`,again:"Vamos con un nuevo quiz",daily:"El quiz del día",intro:"Bienvenido al quiz.",ask:n=>`¿Te importa si te llamo <span class="pname">${n}</span>?`,yes:"¡Adelante!",orType:"O escribe tu apodo aquí:",typeOk:"OK",blaze:"¿Cuál es tu apodo?",chg:"Cambiar mi apodo",welcome1:"¡Bienvenido, jefe! ¿Cuál es tu apodo?",play:"¡Vamos!"}};
 const PBAD=["con","conne","pute","merde","nazi","fuck","shit","bitch","arsch","puta","mierda","nique","salope","enculé","hitler"];
 const prnd=a=>a[Math.floor(Math.random()*a.length)];
 let pForm=Math.random()<.5?0:1;
@@ -1223,7 +1223,7 @@ function end(noRec){
     <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button>${APERCU?"":`<button class="btn defi" id="dfi">${F.defiBtn}</button>`}<button class="lnk" id="ig">${F.story}</button></div>
     <div id="cpthost"></div>${avisBtn()}
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
-    <button class="btn ghost" id="lb">🏆 ${T.boards}</button>
+    <button class="btn ghost" id="lb">${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
   if(mode==="daily"&&!APERCU)Promise.resolve(SCORE_P).then(()=>getBoard("day",pts)).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(!me||N<10)return;const r=+me.rang,pc=Math.round(100*(N-r)/N);$("#rank").textContent=r<=10||pc<1?F.rank(r,N):F.pct(pc)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
@@ -1650,7 +1650,7 @@ function defisEnvoyes(){try{return+localStorage.getItem("qg-defis")||0}catch(e){
 async function defisStats(host){if(!host||!JOUEUR)return;const S=STX[LANG||"fr"];let d=null; // 08/12 : bilan façon boxe, victoires – défaites (Gilles)
   try{const r=await fetch(SB.url+"/rest/v1/rpc/mes_defis",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({moi:devId()})});if(r.ok){const j=await r.json();d=Array.isArray(j)?j[0]:j}}catch(e){}
   const w=d?+d.gagnes||0:0,l=d?+d.perdus||0:0,t=d?+d.egalites||0:0;if(!w&&!l&&!t)return;
-  host.innerHTML=`<b>${w} – ${l}${t?` – ${t}`:""}</b><span>⚔️ ${S.dTitle} · ${S.dRec(w,l,t)}</span>`;host.hidden=false}
+  host.innerHTML=`<b>${w} – ${l}${t?` – ${t}`:""}</b><span>⚔️ ${S.dTitle}<br>${S.dRec(w,l,t)}</span>`;host.hidden=false}
 function statsData(){
   const seen=new Set(),list=[],onTime=new Set();
   // série : seuls les quiz joués le jour même comptent (le vendredi : jusqu'au dimanche) ; les archives comptent dans les scores, pas dans la série (Gilles, 29/11)
@@ -1730,7 +1730,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-10e";
+const SITE_V="2026-12-10f";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1750,7 +1750,7 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 <style>
 .spd{display:flex;align-items:center;gap:8px;font:600 .75rem var(--mono);color:var(--muted);margin:-4px 0 4px}
 .spd b{flex:1;height:6px;border-radius:3px;background:var(--line);position:relative}
-.spd b i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:3px;background:var(--cyan);transition:width .25s linear}
+.spd b i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:3px;background:var(--cyan);transform-origin:0 50%;transition:transform .25s linear}
 .spd b u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
 .spd.slow b i{background:var(--rouge)}
 .spd span{min-width:3.4em;text-align:right}
@@ -1776,7 +1776,7 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .end>.lnk{color:var(--muted);font-weight:500;font-size:.9rem}
 .endrank{margin:0;text-align:center;color:var(--muted);font-size:.92rem;min-height:0}
 .endrank:empty{display:none}
-.sharelab{margin:12px 0 -4px;text-align:center;font:600 .8rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sharelab{margin:12px 0 -4px;text-align:center;font:600 .8rem var(--body);color:var(--muted)}
 .shares2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .shares3{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px}.shares3 .lnk{align-self:center;background:none;border:0;padding:8px 4px;color:var(--ink);font:600 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.defi{background:var(--cyan);color:var(--cyan-nuit)}
@@ -1846,7 +1846,7 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .bpop .cf{position:absolute;width:12px;height:7px;border-radius:2px}
 .bpop section{--ink:var(--encre);--muted:var(--gris);--line:var(--trait);--surface:var(--blanc);--bg:var(--blanc);position:relative;width:100%;max-width:360px;box-sizing:border-box;padding:36px 28px 24px;border-radius:24px;background:var(--blanc);color:var(--encre);display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;box-shadow:0 24px 60px var(--ombre-forte);animation:bpin .35s ease-out}
 @keyframes bpin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
-.bpop .bnew{padding:8px 12px;border-radius:999px;background:var(--yellow);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.bpop .bnew{padding:8px 12px;border-radius:999px;background:var(--yellow);font:700 14px var(--body)}
 .bpop h2{margin:0;font:900 34px/1 var(--display);font-stretch:75%;text-transform:uppercase}
 .bpop p{margin:0;font-size:15px;line-height:1.4;color:var(--gris)}
 .bpop .bgo{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--magenta);color:var(--blanc);font:700 17px var(--body);cursor:pointer}
@@ -1867,6 +1867,7 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
 .bpage .bq{width:70px;height:70px;box-sizing:border-box;border-radius:21px;border:2px dashed var(--tc);display:flex;align-items:center;justify-content:center;font:800 26px var(--body);color:var(--ti);opacity:.8}
 .bpage .bit button{all:unset;cursor:pointer}
 @media (prefers-color-scheme: dark){.bpage .bsec{--ti:var(--tc)!important}.bpage .bsec.com{--ti:var(--yellow)!important}.bpage .bsec.com .bsh b{box-shadow:inset 0 0 0 1px var(--yellow)}}
+h1,h2,h3,.q,.ptitle{text-wrap:balance}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
@@ -1885,7 +1886,7 @@ render=function(){
   h.insertAdjacentHTML("afterend",`<div class="spd" id="spd"><b><i></i><u style="left:${100*(1-g/tot)}%"></u></b><span>100 %</span></div>`);
   const go=()=>{qStart=performance.now();spdTimer=setInterval(()=>{const el=$("#spd");if(!el){clearInterval(spdTimer);return}
     const f=spdFactor(q),t=(performance.now()-qStart)/1000;
-    el.querySelector("i").style.width=Math.max(0,100*(1-t/tot))+"%";el.classList.toggle("slow",t>=g);
+    el.querySelector("i").style.transform=`scaleX(${Math.max(0,1-t/tot)})`;el.classList.toggle("slow",t>=g);
     el.querySelector("span").textContent=`${Math.round(f*100)} %`},250)};
   const im=document.querySelector("#stage .qimg");if(im&&!im.complete)im.addEventListener("load",go,{once:true});else go();
 };
