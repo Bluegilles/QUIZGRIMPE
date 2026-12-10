@@ -88,6 +88,12 @@ sem as (
   from sd where quiz >= (select d from lanc)
   group by device, lundi
   having lundi + 6 < (select d from auj)),
+-- Toutes les semaines, tests compris (pour Master of the week et Podium, rétroactifs).
+semt as (
+  select device, lundi, rank() over (partition by lundi order by sum(score) desc) as r
+  from sd
+  group by device, lundi
+  having lundi + 6 < (select d from auj)),
 jg as (select device, lundi, bool_or(haut = 1) as jour_gagne from jr group by device, lundi),
 jl as (select device, quiz as lundi, haut from jr where extract(isodow from quiz) = 1),
 semx as (
@@ -100,9 +106,9 @@ semx as (
   left join jl on jl.device = sem.device and jl.lundi = sem.lundi
   window w as (partition by sem.device order by sem.lundi)),
 b_sem as (
-  select device, 'master_week', min(lundi) + 6 from semx where r = 1 group by device
+  select device, 'master_week', min(lundi) + 6 from semt where r = 1 group by device
   union all
-  select device, 'podium', min(lundi) + 6 from semx where r <= 3 group by device
+  select device, 'podium', min(lundi) + 6 from semt where r <= 3 group by device
   union all
   select device, 'chocolat', min(lundi) + 6 from semx where r = 4 group by device
   union all
@@ -119,7 +125,8 @@ b_sem as (
   select device, 'poulidor', (array_agg(lundi order by lundi))[2] + 6 from semx where r = 2 group by device having count(*) >= 2),
 
 -- CLASSEMENT DEPUIS LE DÉBUT, chaque dimanche soir
-dim as (select generate_series(date '2026-12-13', (select d from auj) - 1, interval '7 day')::date as w),
+-- Chaque dimanche depuis le début des tests (Prophète rétroactif ; Champions League et Titulaire depuis le lancement).
+dim as (select generate_series(date '2026-11-01', (select d from auj) - 1, interval '7 day')::date as w),
 cum as (
   select w, device, rank() over (partition by w order by sum(score) desc) as r
   from dim join sd on sd.quiz <= dim.w
@@ -127,9 +134,9 @@ cum as (
 b_cum as (
   select device, 'prophete', min(w) from cum where r = 1 group by device
   union all
-  select device, 'champions_league', min(w) from cum where r <= 10 group by device
+  select device, 'champions_league', min(w) from cum where r <= 10 and w >= date '2026-12-13' group by device
   union all
-  select device, 'titulaire', min(w) from cum where r <= 20 group by device),
+  select device, 'titulaire', min(w) from cum where r <= 20 and w >= date '2026-12-13' group by device),
 
 -- SCORE
 ord as (
