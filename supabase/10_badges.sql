@@ -41,7 +41,7 @@ with
 auj as (select (now() at time zone 'Europe/Paris')::date as d),
 lanc as (select date '2026-12-07' as d),
 s as (
-  select s.id, s.device, s.quiz, s.jour, s.score, s.duree, s.detail, s.created_at, s.origine,
+  select s.id, s.device, s.quiz, s.jour, s.score, s.duree, s.detail, s.created_at, s.origine, s.defi,
          (s.created_at at time zone 'Europe/Paris') as loc,
          (s.jour is null or s.jour = s.quiz
            or (extract(isodow from s.quiz) = 5 and s.jour - s.quiz between 0 and 2)) as a_temps,
@@ -259,9 +259,29 @@ b_fmt as (
   union all
   -- Prof d'histoire : curseur d'année placé pile sur la bonne valeur
   select device, 'prof_histoire', min(quiz) from qd
-   where e->>'f' = 'slider' and e ? 'an' and e ? 'x' group by device)
+   where e->>'f' = 'slider' and e ? 'an' and e ? 'x' group by device),
+
+-- DÉFIS : une partie jouée par le lien de défi de quelqu'un d'autre
+dj as (
+  select s.device as joueur, j.device as lanceur, s.quiz, s.score as son_score
+  from s join public.joueurs j on j.cle = lower(trim(s.defi))
+  where s.defi is not null and j.device <> s.device),
+b_defi as (
+  -- Duelist : quelqu'un a relevé ton défi
+  select lanceur, 'duelist', min(quiz) from dj group by lanceur
+  union all
+  -- Challenger : tu as relevé le défi de quelqu'un
+  select joueur, 'challenger', min(quiz) from dj group by joueur
+  union all
+  -- D'Artagnan : 3 défis gagnés (ceux que tu as lancés et ceux que tu as relevés)
+  select device, 'dartagnan', (array_agg(quiz order by quiz))[3] from (
+    select dj.lanceur as device, dj.quiz from dj join sd on sd.device = dj.lanceur and sd.quiz = dj.quiz where sd.score > dj.son_score
+    union all
+    select dj.joueur, dj.quiz from dj join sd on sd.device = dj.lanceur and sd.quiz = dj.quiz where dj.son_score > sd.score) g
+  group by device having count(*) >= 3)
 
 select * from b_serie
+union all select * from b_defi
 union all select * from b_fmt
 union all select * from b_jour
 union all select * from b_sem
