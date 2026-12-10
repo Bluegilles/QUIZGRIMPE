@@ -160,7 +160,7 @@ b_score as (
   -- Quicksilver : quiz fini en moins de 2 minutes, à partir du 11/12.
   select device, 'quicksilver', min(quiz) from s where duree < 120 and quiz >= date '2026-12-11' group by device
   union all
-  select device, 'tout_pile', min(quiz) from s where score >= 500 and score % 100 = 0 group by device
+  select device, 'tout_pile', min(quiz) from s where score in (500, 600, 700) group by device
   union all
   select device, 'record_battu', (array_agg(loc::date order by created_at))[3] from ord
    where record_avant is not null and score > record_avant group by device having count(*) >= 3
@@ -183,7 +183,7 @@ b_reg as (
   select device, 'semaine_complete', min(lundi) + 4 from (
     select device, lundi from sd group by device, lundi having count(distinct quiz) = 5) x group by device
   union all
-  select device, 'seth_gecko', min(loc::date) from s where extract(hour from loc) in (5, 6) group by device
+  select device, 'seth_gecko', min(loc::date) from s where loc::time >= time '04:30' and loc::time < time '06:30' group by device
   union all
   select device, 'dark_knight', min(loc::date) from s where extract(hour from loc) in (23, 0, 1) group by device
   union all
