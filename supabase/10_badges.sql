@@ -20,6 +20,19 @@ create table if not exists public.badges_obtenus (
 alter table public.badges_obtenus enable row level security;
 revoke all on public.badges_obtenus from anon, authenticated;
 
+-- Badges donnés à la main (Co-auteur…) : une ligne par pseudo, à remplir dans Table Editor.
+create table if not exists public.badges_a_la_main (
+  pseudo  text not null,
+  badge   text not null,
+  le      date not null default (now() at time zone 'Europe/Paris')::date,
+  primary key (pseudo, badge)
+);
+alter table public.badges_a_la_main enable row level security;
+revoke all on public.badges_a_la_main from anon, authenticated;
+insert into public.badges_a_la_main (pseudo, badge) values
+  ('Machagland', 'co_auteur'), ('arqueur vaillant', 'co_auteur'), ('El Grande', 'co_auteur'), ('Michel du 38', 'co_auteur')
+on conflict do nothing;
+
 create or replace function public.calcul_badges()
 returns table (device uuid, badge text, le date)
 language sql stable security definer set search_path = public as $$
@@ -199,7 +212,15 @@ b_com as (
                lower(trim(substr(min(origine), strpos(min(origine), ':') + 1))) as cle
         from s where origine like '%:%' group by device) x
   join public.joueurs j on j.cle = x.cle and j.device <> x.device
-  group by j.device)
+  group by j.device
+  union all
+  -- Ange gardien : toute personne qui a envoyé un signalement.
+  select g.device::uuid, 'ange_gardien', min((g.cree_le at time zone 'Europe/Paris')::date)
+  from public.signalements g where g.device is not null group by g.device
+  union all
+  -- À la main (Co-auteur…), par pseudo.
+  select j.device, m.badge, m.le
+  from public.badges_a_la_main m join public.joueurs j on j.cle = lower(trim(m.pseudo)))
 
 select * from b_serie
 union all select * from b_jour
@@ -239,3 +260,7 @@ notify pgrst, 'reload schema';
 
 -- Pour vérifier : combien de joueurs ont chaque badge (rien n'est modifié).
 select badge, count(*) as joueurs from public.calcul_badges() group by badge order by joueurs desc;
+
+-- Pour vérifier : les pseudos donnés à la main qui ne correspondent à aucun joueur (à corriger dans Table Editor).
+select m.pseudo, m.badge from public.badges_a_la_main m
+where not exists (select 1 from public.joueurs j where j.cle = lower(trim(m.pseudo)));
