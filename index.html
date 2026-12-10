@@ -1101,10 +1101,12 @@ function levelOf(h){
   if(!last.length)return 1;const avg=last.reduce((a,b)=>a+b,0)/last.length;
   return avg>=400?5:avg>=300?4:avg>=200?3:avg>=100?2:1;
 }
+// 10/12 : même série que dans « Mes scores » : jours de quiz (lundi → vendredi) joués à temps ; le week‑end ne casse plus la série
 function streakOf(h){
-  const days=new Set(h.map(g=>g.jour));let n=0;const d=new Date();
-  if(!days.has(ymd(d)))d.setDate(d.getDate()-1);
-  while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n;
+  const aTemps=g=>{if(!g.jour||g.jour===g.quiz)return true;const q=new Date(g.quiz+"T12:00:00"),j=new Date(g.jour+"T12:00:00"),dd=Math.round((j-q)/864e5);return q.getDay()===5&&dd>=0&&dd<=2};
+  const set=new Set(h.filter(g=>g.quiz&&aTemps(g)).map(g=>g.quiz)),isQ=x=>x.getDay()>=1&&x.getDay()<=5,prev=x=>{do{x.setDate(x.getDate()-1)}while(!isQ(x))};
+  const d=new Date();d.setHours(12,0,0,0);if(!isQ(d))prev(d);if(!set.has(ymd(d)))prev(d);
+  let n=0;while(set.has(ymd(d))){n++;prev(d)}return n;
 }
 
 // --- Pseudo (parcours : on joue sans compte, le pseudo est proposé à la fin du quiz) ---
@@ -1637,7 +1639,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-09d";
+const SITE_V="2026-12-10a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
