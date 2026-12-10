@@ -776,9 +776,9 @@ function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
 const optBtns=(opts,attr="i")=>opts.map((o,i)=>`<button class="opt" data-${attr}="${i}">${String(o).replace(/\*([^*]+)\*/g,"<i>$1</i>")}</button>`).join("");
 
 let T0=null; // début de la partie (durée envoyée avec le score, 01/12)
-let QT=0,QH=0; // début de la question en cours et indices pris (détail des questions, 04/12)
+let QT=0,QH=0,QX=0; // QX : curseur placé pile sur la bonne valeur (badges, 10/12) ; début de la question en cours et indices pris (détail des questions, 04/12)
 function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily"))$("#mDaily").textContent=quizLabel();
-  QT=performance.now();QH=0;
+  QT=performance.now();QH=0;QX=0;
   rope();
   if(idx>=qs.length)return end();
   if(ecOn()){const qd=ymd(currentDate()),e=ecGet();
@@ -951,7 +951,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")angSet(+r.value)};if(q.visu==="devers")angSet(+r.value);
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
-      const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;
+      const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;QX=v===target?1:0;
       done(ok,f,ok?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
   if(q.type==="range"){
@@ -1078,7 +1078,7 @@ function sigLink(q){const S=SIG[LANG||"fr"],b=$("#nxt");if(!b||$("#sig"))return;
     try{const r=await fetch(SB.url+"/rest/v1/signalements",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw 0;$("#sigf").outerHTML=`<p class="hint sigok">${S.ok}</p>`}
     catch(e){bt.disabled=false;bt.textContent=S.fail}}}
 function done(ok,score,extra,noWhy){
-  results.push({ok,pts:Math.round(score*100),n:qs[idx].num??null,t:Math.round((performance.now()-QT)/100)/10,...(QH?{h:QH}:{})});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
+  results.push({ok,pts:Math.round(score*100),n:qs[idx].num??null,t:Math.round((performance.now()-QT)/100)/10,...(QH?{h:QH}:{}),...(QX?{x:1}:{})});rope();if(ecOn())ecSet({quiz:ymd(currentDate()),vu:idx,results});
   if(qs[idx].img_full){const im=document.querySelector("#stage .qimg");if(im)im.src=qs[idx].img_full}
   const txt=[extra,noWhy?"":qs[idx].why].filter(Boolean).join("\n"); // 09/12 : la précision sur la réponse, puis l’explication à la ligne (Gilles)
   $("#fb").innerHTML=`<div class="feedback"><span class="verdict ${ok?"ok":score>0?"mid":"ko"}">${ok?T.good:score>0?T.almost:T.bad}<em>+${Math.round(score*100)} pts</em></span>${txt?`<p>${fmtTxt(txt)}</p>`:""}<button class="btn" id="nxt">${idx<qs.length-1?T.nextQ:T.seeScore}</button></div>`;
@@ -1224,6 +1224,7 @@ function end(noRec){
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
   if(mode==="daily"&&!APERCU)Promise.resolve(SCORE_P).then(()=>getBoard("day",pts)).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(!me||N<10)return;const r=+me.rang,pc=Math.round(100*(N-r)/N);$("#rank").textContent=r<=10||pc<1?F.rank(r,N):F.pct(pc)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
+  if(mode==="daily"&&!noRec)badgesFin(); // 10/12 : « Nouveau badge ! »
   if(mode==="daily")cptPitch($("#cpthost"));
   $("#rvb").onclick=()=>showReview(qs,results,dtxt);
   $("#ig").onclick=()=>shareStory({pts,max,n,total:qs.length,results,dtxt,dark:matchMedia("(prefers-color-scheme: dark)").matches});
@@ -1296,7 +1297,7 @@ function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p|
   const row={device:d,pseudo:p,quiz,jour:ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))};
   if(T0){const s=Math.round((Date.now()-T0)/1000);if(s>=0&&s<36000)row.duree=s}
   // détail de chaque question (04/12) : numéro, points, réussie, secondes, indices
-  row.detail=results.slice(0,20).map((r,i)=>({n:r.n??qs[i]?.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{})}));
+  row.detail=results.slice(0,20).map((r,i)=>{const q=qs[i]||{},an=q.type=="slider"&&!q.unit&&!q.scale&&q.min>=1800&&q.max<=2100;return{n:r.n??q.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{}),...(q.type?{f:q.type}:{}),...(an?{an:1}:{}),...(r.x?{x:1}:{})}});
   try{const o=localStorage.getItem("qg-origine");if(o)row.origine=o.slice(0,60)}catch(e){}
   if(defiActif())row.defi=DEFI.p; // 08/12 : partie jouée en réponse à un défi (pour les badges de défi)
   const refus=async r=>{if(r.ok)return;const t=await r.text().catch(()=>"");
@@ -1483,10 +1484,96 @@ async function getBoard(tab,myPts){
   if(!JOUEUR&&!LBVRAI)return{rows:demoRows(tab,myPts),demo:true};
   const LK=tab+(LBJOUR||"");if(LB[LK]&&Date.now()-LB[LK].t<30000)return LB[LK]; // cache de 30 s : un classement ouvert plus tôt se met à jour (30/11)
   try{const[debut,fin]=periode(tab);const r=await fetch(SB.url+"/rest/v1/rpc/classement",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({debut,fin,moi:devId()})});
-    if(!r.ok)throw 0;const rows=(await r.json()).map(o=>({...o,moi:!!o.est_moi}));return LB[LK]={rows,demo:false,t:Date.now()}}
+    if(!r.ok)throw 0;const rows=(await r.json()).map(o=>({...o,moi:!!o.est_moi}));if(rows.some(o=>o.badge))await badgesLoad();return LB[LK]={rows,demo:false,t:Date.now()}}
   catch(e){return{rows:[],demo:false,err:true}}
 }
-const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span><span class="nm">${hesc(o.pseudo)}</span><span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
+// --- Badges (10/12) : dessins du canevas (badges.json), calcul dans Supabase (mes_badges, mes_progres) ---
+let BDG=null,BDG_P=null;
+function badgesLoad(){return BDG_P=BDG_P||fetch("badges.json?v="+SITE_V).then(r=>r.ok?r.json():null).then(a=>{if(!a)return null;BDG={};a.forEach(b=>BDG[b.id]=b);return BDG}).catch(()=>null)}
+const bdg=(id,px)=>BDG&&BDG[id]?`<span class="bdg" style="width:${px}px;height:${px}px"><span style="transform:scale(${(px/112).toFixed(4)})">${BDG[id].html}</span></span>`:"";
+const bNom=b=>(b.t&&b.t[LANG]||b).nom,bDesc=b=>(b.t&&b.t[LANG]||b).desc,bCourt=b=>{const x=b.t&&b.t[LANG]||b;return x.court||x.desc};
+const BTHT={en:{"Séries":"Streaks","Cumul":"Total","Compétition":"Competition","Exploits":"Feats","Formats":"Formats","Habitudes":"Habits","Défis":"Challenges","Communauté":"Community"},de:{"Séries":"Serien","Cumul":"Summe","Compétition":"Wettkampf","Exploits":"Leistungen","Formats":"Formate","Habitudes":"Gewohnheiten","Défis":"Duelle","Communauté":"Community"},es:{"Séries":"Rachas","Cumul":"Acumulado","Compétition":"Competición","Exploits":"Hazañas","Formats":"Formatos","Habitudes":"Hábitos","Défis":"Retos","Communauté":"Comunidad"}};
+const BTH=[["Séries","🔥","#FF7A1A","#B34F00"],["Cumul","💰","#2FBF71","#1E7F4B"],["Compétition","🏆","#FFE300","#7A6A00"],["Exploits","🎯","#E50069","#E50069"],["Formats","🧩","#00C5E6","#00788A"],["Habitudes","🕐","#7B4DFF","#5B3FC4"],["Défis","⚔️","#FF5A4F","#B3261E"],["Communauté","🤝","#1B1420","#1B1420"]];
+const PALIERS={serie_:[5,10,20,30,50,100,200,300],points_:[5000,10000,25000,42195,100000,200000]};
+const BX={
+fr:{title:"Mes badges",nouveau:"Nouveau badge",nouveaux:n=>`${n} nouveaux badges`,super:"Super !",voir:"Voir mes badges",autres:n=>`+ ${n} autre${n>1?"s":""} nouveau${n>1?"x":""} badge${n>1?"s":""}`,
+  rare:p=>p<1?"Moins de 1 % des joueurs l’ont.":p<=20?`Seuls ${p} % des joueurs l’ont.`:`${p} % des joueurs l’ont.`,
+  mail:"Tes badges sont gardés sur ce téléphone.<br>Laisse ton e‑mail pour ne jamais les perdre.",garder:"Garder mes badges",plusTard:"Plus tard",
+  cnt:(a,b)=>`${a} / ${b} débloqués`,hint:"« ? » en pointillés : un palier à venir ou un badge secret. On ne découvre son nom qu’en le débloquant. Les badges Communauté, eux, s’obtiennent par un fait unique : ils ne comptent pas dans le total.",
+  le:d=>`le ${d}`,jours:(a,b)=>`${a} / ${b} jours`,pts:(a,b)=>`${a} / ${b}`,err:"Badges indisponibles pour le moment.",vide:"Joue ton premier quiz pour commencer à gagner des badges."},
+en:{title:"My badges",nouveau:"New badge",nouveaux:n=>`${n} new badges`,super:"Great!",voir:"See my badges",autres:n=>`+ ${n} more new badge${n>1?"s":""}`,
+  rare:p=>p<1?"Less than 1% of players have it.":p<=20?`Only ${p}% of players have it.`:`${p}% of players have it.`,
+  mail:"Your badges are kept on this phone.<br>Add your email so you never lose them.",garder:"Keep my badges",plusTard:"Later",
+  cnt:(a,b)=>`${a} / ${b} unlocked`,hint:"Dashed “?”: a level to come or a secret badge. You only find out its name when you unlock it. Community badges come from a one-off event: they don’t count in the total.",
+  le:d=>d,jours:(a,b)=>`${a} / ${b} days`,pts:(a,b)=>`${a} / ${b}`,err:"Badges unavailable right now.",vide:"Play your first quiz to start earning badges."},
+de:{title:"Meine Abzeichen",nouveau:"Neues Abzeichen",nouveaux:n=>`${n} neue Abzeichen`,super:"Super!",voir:"Meine Abzeichen ansehen",autres:n=>`+ ${n} weitere${n>1?"":"s"} neue${n>1?"":"s"} Abzeichen`,
+  rare:p=>p<1?"Weniger als 1 % der Spieler haben es.":p<=20?`Nur ${p} % der Spieler haben es.`:`${p} % der Spieler haben es.`,
+  mail:"Deine Abzeichen sind auf diesem Handy gespeichert.<br>Gib deine E‑Mail an, damit du sie nie verlierst.",garder:"Abzeichen behalten",plusTard:"Später",
+  cnt:(a,b)=>`${a} / ${b} freigeschaltet`,hint:"Gestricheltes „?“: eine kommende Stufe oder ein geheimes Abzeichen. Den Namen erfährst du erst beim Freischalten. Community-Abzeichen gibt es für ein einmaliges Ereignis: Sie zählen nicht zur Gesamtzahl.",
+  le:d=>`am ${d}`,jours:(a,b)=>`${a} / ${b} Tage`,pts:(a,b)=>`${a} / ${b}`,err:"Abzeichen gerade nicht verfügbar.",vide:"Spiel dein erstes Quiz, um Abzeichen zu sammeln."},
+es:{title:"Mis insignias",nouveau:"Nueva insignia",nouveaux:n=>`${n} insignias nuevas`,super:"¡Genial!",voir:"Ver mis insignias",autres:n=>`+ ${n} insignia${n>1?"s":""} nueva${n>1?"s":""} más`,
+  rare:p=>p<1?"Menos del 1 % de los jugadores la tiene.":p<=20?`Solo el ${p} % de los jugadores la tiene.`:`El ${p} % de los jugadores la tiene.`,
+  mail:"Tus insignias se guardan en este móvil.<br>Deja tu e‑mail para no perderlas nunca.",garder:"Guardar mis insignias",plusTard:"Más tarde",
+  cnt:(a,b)=>`${a} / ${b} desbloqueadas`,hint:"«?» con línea discontinua: un nivel por llegar o una insignia secreta. Su nombre se descubre al desbloquearla. Las insignias de Comunidad se obtienen por un hecho único: no cuentan en el total.",
+  le:d=>`el ${d}`,jours:(a,b)=>`${a} / ${b} días`,pts:(a,b)=>`${a} / ${b}`,err:"Insignias no disponibles por ahora.",vide:"Juega tu primer quiz para empezar a ganar insignias."}};
+const bx=()=>BX[LANG||"fr"]||BX.fr;
+const sbRpc=(f,b)=>fetch(SB.url+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const bDate=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return LANG==="en"?x.toLocaleDateString(T.loc,{day:"numeric",month:"short"}):x.getDate()+"/"+(x.getMonth()+1)};
+// Fenêtre « Nouveau badge ! » : le plus rare des nouveaux ; mot pour l'e-mail sur les 3 premières fenêtres sans e-mail
+function badgePopup(rows,demo){
+  let nv=rows.filter(r=>(demo||r.nouveau)&&BDG&&BDG[r.badge]);if(!nv.length)return;
+  nv.sort((a,b)=>(+a.detenteurs)-(+b.detenteurs));if(demo)nv=nv.slice(0,1);const b=nv[0],B=BDG[b.badge],X=bx(),C=CPTX[LANG||"fr"];
+  const pc=+b.joueurs?Math.round(100*(+b.detenteurs)/(+b.joueurs)):null;
+  let n=0;try{n=+localStorage.getItem("qg-bmail")||0}catch{}const mail=COMPTES&&!cptGet()&&pseudoGet()&&n<3;
+  if(mail)try{localStorage.setItem("qg-bmail",n+1)}catch{}
+  const cf=[[40,170,"#00C5E6",20],[320,150,"#FFE300",-25],[70,330,"#FFE300",35],[300,300,"#E50069",15],[110,120,"#E50069",-40],[270,410,"#00C5E6",60],[30,470,"#00C5E6",-10],[345,520,"#FFE300",25],[190,110,"#00C5E6",45]];
+  const el=document.createElement("div");el.className="bpop";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.nouveau);
+  el.innerHTML=cf.map(([x,y,c,r])=>`<span class="cf" aria-hidden="true" style="left:calc(50% - 195px + ${x}px);top:${y}px;background:${c};transform:rotate(${r}deg)"></span>`).join("")+
+    `<section><span class="bnew">${nv.length>1?X.nouveaux(nv.length):X.nouveau}</span>${bdg(b.badge,168)}<div style="display:flex;flex-direction:column;gap:6px"><h2>${hesc(bNom(B))}</h2><p>${hesc(bDesc(B).replace(/[.!?]$/,""))}.${pc!=null?"<br>"+X.rare(pc):""}</p></div>
+    ${mail?`<div class="bmail" id="bmail"><p>${X.mail}</p><button class="bgo" id="bkeep">${X.garder}</button></div><button class="blk m" id="bclose">${X.plusTard}</button>`:`<button class="bgo" id="bclose">${X.super}</button>`}
+    <button class="blk" id="bsee">${nv.length>1?X.autres(nv.length-1):X.voir}</button></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();
+  el.querySelector("#bclose").onclick=close;el.onclick=e=>{if(e.target===el)close()};
+  el.querySelector("#bsee").onclick=()=>{close();showBadges()};
+  const k=el.querySelector("#bkeep");if(k)k.onclick=()=>cptFlow(el.querySelector("#bmail"),"add",r=>{if(r==="ok")setTimeout(close,1500);else if(!r)close()});
+}
+// Classement : toucher un badge montre son nom et sa condition dans une bulle
+document.addEventListener("click",e=>{const old=document.querySelector(".btip"),b=e.target.closest&&e.target.closest(".bdgb");if(old)old.remove();if(!b||!BDG||!BDG[b.dataset.b])return;
+  const B=BDG[b.dataset.b],r=b.getBoundingClientRect(),t=document.createElement("div");t.className="btip";t.innerHTML=`<b>${hesc(bNom(B))}</b>${hesc(bCourt(B))}`;document.body.appendChild(t);
+  const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+scrollY+8)+"px"});
+addEventListener("scroll",()=>{const t=document.querySelector(".btip");if(t)t.remove()},{passive:true});
+function badgesFin(){ // fin de quiz : on range les nouveaux badges, puis on montre la fenêtre
+  if(!pseudoGet())return;
+  Promise.all([badgesLoad(),Promise.resolve(SCORE_P)]).then(()=>sbRpc("mes_badges",{moi:devId()})).then(rows=>{if(rows&&rows.length)setTimeout(()=>badgePopup(rows,APERCU),900)}).catch(()=>{});
+}
+// Page « Mes badges »
+async function showBadges(back){
+  const X=bx();back=back||goMenu;
+  $("#stage").innerHTML=`<section class="card page bpage"><button class="pback" id="bk">‹ ${back===goMenu?mx().menu:T.bBack}</button><h2 class="ptitle">${X.title}</h2><div id="bbody"><p class="hint">…</p></div></section>`;
+  $("#bk").onclick=back;scrollTo(0,0);
+  let rows=[],pr=null;const[ok]=await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId()}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{})]);
+  const host=$("#bbody");if(!host)return;
+  if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
+  const got={};rows.forEach(r=>got[r.badge]=r);const all=Object.values(BDG).sort((a,b)=>a.num-b.num);
+  const norm=all.filter(b=>b.theme!=="Communauté"),nb=norm.filter(b=>got[b.id]).length;
+  let html=`<div class="bhead"><span class="bcnt">${X.cnt(nb,norm.length)}</span><div class="bbar"><i style="width:${Math.round(100*nb/norm.length)}%"></i></div><span class="hint" style="margin:0;text-align:left">${X.hint}</span></div>`;
+  for(const[th,ic,tc,ti]of BTH){
+    const L=all.filter(b=>b.theme===th),com=th==="Communauté";if(com&&!L.some(b=>got[b.id]))continue;
+    const g=L.filter(b=>got[b.id]).length;let suiv={};
+    for(const pre in PALIERS){const nx=L.filter(b=>b.id.startsWith(pre)&&!got[b.id]).sort((a,b)=>a.num-b.num)[0];if(nx)suiv[nx.id]=pre}
+    const items=(com?L.filter(b=>got[b.id]):L).map(b=>{
+      const o=got[b.id];
+      if(o)return `<div class="bit">${bdg(b.id,70)}<span class="nm">${hesc(bNom(b))}</span><span class="le">${X.le(bDate(o.le))}</span></div>`;
+      const pre=Object.keys(PALIERS).find(p=>b.id.startsWith(p));
+      if(pre&&!suiv[b.id]||!pre&&b.surprise)return `<div class="bit"><div class="bq">?</div></div>`;
+      let pg="";if(pre&&pr){const v=pre==="serie_"?+pr.serie:+pr.points,cible=+b.id.slice(pre.length);
+        pg=`<div class="pg"><i style="width:${Math.min(100,Math.round(100*v/cible))}%"></i></div><span class="pv">${pre==="serie_"?X.jours(v,cible):X.pts(v.toLocaleString(T.loc),cible.toLocaleString(T.loc))}</span>`}
+      return `<div class="bit"><div class="off">${bdg(b.id,70)}</div><span class="nm">${hesc(bNom(b))}</span><span class="ds">${hesc(bDesc(b))}</span>${pg}</div>`}).join("");
+    html+=`<section class="bsec${com?" com":""}" style="--tc:${tc};--ti:${ti}${com?";--tt:#FFE300":""}"><div class="bsh"><b>${ic} ${(BTHT[LANG]||{})[th]||th}</b>${com?"":`<span>${g} / ${L.length}</span>`}<i></i></div><div class="bgrid">${items}</div></section>`;
+  }
+  host.innerHTML=html;
+}
+const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdg(o.badge,28)}</button><span class="nn">${hesc(o.pseudo)}</span></span>`:`<span class="nm">${hesc(o.pseudo)}</span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
 const tabsHTML=tab=>`<div class="tabs">${[["day",ymd(boardDate())===ymd(new Date())?T.bDay:(w=>w[0].toUpperCase()+w.slice(1))(boardDate().toLocaleDateString(T.loc,{weekday:"long"}))],["week",T.bWeek],["ever",mx().ever]].map(([k,l])=>`<button class="tab" aria-pressed="${k===tab}" data-t="${k}">${l}</button>`).join("")}</div>`;
 function boardBody(tab,B){ // top 5, fondu, puis le joueur entre celui de devant et celui de derrière
   const rows=B.rows,i=rows.findIndex(o=>o.moi);
@@ -1592,11 +1679,12 @@ function homePlayed(g){
   const hi=P.hiName(`<span class="pname" style="font:inherit;color:var(--magenta)">${hesc(nm)}</span>`);
   $("#stage").innerHTML=`<section class="card played"><h2 class="q">${hi}</h2><p class="hint">${dayOffset<0?X.doneDay(dayName()):X.done}</p>
     <div class="hscore">${g.pts??g.score}<small> / ${g.max||800}</small></div>${g.grid?`<div class="hgrid">${gridSq(g.grid)}</div>`:""}${avisBtn()}
-    <nav class="hmenu">${rp!=null?`<button id="mRand">${X.random}<span class="ar">${ICO_AR}</span></button>`:""}<button id="mScores">${X.scores}<span class="ar">${ICO_AR}</span></button><button id="mLb">${X.lb}<span class="ar">${ICO_AR}</span></button></nav>
+    <nav class="hmenu">${rp!=null?`<button id="mRand">${X.random}<span class="ar">${ICO_AR}</span></button>`:""}<button id="mScores">${X.scores}<span class="ar">${ICO_AR}</span></button><button id="mBdg">${bx().title}<span class="ar">${ICO_AR}</span></button><button id="mLb">${X.lb}<span class="ar">${ICO_AR}</span></button></nav>
     <p class="hint hcd" id="cd"></p>${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}</section>`;
   $("#lbTop").hidden=true;
   if(rp!=null)$("#mRand").onclick=()=>playOffset(randomPast()??rp);
   $("#mScores").onclick=()=>showScores(goMenu);
+  $("#mBdg").onclick=()=>showBadges(goMenu);
   $("#mLb").onclick=()=>showBoards("day",g.pts??g.score,goMenu);
   $("#cd").textContent=cdText();
 }
@@ -1639,7 +1727,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-10b";
+const SITE_V="2026-12-10c";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1745,6 +1833,37 @@ else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).
   img.qimg[src*="logos/"],.rvimg[src*="logos/"]{background:#fff;padding:8px}
   .card{box-shadow:0 12px 30px rgba(0,0,0,.35)}
 }
+/* 10/12 : badges */
+.bdg{display:inline-block;flex:none;position:relative}.bdg>span{position:absolute;left:0;top:0;width:112px;height:112px;transform-origin:0 0}
+.board li .nmb{display:flex;align-items:center;gap:8px}.nmb .nn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdgb{all:unset;cursor:pointer;display:flex;flex:none;border-radius:8px}.bdgb:focus-visible{outline:2px solid var(--magenta);outline-offset:2px}
+.btip{position:absolute;z-index:70;max-width:240px;padding:10px 12px;border-radius:12px;background:rgba(27,20,32,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:.82rem;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25)}.btip b{display:block;font-size:.9rem;margin-bottom:2px;color:#FFE300}
+@media (prefers-color-scheme: dark){.btip{background:rgba(243,239,245,.82);color:#1B1420}.btip b{color:#B80054}}
+.bpop{position:fixed;inset:0;z-index:60;background:rgba(27,20,32,.72);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.bpop .cf{position:absolute;width:12px;height:7px;border-radius:2px}
+.bpop section{--ink:#1B1420;--muted:#6E6573;--line:#ECE6EE;--surface:#fff;--bg:#fff;position:relative;width:100%;max-width:360px;box-sizing:border-box;padding:36px 26px 24px;border-radius:24px;background:#fff;color:#1B1420;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:bpin .35s ease-out}
+@keyframes bpin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.bpop .bnew{padding:6px 12px;border-radius:999px;background:#FFE300;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.bpop h2{margin:0;font:900 34px/1 var(--display);font-stretch:75%;text-transform:uppercase}
+.bpop p{margin:0;font-size:15px;line-height:1.4;color:#6E6573}
+.bpop .bgo{width:100%;min-height:52px;border:0;border-radius:12px;background:#E50069;color:#fff;font:700 17px var(--body);cursor:pointer}
+.bpop .blk{background:none;border:0;font:600 15px var(--body);color:#1B1420;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;margin-top:-6px}
+.bpop .blk.m{color:#6E6573}.bpop .bmail{width:100%;box-sizing:border-box;padding:16px;border-radius:14px;background:#F4F1F5;display:flex;flex-direction:column;gap:12px}
+.bpop .bmail p{color:#1B1420}.bpop .bmail .cpt p,.bpop .bmail .hint{color:#1B1420}
+.bpage .bhead{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}.bpage .bcnt{font:700 13px var(--mono);color:var(--magenta)}
+.bpage .bbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bpage .bbar i{display:block;height:100%;background:var(--magenta)}
+.bpage .bsec{display:flex;flex-direction:column;gap:14px;margin-bottom:26px}
+.bpage .bsh{display:flex;align-items:center;gap:10px}.bpage .bsh b{padding:5px 12px;border-radius:999px;background:var(--tc);font:800 14px var(--body);color:var(--tt,#1B1420)}
+.bpage .bsh span{font:700 12px var(--mono);color:var(--ti)}.bpage .bsh i{flex:1;height:2px;background:var(--tc);opacity:.6}
+.bpage .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px;row-gap:18px;align-items:start}
+.bpage .bit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.bpage .bit .nm{font:700 12px/1.2 var(--body);color:var(--ink);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;max-width:100%}.bpage .bit .le{font:600 10px var(--mono);color:var(--ti)}
+.bpage .bit .ds{font-size:10.5px;line-height:1.3;color:var(--muted)}.bpage .bit .off{opacity:.35}
+.bpage .bit .pg{width:70px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.bpage .bit .pg i{display:block;height:100%;background:var(--tc)}
+.bpage .bit .pv{font:600 9.5px var(--mono);color:var(--ti)}
+.bpage .bq{width:70px;height:70px;box-sizing:border-box;border-radius:21px;border:2px dashed var(--tc);display:flex;align-items:center;justify-content:center;font:800 26px var(--body);color:var(--ti);opacity:.8}
+.bpage .bit button{all:unset;cursor:pointer}
+@media (prefers-color-scheme: dark){.bpage .bsec{--ti:var(--tc)!important}.bpage .bsec.com{--ti:#FFE300!important}.bpage .bsec.com .bsh b{box-shadow:inset 0 0 0 1px #FFE300}}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
