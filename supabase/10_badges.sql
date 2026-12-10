@@ -228,9 +228,37 @@ b_com as (
   union all
   -- À la main (Co-auteur…), par pseudo.
   select j.device, m.badge, m.le
-  from public.badges_a_la_main m join public.joueurs j on j.cle = lower(trim(m.pseudo)))
+  from public.badges_a_la_main m join public.joueurs j on j.cle = lower(trim(m.pseudo))),
+
+-- FORMATS (le site enregistre le format de chaque question depuis le 10/12 : champ f du détail)
+qd as (
+  select s.device, s.quiz, s.created_at, e
+  from s, jsonb_array_elements(case when jsonb_typeof(s.detail) = 'array' then s.detail else '[]'::jsonb end) e
+  where e ? 'f'),
+b_fmt as (
+  -- Oeil de Faucon : 10 dézooms trouvés avant la moitié (75 points ou plus)
+  select device, 'oeil_faucon', (array_agg(quiz order by created_at))[10] from qd
+   where e->>'f' = 'zoom' and (e->>'ok')::boolean and (e->>'p')::numeric >= 75 group by device having count(*) >= 10
+  union all
+  -- Laurent Romejko : 10 questions de lettres réussies sans indice
+  select device, 'romejko', (array_agg(quiz order by created_at))[10] from qd
+   where e->>'f' = 'letters' and (e->>'ok')::boolean and not (e ? 'h') group by device having count(*) >= 10
+  union all
+  -- Christophe Colomb : 10 cartes à plus de 85 points
+  select device, 'colomb', (array_agg(quiz order by created_at))[10] from qd
+   where e->>'f' = 'map' and (e->>'p')::numeric > 85 group by device having count(*) >= 10
+  union all
+  -- Couteau suisse : au moins une bonne réponse dans 14 formats différents
+  select device, 'couteau_suisse', max(premier) from (
+    select device, e->>'f' as f, min(quiz) as premier from qd where (e->>'ok')::boolean group by device, e->>'f') x
+   group by device having count(*) >= 14
+  union all
+  -- Prof d'histoire : curseur d'année placé pile sur la bonne valeur
+  select device, 'prof_histoire', min(quiz) from qd
+   where e->>'f' = 'slider' and e ? 'an' and e ? 'x' group by device)
 
 select * from b_serie
+union all select * from b_fmt
 union all select * from b_jour
 union all select * from b_sem
 union all select * from b_cum

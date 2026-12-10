@@ -1,4 +1,5 @@
--- Le Quiz de la Grimpe : le badge le plus rare de chaque joueur dans le classement (10/12).
+-- Le Quiz de la Grimpe : les badges sur le site (10/12).
+-- 1-2. Le badge le plus rare de chaque joueur dans le classement. 3. La progression vers les prochains badges (page Mes badges).
 -- À coller une fois dans Supabase : SQL Editor → New query → Run. À lancer après 10_badges.sql.
 -- Le classement renvoie une colonne de plus (badge). L'ancien site l'ignore : rien ne casse.
 
@@ -35,6 +36,28 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.classement(date, date, uuid) from public;
 grant execute on function public.classement(date, date, uuid) to anon;
+
+-- 3. Progression vers les prochains paliers (page Mes badges) : série en cours et points cumulés (quiz joués à temps).
+create or replace function public.mes_progres(moi uuid)
+returns table (serie int, points bigint)
+language sql stable security definer set search_path = public as $$
+  with s as (
+    select quiz, score,
+           (jour is null or jour = quiz or (extract(isodow from quiz) = 5 and jour - quiz between 0 and 2)) as a_temps
+    from public.scores where device = moi and not exclu),
+  t as (
+    select distinct ((quiz - date '2024-01-01') / 7) * 5 + extract(isodow from quiz)::int - 1 as qi
+    from s where a_temps and extract(isodow from quiz) between 1 and 5),
+  auj as (select (now() at time zone 'Europe/Paris')::date as d),
+  -- dernier jour de quiz (lundi à vendredi) ; s'il n'est pas encore joué, la série part de la veille
+  ref as (select ((d - date '2024-01-01') / 7) * 5 + least(extract(isodow from d)::int, 5) - 1 as qi from auj),
+  st as (select case when exists (select 1 from t where t.qi = ref.qi) then ref.qi else ref.qi - 1 end as qi from ref),
+  il as (select qi, qi - row_number() over (order by qi) as g from t)
+  select coalesce((select count(*) from il where il.g = (select il2.g from il il2 join st on il2.qi = st.qi)), 0)::int,
+         coalesce((select sum(score) from s where a_temps), 0)::bigint;
+$$;
+revoke all on function public.mes_progres(uuid) from public;
+grant execute on function public.mes_progres(uuid) to anon, authenticated;
 
 notify pgrst, 'reload schema';
 
