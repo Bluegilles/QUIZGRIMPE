@@ -165,7 +165,8 @@ b_score as (
   select device, 'record_battu', (array_agg(loc::date order by created_at))[3] from ord
    where record_avant is not null and score > record_avant group by device having count(*) >= 3
   union all
-  select device, 'rebond', min(quiz) from suite where qi_avant = qi - 1 and score_avant < 300 and score > 650 group by device
+  -- Rebond : doubler son score de la veille (jour de quiz précédent) et dépasser 600 points
+  select device, 'rebond', min(quiz) from suite where qi_avant = qi - 1 and score >= 2 * score_avant and score > 600 group by device
   union all
   select device, 'deja_vu', min(quiz) from suite where qi_avant = qi - 1 and score_avant = score group by device),
 
