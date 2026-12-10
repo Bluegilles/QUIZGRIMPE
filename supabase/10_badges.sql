@@ -125,14 +125,14 @@ b_sem as (
   select device, 'poulidor', (array_agg(lundi order by lundi))[2] + 6 from semx where r = 2 group by device having count(*) >= 2),
 
 -- CLASSEMENT DEPUIS LE DÉBUT, chaque dimanche soir
--- Chaque dimanche depuis le début des tests (Prophète rétroactif ; Champions League et Titulaire depuis le lancement).
+-- Chaque dimanche soir : Prophète à partir du 08/12, Champions League et Titulaire à partir du lancement.
 dim as (select generate_series(date '2026-11-01', (select d from auj) - 1, interval '7 day')::date as w),
 cum as (
   select w, device, rank() over (partition by w order by sum(score) desc) as r
   from dim join sd on sd.quiz <= dim.w
   group by w, device),
 b_cum as (
-  select device, 'prophete', min(w) from cum where r = 1 group by device
+  select device, 'prophete', min(w) from cum where r = 1 and w >= date '2026-12-08' group by device
   union all
   select device, 'champions_league', min(w) from cum where r <= 10 and w >= date '2026-12-13' group by device
   union all
