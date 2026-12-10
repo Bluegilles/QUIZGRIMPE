@@ -63,10 +63,10 @@ b_jour as (
   union all
   select device, 'rupture', min(quiz) from jr where bas = 1 and nb >= 20 and quiz < (select d from auj) group by device
   union all
-  -- Twins : même score qu'une autre personne sur le même quiz, joué à temps (le jour même, ou le week-end pour le vendredi).
+  -- Twins : même score qu'une autre personne sur le même quiz, joué à temps (le jour même, ou le week-end pour le vendredi). À partir du 11/12.
   select device, 'twins', min(quiz) from (
     select device, quiz, count(*) over (partition by quiz, score) as memes
-    from s where a_temps and quiz >= (select d from lanc)) tw
+    from s where a_temps and quiz >= date '2026-12-11') tw
   where memes > 1 group by device),
 
 -- CLASSEMENT DE LA SEMAINE (semaine finie le dimanche soir)
