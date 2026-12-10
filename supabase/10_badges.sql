@@ -1,0 +1,236 @@
+-- Le Quiz de la Grimpe : les badges (10/12).
+-- À coller une fois dans Supabase : SQL Editor → New query → Run.
+-- Sans effet visible tant que le site n'est pas mis à jour.
+--
+-- badges_obtenus : un badge gagné reste gagné, même si un score est exclu ou si quelqu'un joue en retard ensuite.
+-- calcul_badges() : recalcule les badges de tout le monde à partir des scores.
+-- mes_badges(moi) : ajoute les nouveaux badges, puis renvoie ceux du joueur, avec « nouveau » et la rareté.
+--
+-- Les classements (jour, semaine, depuis le début) comptent à partir du lancement, le 07/12/2026.
+-- Les badges de journée et de semaine ne sont donnés qu'une fois la journée ou la semaine terminée (heure de Paris).
+
+create table if not exists public.badges_obtenus (
+  device    uuid not null,
+  badge     text not null,
+  le        date not null,
+  vu        boolean not null default false,
+  ajoute_le timestamptz not null default now(),
+  primary key (device, badge)
+);
+alter table public.badges_obtenus enable row level security;
+revoke all on public.badges_obtenus from anon, authenticated;
+
+create or replace function public.calcul_badges()
+returns table (device uuid, badge text, le date)
+language sql stable security definer set search_path = public as $$
+with
+auj as (select (now() at time zone 'Europe/Paris')::date as d),
+lanc as (select date '2026-12-07' as d),
+s as (
+  select s.id, s.device, s.quiz, s.jour, s.score, s.duree, s.detail, s.created_at, s.origine,
+         (s.created_at at time zone 'Europe/Paris') as loc,
+         (s.jour is null or s.jour = s.quiz
+           or (extract(isodow from s.quiz) = 5 and s.jour - s.quiz between 0 and 2)) as a_temps,
+         ((s.quiz - date '2024-01-01') / 7) * 5 + extract(isodow from s.quiz)::int - 1 as qi
+  from public.scores s
+  where not s.exclu
+),
+-- Un total par appareil et par quiz (comme le classement).
+sd as (
+  select device, quiz, sum(score)::int as score, min(created_at) as premier,
+         quiz - (extract(isodow from quiz)::int - 1) as lundi
+  from s group by device, quiz
+),
+
+-- SÉRIE : quiz du lundi au vendredi joués à temps, sans trou (les rattrapages ne comptent pas).
+t as (select distinct device, quiz, qi from s where a_temps and extract(isodow from quiz) between 1 and 5),
+il as (select device, quiz, qi - row_number() over (partition by device order by qi) as g from t),
+ser as (select device, quiz, row_number() over (partition by device, g order by quiz) as n from il),
+b_serie as (
+  select ser.device, 'serie_' || p as badge, min(ser.quiz) as le
+  from ser join unnest(array[5,10,20,30,50,100,200,300]) p on ser.n = p
+  group by ser.device, p),
+
+-- CLASSEMENT DU JOUR (depuis le lancement)
+jr as (
+  select device, quiz, score, lundi,
+         rank() over (partition by quiz order by score desc) as haut,
+         rank() over (partition by quiz order by score asc)  as bas,
+         count(*) over (partition by quiz)                   as nb,
+         count(*) over (partition by quiz, score)            as memes
+  from sd where quiz >= (select d from lanc)),
+b_jour as (
+  select device, 'mvp', min(quiz) from jr where haut = 1 and quiz < (select d from auj) group by device
+  union all
+  select device, 'rupture', min(quiz) from jr where bas = 1 and nb >= 20 and quiz < (select d from auj) group by device
+  union all
+  select device, 'twins', min(quiz) from jr where memes > 1 group by device),
+
+-- CLASSEMENT DE LA SEMAINE (semaine finie le dimanche soir)
+sem as (
+  select device, lundi, rank() over (partition by lundi order by sum(score) desc) as r
+  from sd where quiz >= (select d from lanc)
+  group by device, lundi
+  having lundi + 6 < (select d from auj)),
+jg as (select device, lundi, bool_or(haut = 1) as jour_gagne from jr group by device, lundi),
+jl as (select device, quiz as lundi, haut from jr where extract(isodow from quiz) = 1),
+semx as (
+  select sem.device, sem.lundi, sem.r,
+         coalesce(jg.jour_gagne, false) as jour_gagne,
+         coalesce(jl.haut, 999) as rang_lundi,
+         coalesce(lag(sem.r) over w = 1 and lag(sem.lundi) over w = sem.lundi - 7, false) as gagne_avant
+  from sem
+  left join jg on jg.device = sem.device and jg.lundi = sem.lundi
+  left join jl on jl.device = sem.device and jl.lundi = sem.lundi
+  window w as (partition by sem.device order by sem.lundi)),
+b_sem as (
+  select device, 'master_week', min(lundi) + 6 from semx where r = 1 group by device
+  union all
+  select device, 'podium', min(lundi) + 6 from semx where r <= 3 group by device
+  union all
+  select device, 'chocolat', min(lundi) + 6 from semx where r = 4 group by device
+  union all
+  select device, 'double_impact', min(lundi) + 6 from semx where r = 1 and jour_gagne group by device
+  union all
+  select device, 'tortue', min(lundi) + 6 from semx where r = 1 and not jour_gagne group by device
+  union all
+  select device, 'kylian', min(lundi) + 6 from semx where r <= 3 and rang_lundi > 10 group by device
+  union all
+  select device, 'back_to_back', min(lundi) + 6 from semx where r = 1 and gagne_avant group by device
+  union all
+  select device, 'gros_client', (array_agg(lundi order by lundi))[2] + 6 from semx where r = 1 group by device having count(*) >= 2
+  union all
+  select device, 'poulidor', (array_agg(lundi order by lundi))[2] + 6 from semx where r = 2 group by device having count(*) >= 2),
+
+-- CLASSEMENT DEPUIS LE DÉBUT, chaque dimanche soir
+dim as (select generate_series(date '2026-12-13', (select d from auj) - 1, interval '7 day')::date as w),
+cum as (
+  select w, device, rank() over (partition by w order by sum(score) desc) as r
+  from dim join sd on sd.quiz <= dim.w
+  group by w, device),
+b_cum as (
+  select device, 'prophete', min(w) from cum where r = 1 group by device
+  union all
+  select device, 'champions_league', min(w) from cum where r <= 10 group by device
+  union all
+  select device, 'titulaire', min(w) from cum where r <= 20 group by device),
+
+-- SCORE
+ord as (
+  select s.*,
+         max(score) over (partition by device order by created_at rows between unbounded preceding and 1 preceding) as record_avant
+  from s),
+suite as (
+  select device, quiz, score, qi,
+         lag(score) over (partition by device order by qi) as score_avant,
+         lag(qi)    over (partition by device order by qi) as qi_avant
+  from (select sd.*, ((quiz - date '2024-01-01') / 7) * 5 + extract(isodow from quiz)::int - 1 as qi from sd) x),
+b_score as (
+  select device, 'boss', min(quiz) from s where score >= 750 group by device
+  union all
+  select device, 'premier_classe', min(quiz) from s
+   where jsonb_typeof(detail) = 'array' and jsonb_array_length(detail) = 8
+     and (select bool_and(coalesce((e->>'ok')::boolean, false)) from jsonb_array_elements(detail) e)
+   group by device
+  union all
+  select device, 'quicksilver', min(quiz) from s where duree < 120 group by device
+  union all
+  select device, 'tout_pile', min(quiz) from s where score >= 500 and score % 100 = 0 group by device
+  union all
+  select device, 'record_battu', (array_agg(loc::date order by created_at))[3] from ord
+   where record_avant is not null and score > record_avant group by device having count(*) >= 3
+  union all
+  select device, 'rebond', min(quiz) from suite where qi_avant = qi - 1 and score_avant < 300 and score > 650 group by device
+  union all
+  select device, 'deja_vu', min(quiz) from suite where qi_avant = qi - 1 and score_avant = score group by device),
+
+-- RÉGULARITÉ (heure de Paris)
+jours as (select distinct device, loc::date as d from s),
+jn as (select device, d, row_number() over (partition by device order by d) as n,
+              d - lag(d) over (partition by device order by d) as ecart from jours),
+prem as (
+  select distinct on (quiz) device, quiz from s
+  where quiz >= (select d from lanc) and loc::date = quiz order by quiz, created_at),
+dern as (
+  select distinct on (quiz) device, quiz from s
+  where quiz >= (select d from lanc) and loc::date = quiz and quiz < (select d from auj) order by quiz, created_at desc),
+b_reg as (
+  select device, 'semaine_complete', min(lundi) + 4 from (
+    select device, lundi from sd group by device, lundi having count(distinct quiz) = 5) x group by device
+  union all
+  select device, 'seth_gecko', min(loc::date) from s where extract(hour from loc) in (5, 6) group by device
+  union all
+  select device, 'dark_knight', min(loc::date) from s where extract(hour from loc) in (23, 0, 1) group by device
+  union all
+  select device, 'veilleur', min(loc::date) from s where extract(hour from loc) in (2, 3, 4) group by device
+  union all
+  select device, 'archeologue', (array_agg(loc::date order by created_at))[10] from s
+   where not a_temps group by device having count(*) >= 10
+  union all
+  select device, 'retour_blessure', min(d) from jn where ecart >= 15 group by device
+  union all
+  select device, 'welcome_back', d from jn where n = 2
+  union all
+  select device, 'cocorico', min(quiz) from prem group by device
+  union all
+  select device, 'dernier', min(quiz) from dern group by device),
+
+-- POINTS CUMULÉS (quiz du jour joués à temps)
+cumul as (
+  select device, quiz, sum(score) over (partition by device order by created_at, id) as total
+  from s where a_temps),
+b_pts as (
+  select cumul.device, 'points_' || p, min(cumul.quiz)
+  from cumul join unnest(array[5000,10000,25000,42195,100000,200000]) p on cumul.total >= p
+  group by cumul.device, p),
+
+-- COMMUNAUTÉ
+b_com as (
+  select device, 'avant_gardiste', min(loc::date) from s where loc::date < (select d from lanc) group by device
+  union all
+  -- La personne venue par ton lien (partage ou défi) a joué au moins un quiz.
+  select j.device, 'benda_bilili', min(x.d)
+  from (select device, min(loc::date) as d,
+               lower(trim(substr(min(origine), strpos(min(origine), ':') + 1))) as cle
+        from s where origine like '%:%' group by device) x
+  join public.joueurs j on j.cle = x.cle and j.device <> x.device
+  group by j.device)
+
+select * from b_serie
+union all select * from b_jour
+union all select * from b_sem
+union all select * from b_cum
+union all select * from b_score
+union all select * from b_reg
+union all select * from b_pts
+union all select * from b_com
+$$;
+revoke all on function public.calcul_badges() from public, anon, authenticated;
+
+-- Appelée par le site en fin de quiz et sur la page Mes badges.
+-- nouveau : badge pas encore montré au joueur. detenteurs / joueurs : pour la rareté.
+create or replace function public.mes_badges(moi uuid)
+returns table (badge text, le date, nouveau boolean, detenteurs bigint, joueurs bigint)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+begin
+  if moi is null then return; end if;
+  insert into public.badges_obtenus (device, badge, le)
+    select c.device, c.badge, c.le from public.calcul_badges() c
+    on conflict do nothing;
+  return query
+    with tot as (select count(distinct s.device) as n from public.scores s where not s.exclu),
+    rar as (select b.badge, count(*) as n from public.badges_obtenus b group by b.badge)
+    select b.badge, b.le, not b.vu, r.n, t.n
+    from public.badges_obtenus b join rar r on r.badge = b.badge cross join tot t
+    where b.device = moi
+    order by b.le, b.badge;
+  update public.badges_obtenus b set vu = true where b.device = moi and not b.vu;
+end $$;
+revoke all on function public.mes_badges(uuid) from public;
+grant execute on function public.mes_badges(uuid) to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- Pour vérifier : combien de joueurs ont chaque badge (rien n'est modifié).
+select badge, count(*) as joueurs from public.calcul_badges() group by badge order by joueurs desc;
