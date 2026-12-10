@@ -31,7 +31,7 @@ alter table public.badges_a_la_main enable row level security;
 revoke all on public.badges_a_la_main from anon, authenticated;
 insert into public.badges_a_la_main (pseudo, badge) values
   ('Machagland', 'co_auteur'), ('arqueur vaillant', 'co_auteur'), ('El Grande', 'co_auteur'), ('Michel du 38', 'co_auteur'),
-  ('Parmigiano del 6c', 'prophete')
+  ('Parmigianodel6c', 'prophete')
 on conflict do nothing;
 
 create or replace function public.calcul_badges()
