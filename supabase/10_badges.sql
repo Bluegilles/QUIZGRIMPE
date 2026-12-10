@@ -56,15 +56,18 @@ jr as (
   select device, quiz, score, lundi,
          rank() over (partition by quiz order by score desc) as haut,
          rank() over (partition by quiz order by score asc)  as bas,
-         count(*) over (partition by quiz)                   as nb,
-         count(*) over (partition by quiz, score)            as memes
+         count(*) over (partition by quiz)                   as nb
   from sd where quiz >= (select d from lanc)),
 b_jour as (
   select device, 'mvp', min(quiz) from jr where haut = 1 and quiz < (select d from auj) group by device
   union all
   select device, 'rupture', min(quiz) from jr where bas = 1 and nb >= 20 and quiz < (select d from auj) group by device
   union all
-  select device, 'twins', min(quiz) from jr where memes > 1 group by device),
+  -- Twins : même score qu'une autre personne sur le même quiz, joué à temps (le jour même, ou le week-end pour le vendredi).
+  select device, 'twins', min(quiz) from (
+    select device, quiz, count(*) over (partition by quiz, score) as memes
+    from s where a_temps and quiz >= (select d from lanc)) tw
+  where memes > 1 group by device),
 
 -- CLASSEMENT DE LA SEMAINE (semaine finie le dimanche soir)
 sem as (
