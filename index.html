@@ -1111,6 +1111,10 @@ function streakOf(h){
   const d=new Date();d.setHours(12,0,0,0);if(!isQ(d))prev(d);if(!set.has(ymd(d)))prev(d);
   let n=0;while(set.has(ymd(d))){n++;prev(d)}return n;
 }
+// 12/12 : la série vient aussi du serveur (même calcul que les badges). On garde la plus longue des deux :
+// le téléphone peut perdre une partie (autre navigateur), et le serveur ne voit pas les parties sans pseudo.
+function serieServeur(){if(!JOUEUR||APERCU||!devId())return Promise.resolve(0);return sbRpc("mes_progres",{moi:devId()}).then(r=>+(r&&r[0]&&r[0].serie)||0).catch(()=>0)}
+function serieMaj(el,local,fmt){if(!el)return;serieServeur().then(n=>{if(n>local){el.innerHTML=fmt(n);el.hidden=false}})}
 
 // --- Pseudo (parcours : on joue sans compte, le pseudo est proposé à la fin du quiz) ---
 const PKEY="qg-pseudo";
@@ -1218,13 +1222,14 @@ function end(noRec){
     <div class="grid">${grid}</div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button></div>${cmpHTML}
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
-    ${SD.streak?`<p class="endstat"><span>${F.serie(SD.streak)}</span></p>`:""}
+    <p class="endstat" id="endser"${SD.streak?"":" hidden"}><span>${F.serie(SD.streak)}</span></p>
     <p class="endrank" id="rank"></p><div id="pseudohost"></div>
     <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button>${APERCU?"":`<button class="btn defi" id="dfi">${F.defiBtn}</button>`}<button class="lnk" id="ig">${F.story}</button></div>
     <div id="cpthost"></div>${avisBtn()}
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">${T.boards}</button>
     ${nq?`<button class="lnk" id="re">${nq.label}</button>`:""}<button class="lnk" id="tomenu">‹ ${mx().menu}</button><p class="hint" id="cd"></p></section>`;
+  Promise.resolve(SCORE_P).then(()=>serieMaj($("#endser"),SD.streak,n=>`<span>${F.serie(n)}</span>`));
   if(mode==="daily"&&!APERCU)Promise.resolve(SCORE_P).then(()=>getBoard("day",pts)).then(B=>{const me=(B.rows||[]).find(o=>o.moi),N=(B.rows||[]).length;if(!me||N<10)return;const r=+me.rang,pc=Math.round(100*(N-r)/N);$("#rank").textContent=r<=10||pc<1?F.rank(r,N):F.pct(pc)}).catch(()=>{});
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   if(mode==="daily"&&!noRec)badgesFin(); // 10/12 : « Nouveau badge ! »
@@ -1434,6 +1439,7 @@ function showScores(back){
   $("#bk").onclick=back;
   const sp=$("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()};
   const pc=$("#pchg");if(pc)pc.onclick=()=>pseudoBlock($("#pchgw"),()=>showScores(back));
+  serieMaj($("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>🔥 ${S.streak}</span>`});
   defisStats($("#defitile")); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
   const bars=[...document.querySelectorAll(".bars2 [data-q]")],pane=$("#rvsel");
   const pick=b=>{bars.forEach(x=>x.classList.toggle("sel",x===b));const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
@@ -1595,6 +1601,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
 }
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;cptStats(host.querySelector("#cptst"));
+    serieMaj(host.querySelector("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>🔥 ${S.streak}</span>`});
     const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
     host.querySelectorAll("[data-rv]").forEach(b=>{b.onclick=()=>reviewDay(b.dataset.rv);b.onkeydown=e=>{if(e.key==="Enter")reviewDay(b.dataset.rv)}});
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
@@ -1674,7 +1681,7 @@ function statsHTML(){
   const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
     return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i><span>${dt.getDay()===1?dt.getDate():""}</span></button>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
-      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
+      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot" id="sertile"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
       <h3 class="lbh">${X.last(last.length)}</h3><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
@@ -1734,7 +1741,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-11a";
+const SITE_V="2026-12-12a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
