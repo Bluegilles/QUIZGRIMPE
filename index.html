@@ -1177,7 +1177,7 @@ function pseudoOk(v){v=v.trim();if(v.length<3||v.length>24)return false;const lo
 function pseudoBlock(host,after){
   const P=PTXT[LANG||"fr"];let g=pseudoGen();
   host.innerHTML=`<div class="pseudo"><p class="eyebrow">${P.eyebrow}</p><h3>${P.title}</h3><p class="sub">${P.sub}</p>
-    <div class="pick"><input class="textin" id="pin" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(g.txt)}" aria-label="${P.title}"><button class="dice" id="pdice" title="${P.dice}" aria-label="${P.dice}">🎲</button></div>
+    <div class="pick"><input class="textin" id="pin" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(g.txt)}" aria-label="${P.title}"><button class="dice" id="pdice" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
     <button class="chip" id="pform" hidden></button>
     <p class="err" id="perr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p><p id="pmw" hidden><button class="lnk" id="pmine"></button></p>
     <button class="btn go" id="pok">${P.ok}</button>
@@ -1198,7 +1198,7 @@ function pseudoBlock(host,after){
 function blazeForm(host,cur){
   const P=PTXT[LANG||"fr"];
   host.innerHTML=`<div class="onb"><label class="askq" for="ain">${P.blaze}</label>
-    <div class="row"><input class="textin" id="ain" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(cur||"")}" placeholder="${hesc(pseudoGen().txt)}"><button class="dice" id="adice" type="button" title="${P.dice}" aria-label="${P.dice}">🎲</button></div>
+    <div class="row"><input class="textin" id="ain" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(cur||"")}" placeholder="${hesc(pseudoGen().txt)}"><button class="dice" id="adice" type="button" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
     <p class="err" id="aerr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p></div>`;
   const inp=host.querySelector("#ain");
   host.querySelector("#adice").onclick=()=>{inp.value="";inp.placeholder=pseudoGen().txt;host.querySelector("#aerr").hidden=true};
@@ -1475,7 +1475,7 @@ function showScores(back){
   $("#bk").onclick=back;
   const sp=$("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()};
   const pc=$("#pchg");if(pc)pc.onclick=()=>pseudoBlock($("#pchgw"),()=>showScores(back));
-  serieMaj($("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>🔥 ${S.streak}</span>`});
+  serieMaj($("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>${S.streak}</span>`});
   defisStats($("#defitile")); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
   const bars=[...document.querySelectorAll(".bars2 [data-q]")],pane=$("#rvsel");
   const pick=b=>{bars.forEach(x=>x.classList.toggle("sel",x===b));const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
@@ -1619,8 +1619,8 @@ async function showBadges(back){
   items.sort((a,b)=>(a.g?0:a.h?2:1)-(b.g?0:b.h?2:1)||a.b.num-b.b.num);
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
   const tile=it=>{const b=it.b;if(it.g)return`<div class="r2bt"><button class="bdgb bl${b.niveau||2}${b.contour?" bc":""}" data-b="${b.id}" aria-label="${hesc(bNom(b))}">${bdgMono(b.id,58)}</button><span class="nm">${hesc(bNom(b))}</span></div>`;
-    if(it.h)return`<div class="r2bt off"><span class="r2lk">?</span><span class="nm">???</span></div>`;
-    return`<div class="r2bt off" title="${hesc(bDesc(b))}"><span class="r2lk">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</div>`};
+    if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
+    return`<div class="r2bt off" title="${hesc(bDesc(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</div>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`};
   host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]],["off",BT.t[2]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
@@ -1644,7 +1644,7 @@ function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre 
 }
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;cptStats(host.querySelector("#cptst"));
-    serieMaj(host.querySelector("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>🔥 ${S.streak}</span>`});
+    serieMaj(host.querySelector("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>${S.streak}</span>`});
     const sp=host.querySelector("#stplay");if(sp)sp.onclick=()=>{mode="daily";dayOffset=+sp.dataset.k;hasardK=null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render();scrollTo(0,0)}else start()}; // onglet « Mes scores » (Gilles 27/11)
     host.querySelectorAll("[data-rv]").forEach(b=>{b.onclick=()=>reviewDay(b.dataset.rv);b.onkeydown=e=>{if(e.key==="Enter")reviewDay(b.dataset.rv)}});
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
@@ -1726,7 +1726,7 @@ function statsHTML(){
   const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
     return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i><span>${dt.getDay()===1?dt.getDate():""}</span></button>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
-      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot" id="sertile"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>🔥 ${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
+      <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot" id="sertile"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
       <h3 class="lbh">${X.last(last.length)}</h3><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
       const lab=k===0?S.today:PTXT[LANG||"fr"].playDay(d.toLocaleDateString(T.loc,{weekday:"long"}));
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
@@ -2270,6 +2270,19 @@ body:has(.qcard) .r2foot{display:none}
 @keyframes r2in{from{opacity:0;transform:translateY(10px)}}
 .board.full,.r2pod{animation:r2in .3s ease-out}
 @media (prefers-reduced-motion:reduce){.board.full,.r2pod{animation:none}.r2pod{transition:none}}
+/* 13/12 : revue UI/UX (outil ui-ux-pro-max) : contrastes, tailles de texte, zones à toucher */
+:root{--texte2:#66666F;--rose-texte:#C2005A}
+.r2home .r2hi,.r2ser b,.r2pc.me .r2pn,.board li.me .rk,.verdict em,.r2sy,.rvsi span,.mystats .st.hot b,.mystats .bar.cur .v{color:var(--rose-texte)}
+.r2pu em{color:var(--rose-texte);border-color:var(--rose-texte)}
+.r2bt .pv{font-size:.78rem}.bars2 .b2 span,.mystats .bar .v,.mystats .bar .d{font-size:.75rem;height:auto}
+#rules,#lang{height:44px;min-width:44px}
+.tab{min-height:44px}
+.r2cl,.sigl,.rvbtn,.seeall,.lnk,.skiplink,.chg,.bpop .blk,.r2ctc .lnk{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.end .lnk,.end .rvbtn,.feedback .sigl{align-self:center}
+input[type=range]{height:44px}
+.btn:focus-visible,.opt:focus-visible,.r2it:focus-visible,.tab:focus-visible,.lnk:focus-visible,button:focus-visible{outline:3px solid var(--bleu-fonce);outline-offset:3px}
+.cpt.pitch p.ic{display:none}
+.dice svg{width:22px;height:22px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
