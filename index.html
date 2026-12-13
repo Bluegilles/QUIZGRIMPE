@@ -327,7 +327,7 @@ function ecartScore(q,d){ // d = écart (≥ 0) dans l'unité de la question
   const a=Math.abs(+q.a);return a?Math.max(0,1-d/a):(d===0?1:0);
 }
 // Ordre : paires dans le bon ordre, ramenées pour qu'un ordre au hasard (50 %) vaille 0 (Gilles, 17/11)
-function orderScore(seq){let g=0,t=0;for(let i=0;i<seq.length;i++)for(let j=i+1;j<seq.length;j++){t++;if(seq[i]<seq[j])g++}return t?Math.max(0,2*g/t-1):1}
+function orderScore(seq){if(!seq.length)return 1;let g=0;seq.forEach((v,k)=>{if(v===k)g++});return g/seq.length} // 13/12 (Gilles) : points = éléments à la bonne place (2 sur 4 = 50) ; avant : paires dans le bon ordre, ramenées pour qu’un ordre au hasard vaille 0 (17/11)
 // Paires : 4 paires → 100 / 60 / 30 / 0 ; 3 paires → 100 / 40 / 0 (Gilles, 17/11)
 function pairsScore(good,n){const T={4:{4:1,2:.6,1:.3,0:0},3:{3:1,1:.4,0:0}};return T[n]&&T[n][good]!==undefined?T[n][good]:good/n}
 function angPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(170-L*Math.cos(r)).toFixed(1)]}
@@ -336,6 +336,8 @@ function angSet(v){const w=document.getElementById("dvw"),a=document.getElementB
 function angAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=angPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
 const SLX={fr:{good:"La bonne réponse",yours:"Ta réponse : ",you:"Toi : ",gap:d=>`${d} an${d>1?"s":""} d’écart`},en:{good:"The right answer",yours:"Your answer: ",you:"You: ",gap:d=>`${d} year${d>1?"s":""} off`},de:{good:"Die richtige Antwort",yours:"Deine Antwort: ",you:"Du: ",gap:d=>`${d} Jahr${d>1?"e":""} daneben`},es:{good:"La respuesta correcta",yours:"Tu respuesta: ",you:"Tú: ",gap:d=>`${d} año${d>1?"s":""} de diferencia`}};
 function sliderScore(q,v){
+  if(q.zero_dessus&&v>(q.scale?q.scale.indexOf(q.a):q.a)+1e-9)return 0;
+  if(q.zero_dessous!=null&&v<=(q.scale?q.scale.indexOf(q.zero_dessous):+q.zero_dessous)+1e-9)return 0; // 13/12 (Gilles) : 0 point à cette valeur et en dessous // 13/12 (Gilles) : rien n’existe au-dessus de la bonne réponse, donc 0 point
   if(q.scale){const c=Math.abs(v-q.scale.indexOf(q.a));return Math.max(0,1-.2*c)}
   if(q.okmin!=null){const d=v<q.okmin?q.okmin-v:v>q.okmax?v-q.okmax:0;return ecartScore(q,d)} // plusieurs bonnes valeurs, ex. 2 ou 3 (Gilles, 08/12)
   if(q.decay){const d=Math.abs(v-q.a),pr=q.decay_par||1,lost=pr>1?Math.max(0,Math.ceil(d/pr)-1):d;return Math.max(0,1-q.decay*lost/100)}
@@ -430,7 +432,7 @@ function motusGame(q,host,finish){
 }
 function wordBreaks(q){const b=new Set(),p=String(q.reponse||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).map(w=>w.replace(/[^A-Za-zŁł]/g,"").length).filter(Boolean);if(p.length>1&&p.reduce((a,c)=>a+c,0)===q.word.length){let k=0;p.slice(0,-1).forEach(n=>{k+=n;b.add(k)})}return b}
 
-const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,ok=[];for(let v=mn;v<=mx+1e-9;v+=stp){if(Math.abs(v-t)>q.tol+1e-9)ok.push(Math.round(v/stp)*stp)}const m=sc?Math.floor(mx/2):Math.round((mn+mx)/2/stp)*stp;if(!ok.length)return m;const near=ok.filter(v=>Math.abs(v-m)<=(mx-mn)/4);const pool=near.length?near:ok;return pool[Math.floor(Math.random()*pool.length)]};
+const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,tl=+q.tol||0,lo=!sc&&q.okmin!=null?+q.okmin:t-tl,hi=!sc&&q.okmax!=null?+q.okmax:t+tl,ok=[];for(let v=mn;v<=mx+1e-9;v+=stp){if(v<lo-1e-9||v>hi+1e-9)ok.push(Math.round(v/stp)*stp)}/* 13/12 : sans tol, le curseur pouvait démarrer sur la bonne réponse (ex. n° 1801) ; on écarte aussi la zone okmin–okmax */const m=sc?Math.floor(mx/2):Math.round((mn+mx)/2/stp)*stp;if(!ok.length)return m;const near=ok.filter(v=>Math.abs(v-m)<=(mx-mn)/4);const pool=near.length?near:ok;return pool[Math.floor(Math.random()*pool.length)]};
 const rStart=q=>{const span=q.max-q.min,w=Math.max(1,Math.round(span*.4)),c=[];for(let lo=q.min;lo+w<=q.max;lo++){if(q.a<lo||q.a>lo+w)c.push(lo)}const lo=c.length?c[Math.floor(Math.random()*c.length)]:q.min;return[lo,lo+w]};
 const mixWord=(w,sh)=>{let m=sh([...w]),n=0;while(m.join("")===w&&n++<20)m=sh([...w]);return m};
 // 06/12 : d = nombre de décimales fixe (curseur à pas décimal) pour que le chiffre ne « clignote » pas entre 3 et 3,5
@@ -835,7 +837,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"reveal":body=`<div class="photo reveal">${DRAW}</div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><div class="opts">${optBtns(q.opts)}</div>`;break;
     case"clues":body=`<ol class="clues" id="cl"><li><b>1</b>${q.clues[0]}</li></ol><p class="hint" id="clpts"></p><div class="actions"><button class="btn ghost" id="more">${T.clueNext}</button></div>`+(q.accept?`<input class="textin" id="cltx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="clgo">${T.validate}</button>`:`<div class="opts">${optBtns(q.opts)}</div>`);break;
     case"letters":{
-      let mix=shuffle([...q.word],idx+11);for(let k=12;mix.join("")===q.word&&k<40;k++)mix=shuffle([...q.word],idx+k*7);
+      const lbad=m=>m.join("")===q.word||m.some((c,i)=>i&&c===m[i-1]&&q.word.includes(c+c));let mix=shuffle([...q.word],idx+11);for(let k=12;lbad(mix)&&k<200;k++)mix=shuffle([...q.word],idx+k*7); /* 13/12 (Gilles) : une lettre doublée dans le mot (LL de RODELLAR) n’apparaît pas doublée dans les tuiles */
       body=`<div class="slots" id="slots">${[...q.word].map((_,i)=>`<span class="slot${wordBreaks(q).has(i)?" wsep":""}"></span>`).join("")}</div><div class="tiles">${mix.map((c,i)=>`<button class="tile" data-c="${c}" aria-label="${T.letter} ${c}">${c}</button>`).join("")}</div><p class="hint" id="indt" hidden></p><div class="actions"><button class="btn ghost" id="reset">${T.erase}</button>${q.indice?`<button class="btn ghost" id="ind">${T.hintBtn}</button>`:""}</div><button class="skiplink" id="skip">${T.skip}</button>`;break}
     case"motus":body=`<div id="motus"></div>`;break;
     case"zoom":body=`<div class="zoomw"><img id="zim" src="${q.img}" alt=""><div class="zbg" id="zbg" style="background-image:url('${q.img}');background-position:${(q.focus||{x:.5}).x*100}% ${(q.focus||{y:.5}).y*100}%;background-size:${(q.zoom||8)*100}%"></div></div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><input class="textin" id="ztx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="zgo">${T.validate}</button><button class="skiplink" id="zskip">${T.skip}</button>`;break;
@@ -976,14 +978,14 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")angSet(+r.value)};if(q.visu==="devers")angSet(+r.value);
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
-      const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;QX=v===target?1:0;
+      const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1||(!q.scale&&q.ok_ecart!=null&&Math.abs(v-q.a)<=q.ok_ecart+1e-9); /* 13/12 : ok_ecart (Gilles) */QX=v===target?1:0;
       if(q.visu!=="devers"){ // 13/12 : refonte, la bonne réponse en grand, ta réponse en rose sur la règle
         const mn=+r.min,mxv=+r.max,pc=x=>Math.max(0,Math.min(100,(x-mn)/(mxv-mn||1)*100)),S=SLX[LANG]||SLX.fr,an=!sc&&!q.unit&&q.min>=1800&&q.max<=2100,d=Math.abs(v-target);
         const ta=sc?q.a:(q.reponse||lab(target)),tv=lab(v),a=pc(target),b=pc(v);
         $("#stage .slider").innerHTML=`<div class="r2sres"><span class="r2sl">${S.good}</span><b class="r2sa">${ta}</b>${v===target?"":`<span class="r2sy">${S.yours}${tv}${an&&d?", "+S.gap(d):""}</span>`}
           <div class="r2st"><i style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></i><span class="r2pa" style="left:${a}%"><em>${ta}</em></span>${v===target?"":`<span class="r2pu" style="left:${b}%"><em>${tv}</em></span>`}</div>
           <div class="scale"><span>${lab(mn)}</span><span>${lab(mxv)}</span></div></div>`}
-      done(ok,f,ok||q.visu!=="devers"?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
+      done(ok,f,q.visu!=="devers"||(ok&&f>=1&&q.okmin==null)?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
   if(q.type==="range"){
     const lo=$("#lo"),hi=$("#hi"),span=q.max-q.min,upd=()=>{let a=+lo.value,b=+hi.value;if(a>b)[a,b]=[b,a];$("#out").textContent=`${a} – ${b}`;const f=$("#fill");f.style.left=((a-q.min)/span*100)+"%";f.style.width=((b-a)/span*100)+"%";return[a,b]};
@@ -996,7 +998,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     // 04/12 (Gilles) : on fait glisser les éléments pour les remettre dans l'ordre
     const L=$("#ord"),go=$("#go");let drag=null,over=false;
     const items=()=>[...L.children],renum=()=>items().forEach((li,k)=>li.querySelector(".ordn").textContent=k+1);
-    L.addEventListener("pointerdown",e=>{const li=e.target.closest(".ordi");if(!li||over||drag)return;e.preventDefault();
+    L.addEventListener("pointerdown",e=>{const li=e.target.closest(".ordi");if(!li||over)return;if(drag){const o=drag.li;o.classList.remove("drag");o.style.transform="";drag=null}e.preventDefault();
       try{li.setPointerCapture(e.pointerId)}catch{}drag={li,id:e.pointerId,y:e.clientY};li.classList.add("drag")});
     L.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const li=drag.li;
       let dy=e.clientY-drag.y;const mid=li.offsetTop+li.offsetHeight/2+dy;
@@ -1006,6 +1008,8 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       dy=e.clientY-drag.y;li.style.transform=`translateY(${dy}px)`;renum()});
     const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const li=drag.li;drag=null;li.classList.remove("drag");li.style.transform="";renum()};
     L.addEventListener("pointerup",drop);L.addEventListener("pointercancel",drop);
+    /* 13/12 (Gilles : les tuiles se figeaient parfois) : si le doigt est relâché hors de la liste, on lâche quand même la tuile */
+    window.__ordDrop=drop;if(!window.__ordG){window.__ordG=1;addEventListener("pointerup",e=>window.__ordDrop&&window.__ordDrop(e));addEventListener("pointercancel",e=>window.__ordDrop&&window.__ordDrop(e))}
     go.onclick=()=>{if(over)return;over=true;go.remove();L.classList.add("done");
       const seq=items().map(li=>+li.dataset.i);let good=0;
       items().forEach((li,k)=>{const v=+li.dataset.i;li.classList.add(v===k?"right":"wrong");if(v===k)good++});
@@ -1089,7 +1093,10 @@ function mixOpts(q){ // ordre des propositions tiré au hasard à chaque partie 
   if(Array.isArray(q.opts)&&(q.format||q.type)==="duel"&&!q.fixe&&q.opts.length===2&&Math.random()<.5)return{...q,opts:[q.opts[1],q.opts[0]],imgs:q.imgs&&[q.imgs[1],q.imgs[0]],a:1-q.a}; // duel : les deux photos changent de côté au hasard
   if(!Array.isArray(q.opts)||!["choice","odd","multi","clues","reveal"].includes(q.format||q.type)||q.opts.length<3)return q;
   if(q.fixe)return q;if(q.opts.every(o=>/^\s*[\d.,\s]+/.test(String(o))))return q;
-  const p=[...q.opts.keys()];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+  const mix=()=>{const p=[...q.opts.keys()];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+  // 13/12 (Gilles) : choix multiple : les bonnes réponses ne sont jamais toutes en tête de liste
+  const enTete=p=>Array.isArray(q.a)&&q.a.length>1&&p.slice(0,q.a.length).every(i=>q.a.includes(i));
+  let p=mix();for(let k=0;k<50&&enTete(p);k++)p=mix();
   return {...q,opts:p.map(i=>q.opts[i]),a:Array.isArray(q.a)?q.a.map(x=>p.indexOf(x)).sort((x,y)=>x-y):p.indexOf(q.a)};
 }
 // Partie en cours sauvegardée à chaque question : recharger la page reprend la partie, la question vue compte pour 0 (Gilles, 22/11)
@@ -1829,7 +1836,7 @@ function contactForm(){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement
 $("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=contactForm;
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
-  const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);l.setDate(l.getDate()-((l.getDay()+6)%7));return ymd(l)})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<ymd(new Date())).pop();
+  const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,HIER=Object.keys(PROG||{}).sort().filter(k=>k<ymd(new Date())).pop();
   const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=ymd(new Date());showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
@@ -1840,7 +1847,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-13d";
+const SITE_V="2026-12-13f";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2469,7 +2476,7 @@ html.r2lock,html.r2lock body{overflow:hidden}
 const GRACE={tf:6,map:6,spot:8,choice:8,odd:8,slider:8,range:8,text:10,multi:12,pairs:12,order:12,letters:20,motus:20,clues:20};
 const SPD_PER_S=.01,SPD_FLOOR=.8;
 let qStart=0,spdTimer=null;
-const graceOf=q=>{const g=GRACE[q.type];if(q.type==="spot"&&q.spots)return 12;return g&&q.type==="pairs"&&q.left?Math.max(g,g+3*(q.left.length-4)):g};
+const graceOf=q=>{if(q.grace)return q.grace; /* 13/12 : temps de grâce propre à une question (champ grace, en secondes) */ const g=GRACE[q.type];if(q.type==="spot"&&q.spots)return 12;return g&&q.type==="pairs"&&q.left?Math.max(g,g+3*(q.left.length-4)):g};
 const spdFactor=q=>{const g=graceOf(q);if(!g||!qStart)return 1;const t=(performance.now()-qStart)/1000;return Math.max(SPD_FLOOR,1-SPD_PER_S*Math.max(0,t-g))};
 const _render=render;
 render=function(){
