@@ -822,7 +822,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"reveal":body=`<div class="photo reveal">${DRAW}</div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><div class="opts">${optBtns(q.opts)}</div>`;break;
     case"clues":body=`<ol class="clues" id="cl"><li><b>1</b>${q.clues[0]}</li></ol><p class="hint" id="clpts"></p><div class="actions"><button class="btn ghost" id="more">${T.clueNext}</button></div>`+(q.accept?`<input class="textin" id="cltx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="clgo">${T.validate}</button>`:`<div class="opts">${optBtns(q.opts)}</div>`);break;
     case"letters":{
-      let mix=shuffle([...q.word],idx+11);for(let k=12;mix.join("")===q.word&&k<40;k++)mix=shuffle([...q.word],idx+k*7);
+      const lbad=m=>m.join("")===q.word||m.some((c,i)=>i&&c===m[i-1]);let mix=shuffle([...q.word],idx+11);for(let k=12;lbad(mix)&&k<200;k++)mix=shuffle([...q.word],idx+k*7); /* 13/12 (Gilles) : pas deux lettres identiques côte à côte */
       body=`<div class="slots" id="slots">${[...q.word].map((_,i)=>`<span class="slot${wordBreaks(q).has(i)?" wsep":""}"></span>`).join("")}</div><div class="tiles">${mix.map((c,i)=>`<button class="tile" data-c="${c}" aria-label="${T.letter} ${c}">${c}</button>`).join("")}</div><p class="hint" id="indt" hidden></p><div class="actions"><button class="btn ghost" id="reset">${T.erase}</button>${q.indice?`<button class="btn ghost" id="ind">${T.hintBtn}</button>`:""}</div><button class="skiplink" id="skip">${T.skip}</button>`;break}
     case"motus":body=`<div id="motus"></div>`;break;
     case"zoom":body=`<div class="zoomw"><img id="zim" src="${q.img}" alt=""><div class="zbg" id="zbg" style="background-image:url('${q.img}');background-position:${(q.focus||{x:.5}).x*100}% ${(q.focus||{y:.5}).y*100}%;background-size:${(q.zoom||8)*100}%"></div></div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><input class="textin" id="ztx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="zgo">${T.validate}</button><button class="skiplink" id="zskip">${T.skip}</button>`;break;
@@ -977,7 +977,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     // 04/12 (Gilles) : on fait glisser les éléments pour les remettre dans l'ordre
     const L=$("#ord"),go=$("#go");let drag=null,over=false;
     const items=()=>[...L.children],renum=()=>items().forEach((li,k)=>li.querySelector(".ordn").textContent=k+1);
-    L.addEventListener("pointerdown",e=>{const li=e.target.closest(".ordi");if(!li||over||drag)return;e.preventDefault();
+    L.addEventListener("pointerdown",e=>{const li=e.target.closest(".ordi");if(!li||over)return;if(drag){const o=drag.li;o.classList.remove("drag");o.style.transform="";drag=null}e.preventDefault();
       try{li.setPointerCapture(e.pointerId)}catch{}drag={li,id:e.pointerId,y:e.clientY};li.classList.add("drag")});
     L.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const li=drag.li;
       let dy=e.clientY-drag.y;const mid=li.offsetTop+li.offsetHeight/2+dy;
@@ -987,6 +987,8 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       dy=e.clientY-drag.y;li.style.transform=`translateY(${dy}px)`;renum()});
     const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const li=drag.li;drag=null;li.classList.remove("drag");li.style.transform="";renum()};
     L.addEventListener("pointerup",drop);L.addEventListener("pointercancel",drop);
+    /* 13/12 (Gilles : les tuiles se figeaient parfois) : si le doigt est relâché hors de la liste, on lâche quand même la tuile */
+    window.__ordDrop=drop;if(!window.__ordG){window.__ordG=1;addEventListener("pointerup",e=>window.__ordDrop&&window.__ordDrop(e));addEventListener("pointercancel",e=>window.__ordDrop&&window.__ordDrop(e))}
     go.onclick=()=>{if(over)return;over=true;go.remove();L.classList.add("done");
       const seq=items().map(li=>+li.dataset.i);let good=0;
       items().forEach((li,k)=>{const v=+li.dataset.i;li.classList.add(v===k?"right":"wrong");if(v===k)good++});
