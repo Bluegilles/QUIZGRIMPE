@@ -1625,6 +1625,7 @@ async function showBadges(back){
   let rows=[],pr=null;const[ok]=await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{})]);
   const host=$("#bbody");if(!host)return;
   if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
+  if(rows.some(r=>r.nouveau))setTimeout(()=>badgePopup(rows,false),600); // 13/12 (Gilles) : un badge pas encore montré s’affiche aussi en ouvrant « Mes badges »
   const got={};rows.forEach(r=>got[r.badge]=r);const all=Object.values(BDG).sort((a,b)=>a.num-b.num);
   const norm=all.filter(b=>b.theme!=="Communauté"),nb=norm.filter(b=>got[b.id]).length;
   // 13/12 : refonte (option 2). Une seule grille, trois onglets, les badges en jaune : pâle = courant, vif = moins courant, sombre = rare.
@@ -2476,6 +2477,8 @@ html.r2lock,html.r2lock body{overflow:hidden}
 /* 13/12 : badge du classement, zone à toucher de 44 px sans changer le dessin */
 .board .bdgb{padding:8px;margin:-8px}
 .r2wefin{margin:8px 0 14px;text-align:center}
+/* 13/12 (Gilles : images écrasées dans « Tes réponses ») : on garde les proportions de l’image */
+.r2rv .rvimg{width:auto!important;height:auto!important;max-width:100%;max-height:280px;object-fit:contain;margin:2px auto 8px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
