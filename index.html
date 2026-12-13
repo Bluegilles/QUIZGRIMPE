@@ -320,7 +320,7 @@ function ecartScore(q,d){ // d = écart (≥ 0) dans l'unité de la question
   const a=Math.abs(+q.a);return a?Math.max(0,1-d/a):(d===0?1:0);
 }
 // Ordre : paires dans le bon ordre, ramenées pour qu'un ordre au hasard (50 %) vaille 0 (Gilles, 17/11)
-function orderScore(seq){let g=0,t=0;for(let i=0;i<seq.length;i++)for(let j=i+1;j<seq.length;j++){t++;if(seq[i]<seq[j])g++}return t?Math.max(0,2*g/t-1):1}
+function orderScore(seq){if(!seq.length)return 1;let g=0;seq.forEach((v,k)=>{if(v===k)g++});return g/seq.length} // 13/12 (Gilles) : points = éléments à la bonne place (2 sur 4 = 50) ; avant : paires dans le bon ordre, ramenées pour qu’un ordre au hasard vaille 0 (17/11)
 // Paires : 4 paires → 100 / 60 / 30 / 0 ; 3 paires → 100 / 40 / 0 (Gilles, 17/11)
 function pairsScore(good,n){const T={4:{4:1,2:.6,1:.3,0:0},3:{3:1,1:.4,0:0}};return T[n]&&T[n][good]!==undefined?T[n][good]:good/n}
 function angPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(170-L*Math.cos(r)).toFixed(1)]}
