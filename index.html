@@ -1842,9 +1842,9 @@ function contactForm(){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement
 $("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=contactForm;
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
-  const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,HIER=Object.keys(PROG||{}).sort().filter(k=>k<ymd(new Date())).pop();
+  const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
   const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
-    {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=ymd(new Date());showBoards("day");scrollTo(0,0)}}
+    {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
@@ -1853,7 +1853,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-13f";
+const SITE_V="2026-12-13h";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
