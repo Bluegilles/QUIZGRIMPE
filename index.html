@@ -302,6 +302,7 @@ body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin d
   <div class="rope" id="rope"></div>
   <main id="stage"></main>
   <p class="note">Prototype. « Quiz au hasard » tire 5 questions dans la banque : une par famille (outdoor, compétition, athlètes, cotations) plus une libre, 5 formats différents, de la plus facile à la plus dure. Le numéro de chaque question est affiché pour pouvoir la retrouver dans la page de relecture. Les questions carte et image ne sont pas encore jouables ici.</p>
+  <footer class="r2foot"><span>le quiz de la grimpe, par Bluegilles</span><button id="contact" class="r2cl"></button></footer>
   <button class="vj" id="vj"></button>
   <button class="vj" id="vpl">👁 Aperçu : l’accueil quand on a déjà joué le quiz du jour</button>
 </div>
@@ -327,6 +328,7 @@ function angPt(d,L){const r=d*Math.PI/180;return[(90+L*Math.sin(r)).toFixed(1),(
 function angSVG(){return`<svg class="dvsvg" viewBox="0 0 300 190" role="img" aria-hidden="true"><line id="dvc" x1="90" y1="170" x2="90" y2="30" stroke="var(--yellow)" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round" style="display:none"/><line x1="90" y1="170" x2="250" y2="170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><line id="dvw" x1="90" y1="170" x2="90" y2="30" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path id="dva" fill="none" stroke="var(--magenta)" stroke-width="3"/></svg>`}
 function angSet(v){const w=document.getElementById("dvw"),a=document.getElementById("dva");if(!w)return;const[x,y]=angPt(v,140);w.setAttribute("x2",x);w.setAttribute("y2",y);const[x1,y1]=angPt(v,46),[x2,y2]=angPt(90,46);a.setAttribute("d",v>=89.5?"":`M${x1} ${y1} A46 46 0 0 1 ${x2} ${y2}`)}
 function angAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=angPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
+const SLX={fr:{good:"La bonne réponse",yours:"Ta réponse : ",you:"Toi : ",gap:d=>`${d} an${d>1?"s":""} d’écart`},en:{good:"The right answer",yours:"Your answer: ",you:"You: ",gap:d=>`${d} year${d>1?"s":""} off`},de:{good:"Die richtige Antwort",yours:"Deine Antwort: ",you:"Du: ",gap:d=>`${d} Jahr${d>1?"e":""} daneben`},es:{good:"La respuesta correcta",yours:"Tu respuesta: ",you:"Tú: ",gap:d=>`${d} año${d>1?"s":""} de diferencia`}};
 function sliderScore(q,v){
   if(q.scale){const c=Math.abs(v-q.scale.indexOf(q.a));return Math.max(0,1-.2*c)}
   if(q.okmin!=null){const d=v<q.okmin?q.okmin-v:v>q.okmax?v-q.okmax:0;return ecartScore(q,d)} // plusieurs bonnes valeurs, ex. 2 ou 3 (Gilles, 08/12)
@@ -466,7 +468,7 @@ async function geoQuestion(q,host,finish){
     if(answered||!sel)return;answered=true;mgo.remove();
     if(isPoint){const p=sel.p;
       const [lon,lat]=proj.invert([p.x,p.y]),d=geoKm(lat,lon,q.lat,q.lon),ok=d<=q.rayon_km,[tx,ty]=proj([q.lon,q.lat]);
-      svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="${Math.max(10,Math.abs(proj([q.lon+q.rayon_km/(111.32*Math.cos(q.lat*Math.PI/180)),q.lat])[0]-tx))}" fill="var(--cyan)" fill-opacity=".15" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="${ok?"var(--cyan)":"var(--magenta)"}" stroke="var(--ink)" stroke-width="2.5"/>`;
+      svg.querySelector(".gpins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="${Math.max(10,Math.abs(proj([q.lon+q.rayon_km/(111.32*Math.cos(q.lat*Math.PI/180)),q.lat])[0]-tx))}" fill="var(--cyan)" fill-opacity=".15" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--bleu)" stroke="var(--ink)" stroke-width="2.5"/>${ok?"":`<circle cx="${p.x}" cy="${p.y}" r="9" fill="var(--rose)" stroke="#fff" stroke-width="2.5"/>`}`;
       finish(ok,ok?1:Math.max(0,1-d/(q.rayon_km*5)),T.youWere(q.lieu||q.place.split(" (")[0],d));
     }else{
       const hit=sel.hit;hit.classList.remove("gsel");
@@ -640,7 +642,7 @@ if(!LANGS.includes(LANG))LANG=null;
 // Navigateur réglé en français (France, Belgique, Suisse, Québec…) : français direct, sans écran de choix
 if(!LANG){try{const nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);if(String(nl[0]||"").toLowerCase().startsWith("fr"))LANG="fr"}catch{}}
 let T=I18N[LANG||"fr"];
-function setLang(l){LANG=l;T=I18N[l];try{localStorage.setItem("qg-langue",l)}catch{};applyLangStatic()}
+function setLang(l){LANG=l;T=I18N[l];try{localStorage.setItem("qg-langue",l)}catch{};applyLangStatic();try{$("#contact").textContent=(CTX[l]||CTX.fr).lnk}catch(e){}}
 const RULES={
 fr:{t:"Comment ça marche",ok:"C’est parti",l:["**Un quiz par jour**, du lundi au vendredi, mis en ligne à minuit.", "**8 questions, 800 points.** Une réponse presque juste rapporte une partie des points.", "**Ne traîne pas** : après quelques secondes, tu perds un peu de points chaque seconde (jusqu’à 20 % de moins).", "**Seul le quiz du jour compte au classement** : une seule partie, et celui du vendredi compte tout le week‑end. Les anciens quiz se jouent pour le plaisir.", "**Ta série** monte avec chaque quiz du jour joué. Le week‑end ne la casse pas.", "**Le quiz est dur** : 800, c’est presque impossible. Dans « Mes scores », revois tes réponses et lis les explications, c’est là qu’on apprend."]},
 en:{t:"How it works",ok:"Got it",l:["**One quiz a day**, Monday to Friday, out at midnight.", "**8 questions, 800 points.** A nearly right answer still earns some points.", "**Don’t hang around**: after a few seconds, you lose a few points every second (up to 20% less).", "**Only today’s quiz counts for the leaderboard**: one go only, and Friday’s quiz counts all weekend. Older quizzes are just for fun.", "**Your streak** grows with every daily quiz you play. Weekends don’t break it.", "**It’s hard**: scoring 800 is almost impossible. In “My scores”, review your answers and read the explanations — that’s where you learn."]},
@@ -958,7 +960,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       $("#pins").innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;$("#mgo").disabled=false};
     $("#mgo").onclick=()=>{if(answered||!p)return;answered=true;$("#mgo").remove();
       const [lon,lat]=toLL(p.x,p.y),dist=km(lat,lon,q.lat,q.lon),ok=dist<=150,[tx,ty]=px(q.lon,q.lat);
-      $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${p.x}" cy="${p.y}" r="6" fill="${ok?'var(--cyan)':'var(--magenta)'}" stroke="var(--surface)" stroke-width="2"/>`;
+      $("#pins").innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${tx}" cy="${ty}" r="9" fill="var(--bleu)" stroke="var(--ink)" stroke-width="2.5"/>${ok?"":`<circle cx="${p.x}" cy="${p.y}" r="8" fill="var(--rose)" stroke="#fff" stroke-width="2"/>`}`;
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
   }
   if(q.type==="slider"){
@@ -967,7 +969,13 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
       const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;QX=v===target?1:0;
-      done(ok,f,ok?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
+      if(q.visu!=="devers"){ // 13/12 : refonte, la bonne réponse en grand, ta réponse en rose sur la règle
+        const mn=+r.min,mxv=+r.max,pc=x=>Math.max(0,Math.min(100,(x-mn)/(mxv-mn||1)*100)),S=SLX[LANG]||SLX.fr,an=!sc&&!q.unit&&q.min>=1800&&q.max<=2100,d=Math.abs(v-target);
+        const ta=sc?q.a:(q.reponse||lab(target)),tv=lab(v),a=pc(target),b=pc(v);
+        $("#stage .slider").innerHTML=`<div class="r2sres"><span class="r2sl">${S.good}</span><b class="r2sa">${ta}</b>${v===target?"":`<span class="r2sy">${S.yours}${tv}${an&&d?", "+S.gap(d):""}</span>`}
+          <div class="r2st"><i style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></i><span class="r2pa" style="left:${a}%"><em>${ta}</em></span>${v===target?"":`<span class="r2pu" style="left:${b}%"><em>${S.you}${tv}</em></span>`}</div>
+          <div class="scale"><span>${lab(mn)}</span><span>${lab(mxv)}</span></div></div>`}
+      done(ok,f,ok||q.visu!=="devers"?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
   if(q.type==="range"){
     const lo=$("#lo"),hi=$("#hi"),span=q.max-q.min,upd=()=>{let a=+lo.value,b=+hi.value;if(a>b)[a,b]=[b,a];$("#out").textContent=`${a} – ${b}`;const f=$("#fill");f.style.left=((a-q.min)/span*100)+"%";f.style.width=((b-a)/span*100)+"%";return[a,b]};
@@ -1615,11 +1623,11 @@ async function showBadges(back){
     return`<div class="r2bt off" title="${hesc(bDesc(b))}"><span class="r2lk">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</div>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`};
-  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]],["off",BT.t[2]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p><p class="hint">${X.hint}</p>`;
+  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]],["off",BT.t[2]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 }
 const BXT={fr:{t:["Tous","Obtenus","À débloquer"],l:["Courant","Moins courant","Rare"]},en:{t:["All","Earned","Locked"],l:["Common","Less common","Rare"]},de:{t:["Alle","Erhalten","Gesperrt"],l:["Häufig","Seltener","Selten"]},es:{t:["Todos","Conseguidos","Por conseguir"],l:["Común","Menos común","Raro"]}};
-const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><span class="nn">${hesc(o.pseudo)}</span></span>`:`<span class="nm">${hesc(o.pseudo)}</span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
+const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""}><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><span class="nn">${hesc(o.pseudo)}</span></span>`:`<span class="nm nmb"><span class="bdgph" aria-hidden="true"></span><span class="nn">${hesc(o.pseudo)}</span></span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
 const r2podium=t=>`<div class="r2pod">${[1,0,2].map(k=>{const o=t[k];return`<div class="r2pc r2p${k+1}${o.moi?" me":""}"><span class="r2av">${hesc([...String(o.pseudo).trim()][0]||"?").toUpperCase()}</span><span class="r2pn">${hesc(o.pseudo)}</span><span class="r2pp">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span><span class="r2blk">${o.rang}</span></div>`}).join("")}</div>`;
 const tabsHTML=tab=>`<div class="tabs">${[["day",ymd(boardDate())===ymd(new Date())?T.bDay:(w=>w[0].toUpperCase()+w.slice(1))(boardDate().toLocaleDateString(T.loc,{weekday:"long"}))],["week",T.bWeek],["ever",mx().ever]].map(([k,l])=>`<button class="tab" aria-pressed="${k===tab}" data-t="${k}">${l}</button>`).join("")}</div>`;
 function boardBody(tab,B){ // top 5, fondu, puis le joueur entre celui de devant et celui de derrière
@@ -1760,6 +1768,19 @@ $("#vpl").onclick=()=>{homePlayed({score:380,pts:610,max:800,grid:"✅✅❌✅�
 $("#vj").onclick=()=>{VJ=!VJ;try{localStorage.setItem("qg-vue",VJ?"joueur":"gilles")}catch(e){}vjApply();start();scrollTo(0,0)};
 if(JOUEUR||APERCU){$("#vj").remove();$("#vpl").remove()}
 if(APERCU)document.body.classList.add("apercu");
+// 13/12 : formulaire de contact (Gilles). Les messages arrivent dans Supabase, table « messages ».
+const CTX={fr:{lnk:"Contact",title:"Écrire à Bluegilles",ph:"Ton message",mail:"Ton e-mail, si tu veux une réponse",send:"Envoyer",ok:"Merci, ton message est bien parti.",fail:"L’envoi n’a pas marché. Réessaie plus tard.",close:"Fermer"},
+ en:{lnk:"Contact",title:"Write to Bluegilles",ph:"Your message",mail:"Your email, if you want an answer",send:"Send",ok:"Thanks, your message has been sent.",fail:"Sending failed. Please try again later.",close:"Close"},
+ de:{lnk:"Kontakt",title:"Schreib Bluegilles",ph:"Deine Nachricht",mail:"Deine E-Mail, wenn du eine Antwort willst",send:"Senden",ok:"Danke, deine Nachricht ist unterwegs.",fail:"Senden fehlgeschlagen. Versuch es später noch einmal.",close:"Schließen"},
+ es:{lnk:"Contacto",title:"Escribir a Bluegilles",ph:"Tu mensaje",mail:"Tu correo, si quieres una respuesta",send:"Enviar",ok:"Gracias, tu mensaje se ha enviado.",fail:"No se pudo enviar. Inténtalo más tarde.",close:"Cerrar"}};
+function contactForm(){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement("div");ov.className="rulesov";
+  ov.innerHTML=`<div class="rulesbox r2ctc" role="dialog" aria-label="${C.title}"><h2>${C.title}</h2><textarea id="ctm" maxlength="2000" placeholder="${C.ph}"></textarea><input class="textin" id="cte" type="email" maxlength="200" autocomplete="email" placeholder="${C.mail}"><button class="btn" id="cts">${C.send}</button><p class="hint" id="ctr" hidden></p><button class="lnk" id="ctx">${C.close}</button></div>`;
+  document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector("#ctx").onclick=close;ov.querySelector("#ctm").focus();
+  ov.querySelector("#cts").onclick=async()=>{const m=ov.querySelector("#ctm").value.trim(),em=ov.querySelector("#cte").value.trim(),bt=ov.querySelector("#cts"),out=ov.querySelector("#ctr");if(!m||bt.disabled)return;bt.disabled=true;
+    try{const r=await fetch(SB.url+"/rest/v1/messages",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({device:devId(),pseudo:pseudoGet()||null,langue:LANG||"fr",email:em||null,message:m.slice(0,2000)})});if(!r.ok)throw 0;
+      ov.querySelector("#ctm").remove();ov.querySelector("#cte").remove();bt.remove();out.textContent=C.ok;out.hidden=false}
+    catch(e){bt.disabled=false;out.textContent=C.fail;out.hidden=false}}}
+$("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=contactForm;
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);l.setDate(l.getDate()-((l.getDay()+6)%7));return ymd(l)})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<ymd(new Date())).pop();
@@ -2210,6 +2231,35 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .defires{background:var(--fond);border-radius:16px;font-weight:900;color:var(--texte)}.defires.w{background:var(--jaune);color:var(--texte)}
 .avisbtn{box-shadow:0 4px 0 #C7A500}
 .mystats .st:empty{display:none}
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--land:#FFFFFF;--sea:var(--bleu-teinte);--soft:var(--fond);color-scheme:light}
+/* Cartes : ton choix en rose, la bonne réponse en bleu */
+.gmap .gwrong{fill:#F7B2D2;stroke:var(--rose);stroke-width:1.5}
+.gmap .gtarget,.gmap .gright{fill:var(--bleu);stroke:var(--bleu-fonce)}
+/* Curseur : la réponse */
+.r2sres{border:2px solid var(--trait2);border-radius:20px;box-shadow:0 4px 0 var(--trait2);padding:16px 22px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;margin-bottom:4px}
+.r2sl{font:800 .9rem var(--body);color:var(--texte2)}
+.r2sa{font:900 2.6rem/1.1 var(--display);color:var(--texte)}
+.r2sy{font:900 .95rem var(--body);color:var(--rose)}
+.r2st{position:relative;width:100%;height:10px;border-radius:5px;background:var(--fond);margin:44px 0 40px}
+.r2st i{position:absolute;top:0;bottom:0;background:var(--point)}
+.r2st>span{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;box-sizing:border-box;background:#fff}
+.r2pa{border:4px solid var(--bleu)}.r2pa::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:2px;background:var(--bleu)}
+.r2pu{border:3px solid var(--rose)}
+.r2st em{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 .85rem var(--body);font-style:normal;padding:3px 9px;border-radius:999px}
+.r2pa em{bottom:22px;background:var(--bleu);color:var(--texte)}
+.r2pu em{top:22px;background:#fff;color:var(--rose);border:2px solid var(--rose)}
+.r2sres .scale{width:100%}
+/* Leaderboard : une place vide quand il n'y a pas de badge */
+.bdgph{width:28px;height:28px;flex:none}
+/* Pied de page et contact */
+.r2foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px;font:800 .82rem var(--body);color:var(--texte2)}
+.r2cl{background:none;border:0;padding:6px 4px;font:900 .85rem var(--body);color:var(--texte);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.r2ctc{display:flex;flex-direction:column;gap:12px}
+.r2ctc textarea{min-height:140px;border:2px solid var(--trait2);border-radius:16px;box-shadow:0 4px 0 var(--trait2);padding:12px 14px;font:700 1rem var(--body);color:var(--texte);resize:vertical;box-sizing:border-box;width:100%}
+.r2ctc .btn{width:100%}
+.r2ctc .lnk{background:none;border:0;color:var(--texte2);font:800 .9rem var(--body);text-decoration:underline;cursor:pointer}
+body:has(.qcard) .r2foot{display:none}
+.r2ctc textarea:focus{outline:none;border-color:var(--bleu);box-shadow:0 4px 0 var(--bleu)}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
