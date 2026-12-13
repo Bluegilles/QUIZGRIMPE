@@ -328,7 +328,8 @@ function angSVG(){return`<svg class="dvsvg" viewBox="0 0 300 190" role="img" ari
 function angSet(v){const w=document.getElementById("dvw"),a=document.getElementById("dva");if(!w)return;const[x,y]=angPt(v,140);w.setAttribute("x2",x);w.setAttribute("y2",y);const[x1,y1]=angPt(v,46),[x2,y2]=angPt(90,46);a.setAttribute("d",v>=89.5?"":`M${x1} ${y1} A46 46 0 0 1 ${x2} ${y2}`)}
 function angAns(v){const c=document.getElementById("dvc");if(!c)return;const[x,y]=angPt(v,140);c.setAttribute("x2",x);c.setAttribute("y2",y);c.style.display=""}
 function sliderScore(q,v){
-  if(q.zero_dessus&&v>(q.scale?q.scale.indexOf(q.a):q.a)+1e-9)return 0; // 13/12 (Gilles) : rien n’existe au-dessus de la bonne réponse, donc 0 point
+  if(q.zero_dessus&&v>(q.scale?q.scale.indexOf(q.a):q.a)+1e-9)return 0;
+  if(q.zero_dessous!=null&&v<=(q.scale?q.scale.indexOf(q.zero_dessous):+q.zero_dessous)+1e-9)return 0; // 13/12 (Gilles) : 0 point à cette valeur et en dessous // 13/12 (Gilles) : rien n’existe au-dessus de la bonne réponse, donc 0 point
   if(q.scale){const c=Math.abs(v-q.scale.indexOf(q.a));return Math.max(0,1-.2*c)}
   if(q.okmin!=null){const d=v<q.okmin?q.okmin-v:v>q.okmax?v-q.okmax:0;return ecartScore(q,d)} // plusieurs bonnes valeurs, ex. 2 ou 3 (Gilles, 08/12)
   if(q.decay){const d=Math.abs(v-q.a),pr=q.decay_par||1,lost=pr>1?Math.max(0,Math.ceil(d/pr)-1):d;return Math.max(0,1-q.decay*lost/100)}
