@@ -975,7 +975,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
         const mn=+r.min,mxv=+r.max,pc=x=>Math.max(0,Math.min(100,(x-mn)/(mxv-mn||1)*100)),S=SLX[LANG]||SLX.fr,an=!sc&&!q.unit&&q.min>=1800&&q.max<=2100,d=Math.abs(v-target);
         const ta=sc?q.a:(q.reponse||lab(target)),tv=lab(v),a=pc(target),b=pc(v);
         $("#stage .slider").innerHTML=`<div class="r2sres"><span class="r2sl">${S.good}</span><b class="r2sa">${ta}</b>${v===target?"":`<span class="r2sy">${S.yours}${tv}${an&&d?", "+S.gap(d):""}</span>`}
-          <div class="r2st"><i style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></i><span class="r2pa" style="left:${a}%"><em>${ta}</em></span>${v===target?"":`<span class="r2pu" style="left:${b}%"><em>${S.you}${tv}</em></span>`}</div>
+          <div class="r2st"><i style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></i><span class="r2pa" style="left:${a}%"><em>${ta}</em></span>${v===target?"":`<span class="r2pu" style="left:${b}%"><em>${tv}</em></span>`}</div>
           <div class="scale"><span>${lab(mn)}</span><span>${lab(mxv)}</span></div></div>`}
       done(ok,f,ok||q.visu!=="devers"?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
   }
@@ -1791,7 +1791,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-13b";
+const SITE_V="2026-12-13c";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
