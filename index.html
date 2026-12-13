@@ -1072,7 +1072,10 @@ function mixOpts(q){ // ordre des propositions tiré au hasard à chaque partie 
   if(Array.isArray(q.opts)&&(q.format||q.type)==="duel"&&!q.fixe&&q.opts.length===2&&Math.random()<.5)return{...q,opts:[q.opts[1],q.opts[0]],imgs:q.imgs&&[q.imgs[1],q.imgs[0]],a:1-q.a}; // duel : les deux photos changent de côté au hasard
   if(!Array.isArray(q.opts)||!["choice","odd","multi","clues","reveal"].includes(q.format||q.type)||q.opts.length<3)return q;
   if(q.fixe)return q;if(q.opts.every(o=>/^\s*[\d.,\s]+/.test(String(o))))return q;
-  const p=[...q.opts.keys()];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+  const mix=()=>{const p=[...q.opts.keys()];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+  // 13/12 (Gilles) : choix multiple : les bonnes réponses ne sont jamais toutes en tête de liste
+  const enTete=p=>Array.isArray(q.a)&&q.a.length>1&&p.slice(0,q.a.length).every(i=>q.a.includes(i));
+  let p=mix();for(let k=0;k<50&&enTete(p);k++)p=mix();
   return {...q,opts:p.map(i=>q.opts[i]),a:Array.isArray(q.a)?q.a.map(x=>p.indexOf(x)).sort((x,y)=>x-y):p.indexOf(q.a)};
 }
 // Partie en cours sauvegardée à chaque question : recharger la page reprend la partie, la question vue compte pour 0 (Gilles, 22/11)
