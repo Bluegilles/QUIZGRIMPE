@@ -422,7 +422,7 @@ function motusGame(q,host,finish){
 }
 function wordBreaks(q){const b=new Set(),p=String(q.reponse||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).map(w=>w.replace(/[^A-Za-zŁł]/g,"").length).filter(Boolean);if(p.length>1&&p.reduce((a,c)=>a+c,0)===q.word.length){let k=0;p.slice(0,-1).forEach(n=>{k+=n;b.add(k)})}return b}
 
-const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,ok=[];for(let v=mn;v<=mx+1e-9;v+=stp){if(Math.abs(v-t)>q.tol+1e-9)ok.push(Math.round(v/stp)*stp)}const m=sc?Math.floor(mx/2):Math.round((mn+mx)/2/stp)*stp;if(!ok.length)return m;const near=ok.filter(v=>Math.abs(v-m)<=(mx-mn)/4);const pool=near.length?near:ok;return pool[Math.floor(Math.random()*pool.length)]};
+const sStart=(q,sc,mn,mx,stp)=>{const t=sc?sc.indexOf(q.a):q.a,tl=+q.tol||0,lo=!sc&&q.okmin!=null?+q.okmin:t-tl,hi=!sc&&q.okmax!=null?+q.okmax:t+tl,ok=[];for(let v=mn;v<=mx+1e-9;v+=stp){if(v<lo-1e-9||v>hi+1e-9)ok.push(Math.round(v/stp)*stp)}/* 13/12 : sans tol, le curseur pouvait démarrer sur la bonne réponse (ex. n° 1801) ; on écarte aussi la zone okmin–okmax */const m=sc?Math.floor(mx/2):Math.round((mn+mx)/2/stp)*stp;if(!ok.length)return m;const near=ok.filter(v=>Math.abs(v-m)<=(mx-mn)/4);const pool=near.length?near:ok;return pool[Math.floor(Math.random()*pool.length)]};
 const rStart=q=>{const span=q.max-q.min,w=Math.max(1,Math.round(span*.4)),c=[];for(let lo=q.min;lo+w<=q.max;lo++){if(q.a<lo||q.a>lo+w)c.push(lo)}const lo=c.length?c[Math.floor(Math.random()*c.length)]:q.min;return[lo,lo+w]};
 const mixWord=(w,sh)=>{let m=sh([...w]),n=0;while(m.join("")===w&&n++<20)m=sh([...w]);return m};
 // 06/12 : d = nombre de décimales fixe (curseur à pas décimal) pour que le chiffre ne « clignote » pas entre 3 et 3,5
