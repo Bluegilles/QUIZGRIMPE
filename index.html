@@ -681,7 +681,9 @@ function bankQuiz(){
 function currentDate(){const d=new Date();d.setDate(d.getDate()+dayOffset);return d}
 function dayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
-function buildQuiz(){
+// 11/12 : la date du quiz est celle du début de la partie (une partie commencée avant minuit compte pour la veille)
+var QDATE=null,QJOUR=null;
+function buildQuiz(){QDATE=ymd(currentDate());QJOUR=ymd(new Date());
   if(mode==="bank"&&BANKQ)return bankQuiz();
   if(mode==="daily"&&(PROG||JOUEUR)){const L=PROG&&PROG[ymd(currentDate())];return L?L.map(q0=>{const q=loc(q0);return{...mixOpts(q),type:q.format,q:JOUEUR?q.q:q.q+` <small style="color:var(--muted);font-size:.7em">n° ${q.num}</small>`}}):[]}
   const n=dayNum(currentDate()), r=rng(n);
@@ -1077,7 +1079,7 @@ function sigLink(q){const S=SIG[LANG||"fr"],b=$("#nxt");if(!b||$("#sig"))return;
   b.insertAdjacentHTML("afterend",`<button class="sigl" id="sig">${S.link}</button><div class="sigf" id="sigf" hidden><textarea id="sigm" maxlength="500" placeholder="${S.ph}"></textarea><button class="btn ghost" id="sigs">${S.send}</button></div>`);
   $("#sig").onclick=()=>{$("#sig").hidden=true;$("#sigf").hidden=false;$("#sigm").focus()};
   $("#sigs").onclick=async()=>{const bt=$("#sigs");if(bt.disabled)return;bt.disabled=true;
-    const row={device:devId(),pseudo:pseudoGet()||null,langue:LANG||"fr",quiz:mode==="daily"?ymd(currentDate()):null,num:q.num??null,question:String(q.q||"").slice(0,400),message:$("#sigm").value.trim().slice(0,500)||null};
+    const row={device:devId(),pseudo:pseudoGet()||null,langue:LANG||"fr",quiz:mode==="daily"?(QDATE||ymd(currentDate())):null,num:q.num??null,question:String(q.q||"").slice(0,400),message:$("#sigm").value.trim().slice(0,500)||null};
     try{const r=await fetch(SB.url+"/rest/v1/signalements",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});if(!r.ok)throw 0;$("#sigf").outerHTML=`<p class="hint sigok">${S.ok}</p>`}
     catch(e){bt.disabled=false;bt.textContent=S.fail}}}
 function done(ok,score,extra,noWhy){
@@ -1095,7 +1097,7 @@ function histLoad(){try{return JSON.parse(localStorage.getItem(HKEY)||"[]")}catc
 function histSave(h){try{localStorage.setItem(HKEY,JSON.stringify(h.slice(-60)))}catch{}}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function recordGame(score500,brut,det){
-  const h=histLoad(),today=ymd(new Date()),qd=mode==="daily"?ymd(currentDate()):null;
+  const h=histLoad(),today=QJOUR||ymd(new Date()),qd=mode==="daily"?(QDATE||ymd(currentDate())):null;
   if(qd&&h.some(g=>g.quiz===qd))return h;   // un quiz du jour ne compte qu'une fois
   h.push({jour:today,quiz:qd,score:Math.round(score500),...(det||{})});histSave(h);if(qd)sendScore(qd,brut??score500);return h;
 }
@@ -1297,7 +1299,7 @@ const archNote=()=>mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p c
 function enClassement(quiz){ // un quiz compte pour le classement jusqu'à la sortie du quiz suivant (Gilles, 20/11)
   if(clos(quiz))return false;if(!PROG)return true;const nx=Object.keys(PROG).sort().find(k=>k>quiz);return !nx||ymd(new Date())<nx}
 function sendScore(quiz,score){const d=devId(),p=pseudoGet();if(!JOUEUR||!d||!p||!enClassement(quiz))return;
-  const row={device:d,pseudo:p,quiz,jour:ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))};
+  const row={device:d,pseudo:p,quiz,jour:QJOUR||ymd(new Date()),score:Math.max(0,Math.min(1000,Math.round(score)))};
   if(T0){const s=Math.round((Date.now()-T0)/1000);if(s>=0&&s<36000)row.duree=s}
   // détail de chaque question (04/12) : numéro, points, réussie, secondes, indices
   row.detail=results.slice(0,20).map((r,i)=>{const q=qs[i]||{},an=q.type=="slider"&&!q.unit&&!q.scale&&q.min>=1800&&q.max<=2100;return{n:r.n??q.num??null,p:r.pts,ok:!!r.ok,...(r.t!=null?{t:r.t}:{}),...(r.h?{h:r.h}:{}),...(q.type?{f:q.type}:{}),...(an?{an:1}:{}),...(r.x?{x:1}:{})}});
@@ -1734,7 +1736,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-11a";
+const SITE_V="2026-12-11b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
