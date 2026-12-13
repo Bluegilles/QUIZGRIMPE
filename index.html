@@ -1499,11 +1499,12 @@ function rvAns(q){const f=q.format||q.type,o=q.opts;
 // list : les questions ; res : [{ok,pts}] (pts peut manquer pour les parties d'avant le 04/12)
 function showReview(list,res,dateTxt){
   const X=RVX[LANG||"fr"],ov=document.createElement("div");ov.id="rvov";
-  ov.innerHTML=`<section class="card rvcard"><div class="rvtop"><div><h2 class="q">${X.title}</h2>${dateTxt?`<p class="hint">${dateTxt}</p>`:""}</div><button class="rvx" aria-label="${X.close}">✕</button></div>
+  const RQ={fr:"Question",en:"Question",de:"Frage",es:"Pregunta"}[LANG||"fr"]||"Question",dt=dateTxt?dateTxt.charAt(0).toUpperCase()+dateTxt.slice(1):""; // 13/12 : refonte, une carte par question (bleu clair si juste)
+  ov.innerHTML=`<section class="rvcard r2rv"><div class="rvtop"><button class="rvx" aria-label="${X.close}">${r2i('<path d="M15 6l-6 6 6 6"/>',3)}</button><h2>${X.title}</h2>${dt?`<span class="rvd">${dt}</span>`:""}</div>
     <ol class="rvlist">${list.map((q,i)=>{const r=res[i]||{},ok=!!r.ok,p=r.pts,cls=ok?"ok":p>0?"mid":"ko",img=q.img_full||q.img,why=q.why||"";
-      return`<li class="rv"><div class="rvh"><span class="rvn">${i+1}</span><span class="rvv ${cls}">${ok?"✅":"❌"}${p!=null?` +${p} pts`:""}</span></div>
+      return`<li class="rv ${cls}"><div class="rvh"><span class="rvi" aria-hidden="true">${cls==="ok"?r2i(R2I.check,3.2):cls==="ko"?r2i('<path d="M6 6l12 12M18 6L6 18"/>',3.2):""}</span><span class="rvn2">${RQ} ${i+1}</span>${p!=null?`<span class="rvp">+${p}</span>`:""}</div>
         <p class="rvq">${q.q}</p>${img?`<img class="rvimg" src="${img}" alt="" loading="lazy">`:""}
-        <p class="rva"><b>${X.ans} :</b> ${rvAns(q)}</p>${why?`<p class="rvw">${fmtTxt(why)}</p>`:""}</li>`}).join("")}</ol>
+        <p class="rva"><span>${X.ans} :</span> <b>${rvAns(q)}</b></p>${why?`<p class="rvw">${fmtTxt(why)}</p>`:""}</li>`}).join("")}</ol>
     <button class="btn ghost rvclose">${X.close}</button></section>`;
   const close=()=>{ov.remove();document.body.style.overflow=""};
   ov.querySelectorAll(".rvx,.rvclose").forEach(b=>b.onclick=close);ov.onclick=e=>{if(e.target===ov)close()};
@@ -2283,6 +2284,31 @@ input[type=range]{height:44px}
 .btn:focus-visible,.opt:focus-visible,.r2it:focus-visible,.tab:focus-visible,.lnk:focus-visible,button:focus-visible{outline:3px solid var(--bleu-fonce);outline-offset:3px}
 .cpt.pitch p.ic{display:none}
 .dice svg{width:22px;height:22px}
+/* Revoir mes réponses : une page blanche, une carte par question */
+#rvov{background:#fff;padding:0 16px 40px}
+.rvcard.r2rv{max-width:520px;margin:0 auto;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:12px;animation:none}
+.r2rv .rvtop{display:flex;align-items:center;gap:6px;min-height:60px;position:sticky;top:0;background:#fff;z-index:2;margin:0 -16px;padding:0 16px 0 6px}
+.r2rv .rvtop h2{margin:0;flex:1;font:900 1.5rem var(--display);color:var(--texte)}
+.r2rv .rvx{width:44px;height:44px;display:grid;place-items:center;padding:0;color:var(--texte)}
+.rvd{font:800 .9rem var(--body);color:var(--texte2)}
+.r2rv .rvlist{margin:0;display:flex;flex-direction:column;gap:12px}
+.r2rv .rv{border:2px solid var(--trait2);border-radius:20px;box-shadow:0 4px 0 var(--trait2);padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.r2rv .rv.ok{background:var(--bleu-teinte);border-color:var(--bleu-doux);box-shadow:0 4px 0 var(--bleu-doux)}
+.r2rv .rvh{display:flex;align-items:center;gap:10px;margin:0}
+.rvi{width:28px;height:28px;flex:none;border-radius:14px;display:grid;place-items:center;box-sizing:border-box}
+.rv.ok .rvi{background:var(--bleu);color:var(--texte)}.rv.ko .rvi{background:var(--gris-err);color:#fff}.rv.mid .rvi{border:3px solid var(--bleu)}
+.rvi svg{width:16px;height:16px}
+.rvn2{flex:1;font:800 .9rem var(--body);color:var(--texte2)}
+.rvp{font:900 1rem var(--body);color:var(--rose-texte)}.rv.ko .rvp{color:var(--texte2)}
+.r2rv .rvq{margin:0;font:900 1.02rem/1.35 var(--body);color:var(--texte)}
+.r2rv .rva{margin:0;font:700 .95rem var(--body);color:var(--texte)}.r2rv .rva span{color:var(--texte2)}
+.r2rv .rvw{margin:0;font:700 .88rem/1.45 var(--body);color:var(--texte2)}
+.r2rv .rvimg{border-radius:14px;max-height:180px;margin:2px 0}
+.r2rv .rvclose{width:100%;margin-top:4px}
+.feedback a,.rvw a,.r2rv a{color:var(--texte);font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.r2rv .rvtop{flex-wrap:wrap;padding-bottom:4px}.r2rv .rvtop h2{white-space:nowrap}.rvd{width:100%;padding-left:50px;margin-top:-8px}
+/* Carte des pays : le pays touché en rose ; juste, il passe en bleu ; faux, il reste rose et le bon pays s'affiche en bleu */
+.gmap .gsel,.gmap .gsel:hover{fill:#F7B2D2;stroke:var(--rose);stroke-width:1.5}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
