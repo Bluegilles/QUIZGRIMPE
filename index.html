@@ -1657,7 +1657,9 @@ async function wireBoard(host,tab,myPts,full){
     const step=now=>{const t=Math.min(1,(now-t0)/D);ol.scrollTop=y0*(1-ease(t));if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
   host.querySelectorAll("[data-short]").forEach(b=>b.onclick=()=>wireBoard(host,tab,myPts,false));
   if(!full){const sh=host.querySelector("#bshort");if(sh&&host.querySelector("[data-full]")){ // faire défiler sur le classement réduit l'ouvre en entier
-    let y0=null,done=false;const open=()=>{if(done)return;done=true;wireBoard(host,tab,myPts,true)};
+    let y0=null,done=false;const open=()=>{if(done)return;done=true; // 13/12 : le podium se replie en douceur avant d'ouvrir le classement entier
+      const pod=host.querySelector(".r2pod");if(!pod||matchMedia("(prefers-reduced-motion: reduce)").matches){wireBoard(host,tab,myPts,true);return}
+      pod.style.maxHeight=pod.offsetHeight+"px";void pod.offsetHeight;pod.classList.add("r2out");sh.classList.add("r2fade");setTimeout(()=>wireBoard(host,tab,myPts,true),300)};
     sh.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>4){e.preventDefault();open()}},{passive:false});
     sh.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
     sh.addEventListener("touchmove",e=>{if(y0!==null&&Math.abs(e.touches[0].clientY-y0)>14){e.preventDefault();open()}},{passive:false});}}
@@ -2261,6 +2263,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 body:has(.qcard) .r2foot{display:none}
 .r2ctc textarea:focus{outline:none;border-color:var(--bleu);box-shadow:0 4px 0 var(--bleu)}
 .r2bgrid{margin:0 0 4px}.r2leg{margin-top:14px}
+/* Leaderboard : le podium se replie en douceur, la liste entière apparaît en fondu */
+.r2pod{transition:max-height .3s ease,opacity .2s ease,margin .3s ease;overflow:hidden}
+.r2pod.r2out{max-height:0!important;opacity:0;margin:0;border-bottom-width:0}
+#bshort{transition:opacity .25s ease}#bshort.r2fade{opacity:.4}
+@keyframes r2in{from{opacity:0;transform:translateY(10px)}}
+.board.full,.r2pod{animation:r2in .3s ease-out}
+@media (prefers-reduced-motion:reduce){.board.full,.r2pod{animation:none}.r2pod{transition:none}}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
