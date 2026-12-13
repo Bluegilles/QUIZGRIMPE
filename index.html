@@ -964,7 +964,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
       const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1;QX=v===target?1:0;
-      done(ok,f,ok?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))};
+      done(ok,f,ok&&q.okmin==null?"":T.answer(sc?q.a:(q.reponse||(q.a+" "+(q.unit||"")))))}; /* 13/12 : si la bonne réponse est une zone (okmin–okmax), on l’affiche même quand c’est juste */
   }
   if(q.type==="range"){
     const lo=$("#lo"),hi=$("#hi"),span=q.max-q.min,upd=()=>{let a=+lo.value,b=+hi.value;if(a>b)[a,b]=[b,a];$("#out").textContent=`${a} – ${b}`;const f=$("#fill");f.style.left=((a-q.min)/span*100)+"%";f.style.width=((b-a)/span*100)+"%";return[a,b]};
