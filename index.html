@@ -1249,6 +1249,8 @@ const MATIN={fr:j=>`${j} matin`,en:j=>`${j} morning`,de:j=>`${j} früh`,es:j=>`e
 function cdText(){const t=new Date(),d=nextStart(),ms=d-t;
   if(ms>7*864e5)return PTXT[LANG||"fr"].nextOn(d.toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}));
   return T.newIn(Math.floor(ms/36e5),Math.floor(ms%36e5/6e4)).replace(/\.$/,"")+` (${(MATIN[LANG||"fr"]||MATIN.fr)(d.toLocaleDateString(T.loc,{weekday:"long"}))}).`}
+// 14/12 (Gilles) : essai d’écran de fin : pastilles en haut, score, puis une phrase (2 lignes max). Texte provisoire en attendant les phrases selon le score.
+const FIN_PHRASE="Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
 function end(noRec){
   if(ecOn()&&!noRec)ecSet(null);
   {const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
@@ -1272,8 +1274,8 @@ function end(noRec){
     if(JOUEUR)setTimeout(()=>sbRpc("mes_defis",{moi:devId()}).then(j=>{const d=Array.isArray(j)?j[0]:j,g=+(d&&d.gagnes)||0,n=g+(+(d&&d.perdus)||0)+(+(d&&d.egalites)||0),x=h.querySelector(".r2drec");if(n&&x){x.textContent=D.rec(g,n);x.hidden=false}}).catch(()=>{}),1500)});
   $("#rope").style.display="none"; // 09/12 : plus de 1‑2‑3… au‑dessus du score (Gilles)
   $("#stage").innerHTML=`<section class="card end">
-    <div class="endhead r2pink"><p class="r2hi">${me?r2t().bravo(hesc(me)):T.result(n,qs.length)}</p><div class="r2score">${pts}<small> / ${max}</small></div>
-    <div class="r2dots" role="img" aria-label="${T.result(n,qs.length)}">${gridDots(grid)}</div></div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button>${cmpHTML}
+    <div class="endhead r2pink r2end2"><div class="r2dots" role="img" aria-label="${T.result(n,qs.length)}">${gridDots(grid)}</div><div class="r2score">${pts}<small> / ${max}</small></div>
+    <p class="r2phr">${FIN_PHRASE}</p></div><button class="lnk rvbtn" id="rvb">${RVX[LANG||"fr"].btn}</button>${cmpHTML}
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     <div class="r2tiles"><p class="r2tile" id="endser"${SD.streak?"":" hidden"}><b>${SD.streak}</b><span>${r2t().streak(SD.streak)}</span></p><p class="r2tile" id="rank" hidden></p><p class="r2tile" id="pctb" hidden></p></div><div id="pseudohost"></div>
@@ -2534,6 +2536,11 @@ html.r2lock,html.r2lock body{overflow:hidden}
 /* 14/12 (Gilles : drapeau coupé sur son téléphone) : le drapeau ne rétrécit jamais, « FR ▾ » reste sur une ligne */
 #lang{white-space:nowrap;flex-wrap:nowrap}
 #lang .fl{flex:none}
+/* 14/12 (Gilles) : essai d’écran de fin : pastilles en haut, score, phrase de 2 lignes max */
+.r2end2{padding:24px 22px 22px}
+.r2end2 .r2dots{margin-bottom:2px}
+.r2end2 .r2score{margin:12px 0 10px}
+.r2end2 .r2phr{margin:0;max-width:300px;font:800 1rem/1.35 var(--body);color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
