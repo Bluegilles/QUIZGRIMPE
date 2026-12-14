@@ -1499,10 +1499,10 @@ function showScores(back){
   serieMaj($("#sertile"),statsData().streak,n=>{const S=STX[LANG||"fr"];return`<b>${n} <small>${S.days(n)}</small></b><span>${S.streak}</span>`});
   defisStats($("#defitile")); // le pseudo actuel reste tant qu'un nouveau n'est pas choisi
   const bars=[...document.querySelectorAll(".bars2 [data-q]")],pane=$("#rvsel");
-  const pick=b=>{bars.forEach(x=>x.classList.toggle("sel",x===b));const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
+  const pick=(b,user)=>{bars.forEach(x=>x.classList.toggle("sel",x===b));if(user){pane.classList.remove("r2flash");void pane.offsetWidth;pane.classList.add("r2flash")}const q=b.dataset.q,dt=new Date(q+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
     pane.innerHTML=`<div class="rvsi"><b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b><span>${b.dataset.p} / 800</span></div>${b.dataset.rv?`<button class="btn" id="rvgo">${X.review}</button>`:""}`;
     const g=$("#rvgo");if(g)g.onclick=()=>reviewDay(q)};
-  bars.forEach(b=>b.onclick=()=>pick(b));if(bars.length)pick(bars[bars.length-1]);
+  bars.forEach(b=>b.onclick=()=>pick(b,1));if(bars.length)pick(bars[bars.length-1]);
   if(typeof cptStats==="function")cptStats($("#cptst"));
   scrollTo(0,0);
 }
@@ -1646,7 +1646,7 @@ async function showBadges(back){
     return`<div class="r2bt off" title="${hesc(bDesc(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</div>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`};
-  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]],["off",BT.t[2]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
+  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 }
 const BXT={fr:{t:["Tous","Obtenus","À débloquer"],l:["Courant","Moins courant","Rare"]},en:{t:["All","Earned","Locked"],l:["Common","Less common","Rare"]},de:{t:["Alle","Erhalten","Gesperrt"],l:["Häufig","Seltener","Selten"]},es:{t:["Todos","Conseguidos","Por conseguir"],l:["Común","Menos común","Raro"]}};
@@ -1675,12 +1675,12 @@ async function ficheJoueur(p,rang,pts,tab,moi){
   if(!F||typeof F!=="object"){body.innerHTML=`<p class="hint">${X.err}</p>`;return}
   const bs=(F.badges||[]).filter(b=>BDG&&BDG[b.id]),nTot=Object.values(BDG||{}).filter(b=>b.theme!=="Communauté").length,nOk=bs.filter(b=>BDG[b.id].theme!=="Communauté").length;
   const tile=b=>{const B=BDG[b.id];return`<div class="r2bt"><button class="bdgb bl${B.niveau||2}${B.contour?" bc":""}" data-b="${B.id}" aria-label="${hesc(bNom(B))}">${bdgMono(B.id,52)}</button><span class="nm">${hesc(bNom(B))}</span></div>`};
-  const L=F.derniers||[],mx=Math.max(800,...L.map(x=>+x.score)),S=+F.serie||0;
+  const L=(F.derniers||[]).slice(-8),mx=Math.max(800,...L.map(x=>+x.score)),S=+F.serie||0; // 14/12 (Gilles) : 8 places fixes
   body.innerHTML=`<div class="r2fst"><p class="st"><b>${F.joues}</b><span>${X.played}</span></p><p class="st"><b>${(+F.moyenne).toLocaleString(T.loc)}</b><span>${X.avg}</span></p>
     <p class="st"><b>${(+F.meilleur).toLocaleString(T.loc)}</b><span>${X.best}</span></p><p class="st"><b>${S?r2i(R2I.flame,2.4):""}${S} <small>${X.days(S)}</small></b><span>${X.streak}</span></p></div>
     <div class="r2fsec"><h3>${X.badges}</h3>${bs.length?`<span>${nOk} / ${nTot}</span>`:""}</div>
     ${bs.length?`<div class="r2fgrid" id="r2fbd">${bs.slice(0,8).map(tile).join("")}</div>`:`<p class="hint">${X.none}</p>`}
-    ${L.length?`<div class="r2fsec"><h3>${X.last(L.length)}</h3></div><div class="r2fbars" role="img" aria-label="${hesc(L.map(x=>x.score).join(", "))}">${L.map((x,i)=>`<i class="${i===L.length-1?"cur":""}" style="height:${Math.max(4,Math.round(+x.score/mx*100))}%"></i>`).join("")}</div>`:""}
+    ${L.length?`<div class="r2fsec"><h3>${X.last(L.length)}</h3></div><div class="r2fbars" role="img" aria-label="${hesc(L.map(x=>x.score).join(", "))}">${"<i class=\"vide\"></i>".repeat(8-L.length)}${L.map((x,i)=>`<i class="${i===L.length-1?"cur":""}" style="height:${Math.max(4,Math.round(+x.score/mx*100))}%"></i>`).join("")}</div>`:""}
     ${bs.length>8?`<button class="btn ghost r2fall" aria-expanded="false">${X.all(bs.length)}</button>`:""}`;
   const ab=body.querySelector(".r2fall");if(ab)ab.onclick=()=>{const open=ab.getAttribute("aria-expanded")!=="true";ab.setAttribute("aria-expanded",open);body.querySelector("#r2fbd").innerHTML=(open?bs:bs.slice(0,8)).map(tile).join("");ab.textContent=open?X.less:X.all(bs.length)};
 }
@@ -1748,8 +1748,10 @@ function noQuiz(){ // pas de quiz ce jour-là : « Jouer au quiz de vendredi » 
   if(k0<0){const d=new Date();d.setDate(d.getDate()+k0);if(!H.some(h=>h.quiz===ymd(d)))btn={k:k0,label:P.playDay(d.toLocaleDateString(T.loc,{weekday:"long"}))}}
   if(!btn){const nq=nextQuiz(0);if(nq)btn={k:nq.k,label:T.randomQuiz}}
   const nd=nx?new Date(nx+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"}):"";
-  $("#stage").innerHTML=`<section class="card welcome"><h2 class="q">${P.noQuiz}</h2>${nx?`<p class="hint">${P.nextOn(nd)}</p>`:""}${btn?`<button class="btn" id="yd">${btn.label}</button>`:""}${k0<0?`${(()=>{const fd=new Date();fd.setDate(fd.getDate()+k0);return clos(ymd(fd))?`<p class="hint">${T.horsClos}</p>`:""})()}<h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>`:""}</section>`;
+  const nm=pseudoGet(); // 14/12 : refonte (option 2), sans emoji
+  $("#stage").innerHTML=`<section class="card welcome r2home r2noq">${nm?`<p class="r2hi">${P.hiName(hesc(nm)).replace(/\s+!$/,"")}</p>`:""}<h2 class="r2big">${P.noQuiz.replace(/\s*🧗\s*$/,"")}</h2>${nx?`<p class="r2date">${P.nextOn(nd)}</p>`:""}${btn?`<button class="btn" id="yd">${btn.label}</button>`:""}${k0<0?`${(()=>{const fd=new Date();fd.setDate(fd.getDate()+k0);return clos(ymd(fd))?`<p class="hint">${T.horsClos}</p>`:""})()}<h3 class="lbh">${T.lbBtn}</h3><div id="hb"></div>`:""}</section>${nm&&JOUEUR&&k0>=0?r2menu(null):""}`;
   if(k0<0){wireBoard($("#hb"),"day",null,false);$("#lbTop").hidden=true}
+  if($("#mLb"))r2wire(null);
   if(btn)$("#yd").onclick=()=>{mode="daily";dayOffset=btn.k;hasardK=btn.label===T.randomQuiz?btn.k:null;if(pseudoGet()){qs=buildQuiz();idx=0;results=[];T0=null;render()}else start()};
 }
 // --- Mes scores : historique des quiz du jour, gardé sur le téléphone (Gilles 27/11) ---
@@ -1779,9 +1781,9 @@ function statsData(){
   return{list,n,avg,best,streak};
 }
 function statsHTML(){
-  const S=STX[LANG||"fr"],X=mx(),D=statsData(),last=D.list.slice(-20),H=histLoad();
-  const bars=last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
-    return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"></i><span>${dt.getDay()===1?dt.getDate():""}</span></button>`}).join("");
+  const S=STX[LANG||"fr"],X=mx(),D=statsData(),last=D.list.slice(-8),H=histLoad(); // 14/12 (Gilles) : 8 places fixes
+  const bars=Array.from({length:8-last.length},()=>`<span class="b2 vide" aria-hidden="true"><i></i><span></span></span>`).join("")+last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
+    return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"><em>${x.pts}</em></i><span>${dt.getDate()}</span></button>`}).join("");
   return `${D.n?`<div class="stgrid"><div class="st"><b>${D.n}</b><span>${S.played}</span></div><div class="st"><b>${D.avg}<small>/800</small></b><span>${S.avg}</span></div>
       <div class="st"><b>${D.best}<small>/800</small></b><span>${S.best}</span></div><div class="st hot" id="sertile"><b>${D.streak} <small>${S.days(D.streak)}</small></b><span>${S.streak}</span></div><div class="st st2" id="defitile" hidden></div></div>
       <h3 class="lbh">${X.last(last.length)}</h3><div class="r2chart"><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
@@ -1840,12 +1842,36 @@ function contactForm(){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement
       ov.querySelector("#ctm").remove();ov.querySelector("#cte").remove();bt.remove();out.textContent=C.ok;out.hidden=false}
     catch(e){bt.disabled=false;out.textContent=C.fail;out.hidden=false}}}
 $("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=contactForm;
+// 14/12 (Gilles) : le lundi (jusqu’au mercredi), une fenêtre avec les résultats de la semaine passée, une fois par semaine
+const SMX={fr:{tag:(a,b)=>`Du ${a} au ${b}`,title:"Résultats de la semaine",me:(r,n,p)=>`Tu as fini <b>${r}</b> sur ${n}, avec ${p}\u00a0pts.`,none:"Tu n’as pas joué la semaine dernière.",nouv:"Nouvelle semaine, nouveau classement : tout le monde repart de zéro.",go:"Jouer au quiz du jour",ok:"OK"},
+ en:{tag:(a,b)=>`${a} – ${b}`,title:"Last week’s results",me:(r,n,p)=>`You finished <b>${r}</b> of ${n}, with ${p}\u00a0pts.`,none:"You didn’t play last week.",nouv:"New week, new leaderboard: everyone starts from zero.",go:"Play today’s quiz",ok:"OK"},
+ de:{tag:(a,b)=>`${a} – ${b}`,title:"Ergebnisse der Woche",me:(r,n,p)=>`Du bist auf Platz <b>${parseInt(r)}</b> von ${n} gelandet, mit ${p}\u00a0Pkt.`,none:"Du hast letzte Woche nicht gespielt.",nouv:"Neue Woche, neue Rangliste: alle fangen bei null an.",go:"Das heutige Quiz spielen",ok:"OK"},
+ es:{tag:(a,b)=>`Del ${a} al ${b}`,title:"Resultados de la semana",me:(r,n,p)=>`Terminaste <b>${r}</b> de ${n}, con ${p}\u00a0pts.`,none:"No jugaste la semana pasada.",nouv:"Nueva semana, nueva clasificación: todos empiezan de cero.",go:"Jugar al quiz de hoy",ok:"OK"}};
+async function semaineRecap(force){
+  if(!force&&(!JOUEUR||APERCU||!pseudoGet()||mode!=="daily"||dayOffset!==0||defiActif()))return;
+  const t=new Date();t.setHours(12,0,0,0);const w=t.getDay();if(!force&&(w<1||w>3))return;
+  const lun=new Date(t);lun.setDate(t.getDate()-((w+6)%7)-7);const ven=new Date(lun);ven.setDate(lun.getDate()+4);const dim=new Date(lun);dim.setDate(lun.getDate()+6);
+  const key=ymd(lun);if(!force){let v=null;try{v=localStorage.getItem("qg-semaine")}catch(e){}if(v===key)return}
+  let rows=[];try{const r=await fetch(SB.url+"/rest/v1/rpc/classement",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({debut:key,fin:ymd(dim),moi:devId()})});if(r.ok)rows=await r.json()}catch(e){}
+  if(!Array.isArray(rows)||rows.length<3||document.querySelector(".bpop,.r2fiche"))return;
+  if(!force)try{localStorage.setItem("qg-semaine",key)}catch(e){}
+  rows=rows.map(o=>({...o,moi:!!(o.est_moi||o.moi)}));
+  const M=SMX[LANG]||SMX.fr,F=FX[LANG]||FX.fr,me=rows.find(o=>o.moi),go=$("#go1");
+  const a=lun.toLocaleDateString(T.loc,lun.getMonth()===ven.getMonth()?{day:"numeric"}:{day:"numeric",month:"long"}),b=ven.toLocaleDateString(T.loc,{day:"numeric",month:"long"});
+  const el=document.createElement("div");el.className="bpop r2sem";el.setAttribute("role","dialog");el.setAttribute("aria-label",M.title);
+  el.innerHTML=`<section><span class="bnew">${M.tag(a,b)}</span><h2>${M.title}</h2>${r2podium(rows.slice(0,3))}
+    <p class="r2semme">${me?M.me(F.rk(+me.rang),rows.length.toLocaleString(T.loc),(+me.points).toLocaleString(T.loc)):M.none}</p><p>${M.nouv}</p>
+    <button class="bgo" id="sgo">${go?M.go:M.ok}</button></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
+  el.querySelector("#sgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#sgo").focus();
+}
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"");
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"")+`<button id="apsem">📅 Bilan de la semaine</button>`;
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
+    {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
@@ -1853,7 +1879,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-13h";
+const SITE_V="2026-12-14a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1868,7 +1894,7 @@ const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>
 // 13/12 : quiz de test avec chaque format deux fois (?formats), pour Gilles. Rien n'est enregistré ni envoyé.
 const FMTS=new URLSearchParams(location.search).has("formats");
 if(FMTS)Promise.all([progLoad,fetch("formats.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{FMTQ=d})]).then(()=>{mode="all";start()});
-else if(JOUEUR)progLoad.then(start);
+else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap());
 else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
 else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).then(d=>{BANKQ=d})]).then(start).catch(()=>{mode="daily";start()});
 </script>
@@ -2479,6 +2505,26 @@ html.r2lock,html.r2lock body{overflow:hidden}
 .r2wefin{margin:8px 0 14px;text-align:center}
 /* 13/12 (Gilles : images écrasées dans « Tes réponses ») : on garde les proportions de l’image */
 .r2rv .rvimg{width:auto!important;height:auto!important;max-width:100%;max-height:280px;object-fit:contain;margin:2px auto 8px}
+/* 14/12 (Gilles) : « Mes derniers quiz » et fiche : 8 places fixes ; la barre touchée montre son score juste au-dessus */
+.bars2 .b2 i{position:relative}
+.bars2 .b2 em{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font:900 .75rem/1 var(--body);font-style:normal;color:var(--rose-texte,#C2005A);white-space:nowrap;visibility:hidden}
+.bars2 .b2.sel em{visibility:visible}
+.bars2 .b2.vide{cursor:default}
+.bars2 .b2.vide i{flex:none;height:28px;max-width:18px;background:none;border:2px dashed var(--trait2);border-radius:5px 5px 2px 2px;box-sizing:border-box}
+.r2fbars i.vide{flex:1;height:22px;background:none!important;border:2px dashed var(--trait2);border-radius:5px 5px 2px 2px;box-sizing:border-box}
+.rvsel.r2flash{animation:r2flash .45s ease-out}
+@keyframes r2flash{0%{background:rgba(229,0,105,.14)}100%{background:var(--carte)}}
+@media (prefers-reduced-motion:reduce){.rvsel.r2flash{animation:none}}
+/* 14/12 : fenêtre « Résultats de la semaine » (lundi) */
+.r2sem section{gap:14px;padding-top:28px}
+.r2sem .r2pod{width:100%;margin:6px 0 0}
+.r2sem .r2pbtn{pointer-events:none}
+.r2sem .r2semme{color:var(--texte);font-size:1rem}
+.r2sem .r2semme b{color:var(--rose-texte,#C2005A)}
+/* 14/12 : « Pas de quiz aujourd’hui » dans la nouvelle DA */
+.r2noq .r2big{margin:4px 0 6px}
+.r2noq .r2date{margin-bottom:16px}
+.r2fb>.hint{margin:0 0 18px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
