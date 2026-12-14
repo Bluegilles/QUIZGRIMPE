@@ -783,14 +783,14 @@ function start(){
   const P=PTXT[LANG||"fr"],nm=pseudoGet();
   const hi=nm?P.hiName(`<span class="pname" style="font:inherit;color:var(--magenta)">${hesc(nm)}</span>`):P.hiBoss;
   let form=null;
-  {const g=!APERCU&&nm&&mode==="daily"&&dayOffset===0&&histLoad().find(h=>h.quiz===ymd(currentDate()));if(g){homePlayed(g);return}}
+  {const g=(!APERCU||APJOUE.has(ymd(currentDate())))&&nm&&mode==="daily"&&(dayOffset===0||APERCU)&&histLoad().find(h=>h.quiz===ymd(currentDate()));if(g){homePlayed(g);return}}
   if(!nm){
     $("#stage").innerHTML=`<section class="card welcome first">${defiBan()}<h2 class="q">${P.welcome1}</h2><div id="onb"></div><button class="btn" id="go1">${P.play}</button>${archNote()}${COMPTES?`<button class="chg" id="cptf">${CPTX[LANG||"fr"].find}</button>`:""}</section>`;
     form=blazeForm($("#onb"),"");$("#onb .askq").classList.add("sr");
     if($("#cptf"))$("#cptf").onclick=()=>{$("#go1").style.display="none";$("#cptf").style.display="none";cptFlow($("#onb"),"find",()=>start())};
   }else{
     const SDh=statsData();
-    $("#stage").innerHTML=`<section class="card welcome r2home">${defiBan()}<p class="r2hi">${P.hiName(hesc(nm)).replace(/\s+!$/,"")}</p><p class="r2date">${weQ()?P.weTil:wlab.charAt(0).toUpperCase()+wlab.slice(1)}</p><h2 class="r2big">${quizLabel()}</h2><p class="r2nq">${mx().nq(qs.length)}</p><div id="onb"></div><button class="btn" id="go1">${r2t().play}</button>${archNote()}</section>${mode==="daily"&&JOUEUR?r2week(SDh.streak):""}${mode==="daily"&&JOUEUR?r2menu(null):""}`;
+    $("#stage").innerHTML=`<section class="card welcome r2home">${defiBan()}<p class="r2hi">${P.hiName(hesc(nm)).replace(/\s+!$/,"")}</p><p class="r2date">${weQ()?P.weTil:wlab.charAt(0).toUpperCase()+wlab.slice(1)}</p><h2 class="r2big">${quizLabel()}</h2><p class="r2nq">${mx().nq(qs.length)}</p><div id="onb"></div><button class="btn" id="go1">${r2t().play}</button>${archNote()}</section>${mode==="daily"&&(JOUEUR||APERCU)?r2week(SDh.streak):""}${mode==="daily"&&(JOUEUR||APERCU)?r2menu(null):""}`;
     if($("#r2n"))serieMaj($("#r2n"),SDh.streak,n=>{const l=$("#r2nl");if(l)l.textContent=r2t().streak(n);return n});
     if($("#mLb"))r2wire(null);
   }
@@ -1132,8 +1132,12 @@ function done(ok,score,extra,noWhy){
 }
 // --- Niveau (moyenne des 5 meilleurs scores sur les 10 derniers quiz) et série de jours ---
 const HKEY="qg-historique";
-function histLoad(){try{return JSON.parse(localStorage.getItem(HKEY)||"[]")}catch{return[]}}
-function histSave(h){try{localStorage.setItem(HKEY,JSON.stringify(h.slice(-60)))}catch{}}
+function histLoad(){if(APERCU)return apHist().slice();try{return JSON.parse(localStorage.getItem(HKEY)||"[]")}catch{return[]}}
+function histSave(h){if(APERCU){APH=h;return}try{localStorage.setItem(HKEY,JSON.stringify(h.slice(-60)))}catch{}}
+// 14/12 (Gilles) : en aperçu, des scores inventés pour voir « Mes scores » ; les parties jouées dans l’aperçu s’y ajoutent jusqu’au rechargement de la page
+let APH=null,APJOUE=new Set();
+function apHist(){if(APH)return APH;const t=ymd(new Date()),ks=Object.keys(PROG||{}).sort().filter(k=>k<t).slice(-7);let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  APH=ks.map(k=>{const p=Array.from({length:(PROG[k]||[]).length||8},()=>rnd()<.7?60+Math.round(rnd()*40):Math.round(rnd()*30)),pts=p.reduce((a,b)=>a+b,0);return{jour:k,quiz:k,score:Math.round(pts*500/(p.length*100)),pts,max:p.length*100,grid:p.map(x=>x>=50?"✅":"❌").join(""),p}});return APH}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function recordGame(score500,brut,det){
   const h=histLoad(),today=QJOUR||ymd(new Date()),qd=mode==="daily"?(QDATE||ymd(currentDate())):null;
@@ -1250,6 +1254,7 @@ function end(noRec){
   {const ls=document.querySelector(".langsel");if(ls)ls.style.display=""}
   const nq=nextQuiz(mode==="daily"?dayOffset:0);
   const n=results.filter(r=>r.ok).length,pts=results.reduce((s,r)=>s+r.pts,0),max=qs.length*100;
+  if(APERCU&&mode==="daily"&&!noRec){const qd=ymd(currentDate()),h=histLoad().filter(g=>g.quiz!==qd);h.push({jour:qd,quiz:qd,score:Math.round(pts*500/max),pts,max,grid:results.map(r=>r.ok?"✅":"❌").join(""),p:results.map(r=>r.pts)});h.sort((a,b)=>a.quiz<b.quiz?-1:1);histSave(h);APJOUE.add(qd)}
   const H=(mode==="all"||noRec||APERCU)?histLoad():recordGame(pts*500/max,pts,{pts,max,grid:results.map(r=>r.ok?"✅":"❌").join(""),p:results.map(r=>r.pts)}),lvl=levelOf(H),streak=streakOf(H);
   const grid=results.map(r=>r.ok?"✅":"❌").join(""),F=FIN[LANG||"fr"],SD=statsData();
   const r5=pts*500/max,verdict=r5>=400&&r5<450?(e=>e[Math.floor(Math.random()*e.length)])(T.ends45):T.ends[r5>=500?5:r5>=450?4:r5>=300?3:r5>=200?2:r5>=100?1:0];
@@ -1262,7 +1267,7 @@ function end(noRec){
     // 13/12 : refonte (maquettes Role2-Defi et Role2-Defi-Perdu) : étiquette, phrase, les deux scores (le gagnant en haut, toi en rose), ton bilan, la revanche.
     const D=DFX[LANG||"fr"],moi=`<div class="r2dc me"><span class="nm">${hesc(me||F.you)}</span><b>${pts}</b></div>`,lui=`<div class="r2dc"><span class="nm">${P}</span><b>${sc}</b></div>`;
     h.innerHTML=`<section class="r2defi ${c>0?"w":c<0?"l":"t"}" aria-live="polite"><span class="r2dchip">${c>0?D.won:c<0?D.lost:D.tie}</span><h2>${(N=>c>0?F.win(N,c):c<0?F.lose(N,-c):F.tie(N))(`<span class="nw">${P}</span>`)}</h2><p class="r2dsub">${D.sub(dtxt)}</p>
-      ${c<0?lui+moi:moi+lui}<p class="r2drec" hidden></p>${APERCU?"":`<button class="btn" id="dfr">${D.rev}</button>`}</section>`;
+      ${c<0?lui+moi:moi+lui}<p class="r2drec" hidden></p><button class="btn" id="dfr">${D.rev}</button></section>`;
     const rb=$("#dfr"),df=$("#dfi");if(rb&&df){rb.onclick=()=>df.click();df.hidden=true}
     if(JOUEUR)setTimeout(()=>sbRpc("mes_defis",{moi:devId()}).then(j=>{const d=Array.isArray(j)?j[0]:j,g=+(d&&d.gagnes)||0,n=g+(+(d&&d.perdus)||0)+(+(d&&d.egalites)||0),x=h.querySelector(".r2drec");if(n&&x){x.textContent=D.rec(g,n);x.hidden=false}}).catch(()=>{}),1500)});
   $("#rope").style.display="none"; // 09/12 : plus de 1‑2‑3… au‑dessus du score (Gilles)
@@ -1272,7 +1277,7 @@ function end(noRec){
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     <div class="r2tiles"><p class="r2tile" id="endser"${SD.streak?"":" hidden"}><b>${SD.streak}</b><span>${r2t().streak(SD.streak)}</span></p><p class="r2tile" id="rank" hidden></p><p class="r2tile" id="pctb" hidden></p></div><div id="pseudohost"></div>
-    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button>${APERCU?"":`<button class="btn ghost defi" id="dfi">${F.defiBtn}</button>`}<button class="lnk" id="ig">${F.story}</button></div>
+    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button><button class="btn ghost defi" id="dfi">${F.defiBtn}</button><button class="lnk" id="ig">${F.story}</button></div>
     <div id="cpthost"></div>${avisBtn()}
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">${T.boards}</button>
@@ -1622,7 +1627,8 @@ async function showBadges(back){
   const X=bx();back=back||goMenu;
   $("#stage").innerHTML=`<section class="card page bpage"><button class="pback" id="bk" aria-label="${back===goMenu?mx().menu:T.bBack}">${r2i('<path d="M15 6l-6 6 6 6"/>',3)}</button><h2 class="ptitle">${X.title}</h2><div id="bbody"><p class="hint">…</p></div></section>`;
   $("#bk").onclick=back;scrollTo(0,0);
-  let rows=[],pr=null;const[ok]=await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{})]);
+  let rows=[],pr=null;if(APERCU){const ok=await badgesLoad();if(ok){const L=Object.values(BDG).filter(b=>b.theme!=="Communauté"&&!b.surprise).sort((a,b)=>a.num-b.num);rows=L.filter((b,i)=>i%3===0).slice(0,14).map(b=>({badge:b.id,le:"2026-12-08",nouveau:false,detenteurs:40,joueurs:1600}));pr={serie:7,points:4200}}}
+  const[ok]=APERCU?[await badgesLoad()]:await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{})]);
   const host=$("#bbody");if(!host)return;
   if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
   if(rows.some(r=>r.nouveau))setTimeout(()=>badgePopup(rows,false),600); // 13/12 (Gilles) : un badge pas encore montré s’affiche aussi en ouvrant « Mes badges »
@@ -1873,7 +1879,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
-    host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
+    host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
 }
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
@@ -2525,6 +2531,9 @@ html.r2lock,html.r2lock body{overflow:hidden}
 .r2noq .r2big{margin:4px 0 6px;font-size:2.1rem;line-height:1.1}
 .r2noq .r2date{margin-bottom:16px}
 .r2fb>.hint{margin:0 0 18px}
+/* 14/12 (Gilles : drapeau coupé sur son téléphone) : le drapeau ne rétrécit jamais, « FR ▾ » reste sur une ligne */
+#lang{white-space:nowrap;flex-wrap:nowrap}
+#lang .fl{flex:none}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
