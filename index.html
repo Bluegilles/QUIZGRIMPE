@@ -1579,22 +1579,22 @@ const BTHT={en:{"Séries":"Streaks","Cumul":"Total","Compétition":"Competition"
 const BTH=[["Séries","🔥","#FF7A1A","#B34F00"],["Cumul","💰","#2FBF71","#1E7F4B"],["Compétition","🏆","#FFE300","#7A6A00"],["Exploits","🎯","#E50069","#E50069"],["Formats","🧩","#00C5E6","#00788A"],["Habitudes","🕐","#7B4DFF","#5B3FC4"],["Défis","⚔️","#FF5A4F","#B3261E"],["Communauté","🤝","#1B1420","#1B1420"]];
 const PALIERS={serie_:[5,10,20,30,50,100,200,300],points_:[5000,10000,25000,42195,100000,200000]};
 const BX={
-fr:{title:"Mes badges",nouveau:"Nouveau badge",nouveaux:n=>`${n} nouveaux badges`,super:"Super !",voir:"Voir mes badges",autres:n=>`+ ${n} autre${n>1?"s":""} nouveau${n>1?"x":""} badge${n>1?"s":""}`,
+fr:{obt:d=>`Obtenu le ${d}`,comment:"Comment l’obtenir",ok:"OK",title:"Mes badges",nouveau:"Nouveau badge",nouveaux:n=>`${n} nouveaux badges`,super:"Super !",voir:"Voir mes badges",autres:n=>`+ ${n} autre${n>1?"s":""} nouveau${n>1?"x":""} badge${n>1?"s":""}`,
   rare:p=>p<1?"Moins de 1 % des joueurs l’ont.":p<=20?`Seuls ${p} % des joueurs l’ont.`:`${p} % des joueurs l’ont.`,
   mail:"Tes badges sont gardés sur ce téléphone.<br>Laisse ton e‑mail pour ne jamais les perdre.",garder:"Garder mes badges",plusTard:"Plus tard",
   cnt:(a,b)=>`${a} / ${b} débloqués`,hint:"« ? » en pointillés : un palier à venir ou un badge secret. On ne découvre son nom qu’en le débloquant. Les badges Communauté, eux, s’obtiennent par un fait unique : ils ne comptent pas dans le total.",
   le:d=>`le ${d}`,jours:(a,b)=>`${a} / ${b} jours`,pts:(a,b)=>`${a} / ${b}`,err:"Badges indisponibles pour le moment.",vide:"Joue ton premier quiz pour commencer à gagner des badges."},
-en:{title:"My badges",nouveau:"New badge",nouveaux:n=>`${n} new badges`,super:"Great!",voir:"See my badges",autres:n=>`+ ${n} more new badge${n>1?"s":""}`,
+en:{obt:d=>`Earned on ${d}`,comment:"How to get it",ok:"OK",title:"My badges",nouveau:"New badge",nouveaux:n=>`${n} new badges`,super:"Great!",voir:"See my badges",autres:n=>`+ ${n} more new badge${n>1?"s":""}`,
   rare:p=>p<1?"Less than 1% of players have it.":p<=20?`Only ${p}% of players have it.`:`${p}% of players have it.`,
   mail:"Your badges are kept on this phone.<br>Add your email so you never lose them.",garder:"Keep my badges",plusTard:"Later",
   cnt:(a,b)=>`${a} / ${b} unlocked`,hint:"Dashed “?”: a level to come or a secret badge. You only find out its name when you unlock it. Community badges come from a one-off event: they don’t count in the total.",
   le:d=>d,jours:(a,b)=>`${a} / ${b} days`,pts:(a,b)=>`${a} / ${b}`,err:"Badges unavailable right now.",vide:"Play your first quiz to start earning badges."},
-de:{title:"Meine Abzeichen",nouveau:"Neues Abzeichen",nouveaux:n=>`${n} neue Abzeichen`,super:"Super!",voir:"Meine Abzeichen ansehen",autres:n=>`+ ${n} weitere${n>1?"":"s"} neue${n>1?"":"s"} Abzeichen`,
+de:{obt:d=>`Erhalten am ${d}`,comment:"So bekommst du es",ok:"OK",title:"Meine Abzeichen",nouveau:"Neues Abzeichen",nouveaux:n=>`${n} neue Abzeichen`,super:"Super!",voir:"Meine Abzeichen ansehen",autres:n=>`+ ${n} weitere${n>1?"":"s"} neue${n>1?"":"s"} Abzeichen`,
   rare:p=>p<1?"Weniger als 1 % der Spieler haben es.":p<=20?`Nur ${p} % der Spieler haben es.`:`${p} % der Spieler haben es.`,
   mail:"Deine Abzeichen sind auf diesem Handy gespeichert.<br>Gib deine E‑Mail an, damit du sie nie verlierst.",garder:"Abzeichen behalten",plusTard:"Später",
   cnt:(a,b)=>`${a} / ${b} freigeschaltet`,hint:"Gestricheltes „?“: eine kommende Stufe oder ein geheimes Abzeichen. Den Namen erfährst du erst beim Freischalten. Community-Abzeichen gibt es für ein einmaliges Ereignis: Sie zählen nicht zur Gesamtzahl.",
   le:d=>`am ${d}`,jours:(a,b)=>`${a} / ${b} Tage`,pts:(a,b)=>`${a} / ${b}`,err:"Abzeichen gerade nicht verfügbar.",vide:"Spiel dein erstes Quiz, um Abzeichen zu sammeln."},
-es:{title:"Mis insignias",nouveau:"Nueva insignia",nouveaux:n=>`${n} insignias nuevas`,super:"¡Genial!",voir:"Ver mis insignias",autres:n=>`+ ${n} insignia${n>1?"s":""} nueva${n>1?"s":""} más`,
+es:{obt:d=>`Conseguida el ${d}`,comment:"Cómo conseguirla",ok:"OK",title:"Mis insignias",nouveau:"Nueva insignia",nouveaux:n=>`${n} insignias nuevas`,super:"¡Genial!",voir:"Ver mis insignias",autres:n=>`+ ${n} insignia${n>1?"s":""} nueva${n>1?"s":""} más`,
   rare:p=>p<1?"Menos del 1 % de los jugadores la tiene.":p<=20?`Solo el ${p} % de los jugadores la tiene.`:`El ${p} % de los jugadores la tiene.`,
   mail:"Tus insignias se guardan en este móvil.<br>Deja tu e‑mail para no perderlas nunca.",garder:"Guardar mis insignias",plusTard:"Más tarde",
   cnt:(a,b)=>`${a} / ${b} desbloqueadas`,hint:"«?» con línea discontinua: un nivel por llegar o una insignia secreta. Su nombre se descubre al desbloquearla. Las insignias de Comunidad se obtienen por un hecho único: no cuentan en el total.",
@@ -1603,6 +1603,17 @@ const bx=()=>BX[LANG||"fr"]||BX.fr;
 const sbRpc=(f,b)=>fetch(SB.url+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const bDate=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return LANG==="en"?x.toLocaleDateString(T.loc,{day:"numeric",month:"short"}):x.getDate()+"/"+(x.getMonth()+1)};
 // Fenêtre « Nouveau badge ! » : le plus rare des nouveaux ; mot pour l'e-mail sur les 3 premières fenêtres sans e-mail
+// 15/12 (Gilles) : toucher un badge dans « Mes badges » montre comment l’obtenir (obtenu ou pas)
+function badgeDetail(id,row,pv,lock){
+  const B=BDG&&BDG[id];if(!B)return;const X=bx(),old=document.querySelector(".bpop");if(old)old.remove();
+  const pct=row&&+row.joueurs?Math.round(100*(+row.detenteurs||0)/+row.joueurs):null;
+  const el=document.createElement("div");el.className="bpop r2bdet";el.setAttribute("role","dialog");el.setAttribute("aria-label",bNom(B));
+  el.innerHTML=`<section>${row?`<span class="bdgb bl${B.niveau||2}${B.contour?" bc":""} big">${bdgMono(id,96)}</span>`:`<span class="r2lk big" aria-hidden="true">${lock}</span>`}
+    <h2>${hesc(bNom(B))}</h2><p class="r2how"><b>${X.comment}</b><br>${hesc(bDesc(B))}</p>
+    ${row?`<p class="r2le">${X.obt(bDate(row.le))}${pct!=null?`<br>${X.rare(pct)}`:""}</p>`:pv?`<p class="r2le">${hesc(pv)}</p>`:""}
+    <button class="bgo">${X.ok}</button></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};el.querySelector(".bgo").onclick=close;el.querySelector(".bgo").focus();
+}
 function badgePopup(rows,demo){
   let nv=rows.filter(r=>(demo||r.nouveau)&&BDG&&BDG[r.badge]);if(!nv.length)return;
   nv.sort((a,b)=>(+a.detenteurs)-(+b.detenteurs));if(demo)nv=nv.slice(0,1);const b=nv[0],B=BDG[b.badge],X=bx(),C=CPTX[LANG||"fr"];
@@ -1621,7 +1632,7 @@ function badgePopup(rows,demo){
   const k=el.querySelector("#bkeep");if(k)k.onclick=()=>cptFlow(el.querySelector("#bmail"),"add",r=>{if(r==="ok")setTimeout(close,1500);else if(!r)close()});
 }
 // Classement : toucher un badge montre son nom et sa condition dans une bulle
-document.addEventListener("click",e=>{const old=document.querySelector(".btip"),b=e.target.closest&&e.target.closest(".bdgb");if(old)old.remove();if(!b||!BDG||!BDG[b.dataset.b])return;
+document.addEventListener("click",e=>{const old=document.querySelector(".btip"),b=e.target.closest&&e.target.closest(".bdgb");if(old)old.remove();if(!b||!b.dataset.b||!BDG||!BDG[b.dataset.b])return;
   const B=BDG[b.dataset.b],r=b.getBoundingClientRect(),t=document.createElement("div");t.className="btip";t.innerHTML=`<b>${hesc(bNom(B))}</b>${hesc(bCourt(B))}`;document.body.appendChild(t);
   const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+scrollY+8)+"px"});
 addEventListener("scroll",()=>{const t=document.querySelector(".btip");if(t)t.remove()},{passive:true});
@@ -1654,11 +1665,12 @@ async function showBadges(back){
       items.push({b,pv})})}
   items.sort((a,b)=>(a.g?0:a.h?2:1)-(b.g?0:b.h?2:1)||a.b.num-b.b.num);
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
-  const tile=it=>{const b=it.b;if(it.g)return`<div class="r2bt"><button class="bdgb bl${b.niveau||2}${b.contour?" bc":""}" data-b="${b.id}" aria-label="${hesc(bNom(b))}">${bdgMono(b.id,58)}</button><span class="nm">${hesc(bNom(b))}</span></div>`;
+  const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt" data-bd="${b.id}" aria-label="${hesc(bNom(b))}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
-    return`<div class="r2bt off" title="${hesc(bDesc(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</div>`};
+    return`<button class="r2bt off" data-bd="${b.id}" data-pv="${hesc(it.pv||"")}" aria-label="${hesc(bNom(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</button>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
-    const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`};
+    const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`;
+    host.querySelectorAll("[data-bd]").forEach(x=>x.onclick=()=>badgeDetail(x.dataset.bd,got[x.dataset.bd],x.dataset.pv,lock))};
   host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 }
@@ -1892,7 +1904,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-15b";
+const SITE_V="2026-12-15c";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2549,6 +2561,16 @@ html.r2lock,html.r2lock body{overflow:hidden}
 /* 14/12 : phrase de fin, 3 lignes au plus pour ne pas couper les plus longues ; auteur des citations en petit */
 .r2end2 .r2phr{-webkit-line-clamp:2}
 
+/* 15/12 : « Mes badges », chaque badge se touche et montre comment l’obtenir */
+button.r2bt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;border-radius:12px}
+.r2bdet section{gap:12px}
+.r2bdet .big{width:96px;height:96px;display:flex;align-items:center;justify-content:center}
+.r2bdet .r2lk.big{border-radius:50%;background:var(--fond);color:var(--texte2)}
+.r2bdet .r2lk.big svg{width:40px;height:40px}
+.r2bdet .r2how{margin:0;font-size:1rem;line-height:1.45;color:var(--texte)}
+.r2bdet .r2how b{color:var(--texte2);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.r2bdet .r2le{margin:0;font-size:.9rem;color:var(--texte2)}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
