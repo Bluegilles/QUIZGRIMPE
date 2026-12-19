@@ -1046,7 +1046,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       let good=0;for(const k in links)if(+k===links[k])good++;
       // q.seul : une seule paire compte (ex. l'escalade en 1, « le reste ne compte pas » — Gilles 22/11)
       if(q.seul!=null){const ok=links[q.seul]===q.seul;const o=el("L",q.seul);if(o)o.classList.add(ok?"right":"wrong");draw();done(ok,ok?1:0,q.reponse||"");return}
-      opts.forEach(o=>{if(o.dataset.s==="L"){const i=+o.dataset.i;o.classList.add(links[i]===i?"right":"wrong")}});
+      opts.forEach(o=>{if(o.dataset.s==="L"){const i=+o.dataset.i,ok=links[i]===i;o.classList.add(ok?"right":"wrong");if(!ok)o.innerHTML=`<s>${o.innerHTML}</s><small class="pfix">→ ${hesc(q.right[i])}</small>`}}); // 19/12 (Gilles) : la bonne paire sous chaque erreur
       draw();done(good===n,pairsScore(good,n),T.pairsGood(good,n))};
   }
   if(q.type==="motus")completeGame(q,$("#motus"),(ok,score,extra)=>done(ok,score,extra));
@@ -1914,7 +1914,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-19o";
+const SITE_V="2026-12-19p";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2598,6 +2598,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .bpop .bautres .bplus{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:900 .9rem var(--body);color:var(--texte2)}
 .r2bt{position:relative}
 .r2bt.r2n .bdgb{position:relative}.r2bt.r2n .bdgb::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--rose);border:2px solid var(--carte);box-sizing:border-box}
+.link .opt.wrong:has(.pfix){text-decoration:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.link .opt .pfix{display:block;font:800 .8em/1.2 var(--body);color:var(--bleu-fonce,#0A7C99);text-decoration:none}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
