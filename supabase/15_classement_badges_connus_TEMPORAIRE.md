@@ -12,3 +12,7 @@ pilier, sociable, valeur_sure, vitrine_pleine.
 
 **À la mise en ligne de la refonte** : retirer la ligne `and b.badge not in (...)` de `public.classement`
 (le reste de la fonction ne change pas).
+
+**Mise à jour du 19/12/2026** : 24 badges de plus (n° 81 à 104, voir `16_badges_noel_progres.sql`) sont ajoutés
+à la même ligne d'exclusion, et à la liste des badges que l'ancien site ne marque pas « vus » dans `mes_badges`.
+À la mise en ligne de la refonte, retirer la ligne entière (les 46 badges).
