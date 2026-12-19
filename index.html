@@ -829,7 +829,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
     case"slider":{
       const sc=q.scale,mn=sc?0:q.min,mx=sc?sc.length-1:q.max,stp=sc?1:q.step,mid=sStart(q,sc,mn,mx,stp);
       const lab=v=>sc?sc[v]:uv(v,q.unit,stepDec(stp));
-      body=`<div class="slider">${q.visu==="devers"?angSVG():""}<output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div><button class="btn" id="go">${T.validate}</button>`;break}
+      body=`<div class="slider">${q.visu==="devers"?angSVG():""}<output id="out">${lab(mid)}</output><input type="range" id="rng" min="${mn}" max="${mx}" step="${stp}" value="${mid}" aria-label="${T.yourAnswer}"><div class="scale"><span>${lab(mn)}</span><span>${lab(mx)}</span></div></div>${q.indice?`<p class="hint" id="indt" hidden></p><div class="actions"><button class="btn ghost" id="ind">${T.hintBtn.replace(/50/,q.indice_cout||50)}</button></div>`:""}<button class="btn" id="go">${T.validate}</button>`;break}
     case"range":{
       const [a,b]=rStart(q);
       body=`<div class="slider"><output id="out">${a} – ${b}</output>
@@ -981,11 +981,12 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       done(ok,Math.max(0,1-dist/1000),T.youWere(q.place,dist))};
   }
   if(q.type==="slider"){
+    let usedInd=false;if($("#ind"))$("#ind").onclick=()=>{usedInd=true;const t=$("#indt");t.textContent=q.indice;t.hidden=false;$("#ind").closest(".actions").remove()}; // 19/12 (Gilles) : indice possible sur un curseur, coût q.indice_cout points
     const r=$("#rng"),sc=q.scale,lab=v=>sc?sc[v]:uv(v,q.unit,sc?0:stepDec(q.step));
     r.oninput=()=>{$("#out").textContent=lab(+r.value);if(q.visu==="devers")angSet(+r.value)};if(q.visu==="devers")angSet(+r.value);
-    $("#go").onclick=()=>{r.disabled=true;$("#go").remove();
+    $("#go").onclick=()=>{r.disabled=true;$("#go").remove();if($("#ind"))$("#ind").closest(".actions").remove();
       const v=+r.value,target=sc?sc.indexOf(q.a):q.a;if(q.visu==="devers")angAns(q.a);
-      const f=Math.round(sliderScore(q,v)*100)/100,ok=f>=1||(!q.scale&&q.ok_ecart!=null&&Math.abs(v-q.a)<=q.ok_ecart+1e-9); /* 13/12 : ok_ecart (Gilles) */QX=v===target?1:0;
+      const f=Math.max(0,Math.round((sliderScore(q,v)-(usedInd?(q.indice_cout||50)/100:0))*100)/100),ok=f>=1||(!q.scale&&q.ok_ecart!=null&&Math.abs(v-q.a)<=q.ok_ecart+1e-9); /* 13/12 : ok_ecart (Gilles) */QX=v===target?1:0;
       if(q.visu!=="devers"){ // 13/12 : refonte, la bonne réponse en grand, ta réponse en rose sur la règle
         const mn=+r.min,mxv=+r.max,pc=x=>Math.max(0,Math.min(100,(x-mn)/(mxv-mn||1)*100)),S=SLX[LANG]||SLX.fr,an=!sc&&!q.unit&&q.min>=1800&&q.max<=2100,d=Math.abs(v-target);
         const ta=sc?q.a:(q.reponse||lab(target)),tv=lab(v),a=pc(target),b=pc(v);
@@ -1914,7 +1915,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-20c";
+const SITE_V="2026-12-20e";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
