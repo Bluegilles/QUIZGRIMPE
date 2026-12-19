@@ -1616,9 +1616,14 @@ function badgeDetail(id,row,pv,lock){
     <button class="bgo">${X.ok}</button></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};el.querySelector(".bgo").onclick=close;el.querySelector(".bgo").focus();
 }
+// 19/12 (Gilles) : les badges reçus depuis moins de 24 h sont marqués « Nouveau » dans « Mes badges » (mémoire de ce téléphone)
+const BNEWX={fr:"Nouveau",en:"New",de:"Neu",es:"Nueva"};
+function bRecent(add){let m={};try{m=JSON.parse(localStorage.getItem("qg-brecent")||"{}")||{}}catch(e){}const t=Date.now();
+  (add||[]).forEach(id=>{if(!m[id])m[id]=t});for(const k in m)if(t-m[k]>864e5)delete m[k];
+  if(add)try{localStorage.setItem("qg-brecent",JSON.stringify(m))}catch(e){}return m}
 function badgePopup(rows,demo){
   let nv=rows.filter(r=>(demo||r.nouveau)&&BDG&&BDG[r.badge]);if(!nv.length)return;
-  nv.sort((a,b)=>(+a.detenteurs)-(+b.detenteurs));if(demo)nv=nv.slice(0,1);const b=nv[0],B=BDG[b.badge],X=bx(),C=CPTX[LANG||"fr"];
+  nv.sort((a,b)=>(+a.detenteurs)-(+b.detenteurs));if(demo)nv=nv.slice(0,1);else bRecent(nv.map(r=>r.badge));const b=nv[0],B=BDG[b.badge],X=bx(),C=CPTX[LANG||"fr"];
   const pc=+b.joueurs?Math.round(100*(+b.detenteurs)/(+b.joueurs)):null;
   let n=0;try{n=+localStorage.getItem("qg-bmail")||0}catch{}const mail=COMPTES&&!cptGet()&&pseudoGet()&&n<3;
   if(mail)try{localStorage.setItem("qg-bmail",n+1)}catch{}
@@ -1626,8 +1631,9 @@ function badgePopup(rows,demo){
   const el=document.createElement("div");el.className="bpop";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.nouveau);
   el.innerHTML=cf.map(([x,y,c,r])=>`<span class="cf" aria-hidden="true" style="left:calc(50% - 195px + ${x}px);top:${y}px;background:${c};transform:rotate(${r}deg)"></span>`).join("")+
     `<section><span class="bnew">${nv.length>1?X.nouveaux(nv.length):X.nouveau}</span><span class="bdgb bl${B.niveau||2}${B.contour?" bc":""}">${bdgMono(b.badge,120)}</span><div style="display:flex;flex-direction:column;gap:6px"><h2>${hesc(bNom(B))}</h2><p>${hesc(bDesc(B).replace(/[.!?]$/,""))}.${pc!=null?"<br>"+X.rare(pc):""}</p></div>
+    ${nv.length>1?`<div class="bautres" role="list">${nv.slice(1,9).map(r=>{const O=BDG[r.badge];return`<span role="listitem" class="bdgb bl${O.niveau||2}${O.contour?" bc":""}" aria-label="${hesc(bNom(O))}" title="${hesc(bNom(O))}">${bdgMono(r.badge,40)}</span>`}).join("")}${nv.length>9?`<span class="bplus">+${nv.length-9}</span>`:""}</div>`:""}
     ${mail?`<div class="bmail" id="bmail"><p>${X.mail}</p><button class="bgo" id="bkeep">${X.garder}</button></div><button class="blk m" id="bclose">${X.plusTard}</button>`:`<button class="bgo" id="bclose">${X.super}</button>`}
-    <button class="blk" id="bsee">${nv.length>1?X.autres(nv.length-1):X.voir}</button></section>`;
+    <button class="blk" id="bsee">${X.voir}</button></section>`;
   document.body.appendChild(el);const close=()=>el.remove();
   el.querySelector("#bclose").onclick=close;el.onclick=e=>{if(e.target===el)close()};
   el.querySelector("#bsee").onclick=()=>{close();showBadges()};
@@ -1652,7 +1658,7 @@ async function showBadges(back){
   const host=$("#bbody");if(!host)return;
   if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
   if(rows.some(r=>r.nouveau))setTimeout(()=>badgePopup(rows,false),600); // 13/12 (Gilles) : un badge pas encore montré s’affiche aussi en ouvrant « Mes badges »
-  const got={};rows.forEach(r=>got[r.badge]=r);const all=Object.values(BDG).sort((a,b)=>a.num-b.num);
+  const got={};rows.forEach(r=>got[r.badge]=r);const RC=bRecent(rows.filter(r=>r.nouveau).map(r=>r.badge));const all=Object.values(BDG).sort((a,b)=>a.num-b.num);
   const norm=all.filter(b=>b.theme!=="Communauté"),nb=norm.filter(b=>got[b.id]).length;
   // 13/12 : refonte (option 2). Une seule grille, trois onglets, les badges en jaune : pâle = courant, vif = moins courant, sombre = rare.
   const BT=BXT[LANG]||BXT.fr,items=[];
@@ -1660,14 +1666,14 @@ async function showBadges(back){
     const L=all.filter(b=>b.theme===th),com=th==="Communauté";if(com&&!L.some(b=>got[b.id]))continue;
     let suiv={};for(const pre in PALIERS){const nx=L.filter(b=>b.id.startsWith(pre)&&!got[b.id]).sort((a,b)=>a.num-b.num)[0];if(nx)suiv[nx.id]=pre}
     (com?L.filter(b=>got[b.id]):L).forEach(b=>{
-      if(got[b.id]){items.push({b,g:1});return}
+      if(got[b.id]){items.push({b,g:1,n:RC[b.id]?1:0});return}
       const pre=Object.keys(PALIERS).find(p=>b.id.startsWith(p));
       if(pre&&!suiv[b.id]||!pre&&b.surprise){items.push({b,h:1});return}
       let pv="";if(pre&&pr){const v=pre==="serie_"?+pr.serie:+pr.points,cible=+b.id.slice(pre.length);pv=pre==="serie_"?X.jours(v,cible):X.pts(v.toLocaleString(T.loc),cible.toLocaleString(T.loc))}
       items.push({b,pv})})}
-  items.sort((a,b)=>(a.g?0:a.h?2:1)-(b.g?0:b.h?2:1)||a.b.num-b.b.num);
+  items.sort((a,b)=>(a.g?(a.n?-1:0):a.h?2:1)-(b.g?(b.n?-1:0):b.h?2:1)||a.b.num-b.b.num);
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
-  const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt" data-bd="${b.id}" aria-label="${hesc(bNom(b))}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
+  const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt${it.n?" r2n":""}" data-bd="${b.id}" aria-label="${hesc(bNom(b))}${it.n?" ("+BNEWX[LANG||"fr"]+")":""}">${it.n?`<span class="r2new" aria-hidden="true">${BNEWX[LANG||"fr"]}</span>`:""}<span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
     return`<button class="r2bt off" data-bd="${b.id}" data-pv="${hesc(it.pv||"")}" aria-label="${hesc(bNom(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</button>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
@@ -1908,7 +1914,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-19g";
+const SITE_V="2026-12-19h";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2586,6 +2592,12 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2fst .st b{align-items:baseline}.r2fst .st b svg{align-self:center}
 .r2fst .st b small{color:var(--texte)}
 .r2fdf b{gap:2px!important}.r2fdf b small{margin-right:4px}
+/* 19/12 (Gilles) : la fenêtre montre tous les nouveaux badges ; pastille « Nouveau » 24 h dans « Mes badges » */
+.bpop .bautres{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:-4px}
+.bpop .bautres .bdgb{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.bpop .bautres .bplus{align-self:center;font:900 .9rem var(--body);color:var(--texte2)}
+.r2bt{position:relative}
+.r2bt .r2new{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:1;padding:2px 7px;border-radius:999px;background:var(--rose);color:#fff;font:900 .6rem/1.3 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
