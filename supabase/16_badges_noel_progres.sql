@@ -1,4 +1,5 @@
 -- Le Quiz de la Grimpe : 24 nouveaux badges (19/12/2026, validés par Gilles), n° 81 à 104 de la planche.
+-- + Zorro (20 défis gagnés) et Maître d'armes (50), n° 105 et 106 (19/12, Gilles). Défis comptés comme Cyrano.
 -- 1. calcul_badges_suite() : le calcul des 24 badges.
 -- 2. mes_badges : les ajoute ; l'ancien site ne les marque pas « vus » (il ne sait pas les montrer).
 -- 3. classement : les exclut du « badge le plus rare » tant que la refonte n'est pas en ligne (temporaire).
@@ -130,9 +131,27 @@ b_sc as (
    group by device having count(*) >= 4
   union all
   select s.device, 'calendrier_avent', min(semn.lundi) + 4 from s join semn on s.quiz between semn.lundi and semn.lundi + 4
-   where s.a_temps group by s.device, semn.lundi having count(distinct s.quiz) = 5)
+   where s.a_temps group by s.device, semn.lundi having count(distinct s.quiz) = 5),
+
+-- DÉFIS (même calcul que Cyrano dans calcul_badges_plus)
+sx as (select s.device, s.quiz, s.score, s.created_at, s.defi from public.scores s where not s.exclu),
+dj as (
+  select s.device as joueur, j.device as lanceur, s.quiz, s.score as son_score, s.created_at
+  from sx s join public.joueurs j on j.cle = lower(trim(s.defi))
+  where s.defi is not null and j.device <> s.device),
+duel as (
+  select dj.joueur as device, dj.quiz, dj.created_at as t, dj.son_score as mien, l.score as leur
+  from dj join sd l on l.device = dj.lanceur and l.quiz = dj.quiz
+  union all
+  select dj.lanceur, dj.quiz, dj.created_at, l.score, dj.son_score
+  from dj join sd l on l.device = dj.lanceur and l.quiz = dj.quiz),
+b_defi as (
+  select device, 'zorro', (array_agg(quiz order by t))[20] from duel where mien > leur group by device having count(*) >= 20
+  union all
+  select device, 'maitre_armes', (array_agg(quiz order by t))[50] from duel where mien > leur group by device having count(*) >= 50)
 
 select * from b_jour
+union all select * from b_defi
 union all select * from b_sem
 union all select * from b_cum
 union all select * from b_sc
@@ -173,7 +192,7 @@ begin
       'calendrier_avent','three_peat','regne','dynastie','triple','carre_as','cinq_etoiles',
       'europa_league','conference_league','centre_formation','dans_le_wagon','bonne_moitie','au_dessus_du_lot','ascenseur',
       'en_progres','crescendo','courbe_ascendante','premier_pas','centurion','demi_boss','record_perso','remontada',
-      'metro_boulot_quiz','espoir'));
+      'metro_boulot_quiz','espoir','zorro','maitre_armes'));
 end $function$;
 revoke all on function public.mes_badges(uuid, boolean) from public;
 grant execute on function public.mes_badges(uuid, boolean) to anon, authenticated;
@@ -201,7 +220,7 @@ language sql stable security definer set search_path = public as $function$
     where b.device in (select device from c)
       -- 16/12/2026 et 19/12/2026 (temporaire) : badges de la refonte, pas encore connus du site en ligne. A retirer a la mise en ligne de la refonte.
       and b.badge not in ('abonne','bonne_resolution','bougie','collectionneur','contemplatif','cyrano','david','habitue','highlander','indeboulonnable','introuvable','jackpot','jour_sans','meuble','monte_cristo','pere_noel','phenix','photo_finish','pilier','sociable','valeur_sure','vitrine_pleine',
-        'calendrier_avent','three_peat','regne','dynastie','triple','carre_as','cinq_etoiles','europa_league','conference_league','centre_formation','dans_le_wagon','bonne_moitie','au_dessus_du_lot','ascenseur','en_progres','crescendo','courbe_ascendante','premier_pas','centurion','demi_boss','record_perso','remontada','metro_boulot_quiz','espoir')
+        'calendrier_avent','three_peat','regne','dynastie','triple','carre_as','cinq_etoiles','europa_league','conference_league','centre_formation','dans_le_wagon','bonne_moitie','au_dessus_du_lot','ascenseur','en_progres','crescendo','courbe_ascendante','premier_pas','centurion','demi_boss','record_perso','remontada','metro_boulot_quiz','espoir','zorro','maitre_armes')
     order by b.device, rar.n, b.le, b.badge)
   select c.rang, c.pseudo, c.points, c.parties, c.est_moi, rare.badge
   from c left join rare on rare.device = c.device
