@@ -1173,7 +1173,7 @@ function serieMaj(el,local,fmt){if(!el)return;serieServeur().then(n=>{if(n>local
 // --- Pseudo (parcours : on joue sans compte, le pseudo est proposé à la fin du quiz) ---
 const PKEY="qg-pseudo";
 function pseudoGet(){try{return localStorage.getItem(PKEY)||""}catch{return""}}
-function pseudoSet(v){try{v?localStorage.setItem(PKEY,v):localStorage.removeItem(PKEY)}catch{}if(v&&typeof concoursPopup==="function")setTimeout(()=>concoursPopup(),800)} // 20/12 (Gilles) : un nouveau joueur voit aussi la fenêtre du concours, dès qu’il a choisi son pseudo
+function pseudoSet(v){try{v?localStorage.setItem(PKEY,v):localStorage.removeItem(PKEY)}catch{}}
 const hesc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const PSEUDO={
  fr:{t:["Alpha","Cyber","Hyper","Super","Captain","Turbo","Docteur","Méga","Iron","Judge","Supra","MC","Big","Major","Magique","Sombre",["Papy","Mamie"],["Prince","Princesse"],["Tonton","Tata"],["Seigneur","Dame"],["Maître","Maîtresse"],["Frère","Sœur"],["Mister","Lady"],["Señor","Señora"],["King","Queen"]],
@@ -1905,18 +1905,19 @@ async function semaineRecap(force){
     <p class="r2semme">${me?M.me(F.rk(+me.rang),rows.length.toLocaleString(T.loc),(+me.points).toLocaleString(T.loc)):M.none}</p><p>${M.nouv}</p>
     <button class="bgo" id="sgo">${go?M.go:M.ok}</button></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
-  el.querySelector("#sgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#sgo").focus();
+  el.querySelector("#sgo").onclick=()=>{close();if(typeof concoursAVoir==="function"&&concoursAVoir())return;const g=$("#go1");if(g)g.click()};el.querySelector("#sgo").focus();
 }
 // 20/12 (Gilles) : concours de Noël, du lundi 21 au vendredi 25/12 ; 1 quiz joué le jour même = 1 chance ; tirage le dimanche 27/12, 3 gagnants
 function concoursOuvert(){const t=ymd(new Date());return t>=CONCOURS.debut&&t<=CONCOURS.lien}
+function concoursAVoir(){const t=ymd(new Date());if(!JOUEUR||APERCU||t<CONCOURS.debut||t>CONCOURS.fin)return false;try{return!localStorage.getItem(CONCOURS.cle)}catch(e){return false}}
 async function concoursPopup(force){
   const t=ymd(new Date());
-  if(!force){if(!JOUEUR||APERCU||!pseudoGet()||t<CONCOURS.debut||t>CONCOURS.fin)return;let v=null;try{v=localStorage.getItem(CONCOURS.cle)}catch(e){}if(v)return}
-  // 21/12 (Gilles) : jamais pendant un quiz (le chrono tourne) : la fenêtre attend la fin du quiz, et que la fenêtre du lundi soit fermée
-  const enJeu=()=>{const ls=document.querySelector(".langsel");return !!(Array.isArray(qs)&&qs.length&&idx<qs.length&&ls&&ls.style.display==="none")};
-  const occupe=()=>enJeu()||document.querySelector(".bpop,.r2fiche");
-  for(let i=0;i<1800&&occupe();i++)await new Promise(r=>setTimeout(r,1000));
-  if(occupe())return;await new Promise(r=>setTimeout(r,1200));if(occupe())return;
+  if(!force&&!concoursAVoir())return; // 21/12 (Gilles) : aussi pour les nouveaux joueurs, dès leur première visite, avant de jouer
+  // 21/12 (Gilles) : jamais pendant un quiz (le chrono tourne) ; elle vient juste après la fenêtre des résultats de la semaine, avant le quiz
+  const enJeu=window.enJeu=()=>{const ls=document.querySelector(".langsel");return !!(Array.isArray(qs)&&qs.length&&idx<qs.length&&ls&&ls.style.display==="none")};
+  const occupe=()=>enJeu()||document.querySelector(".bpop,.r2fiche,.langpick");
+  for(let i=0;i<3000&&!enJeu()&&document.querySelector(".bpop,.r2fiche,.langpick");i++)await new Promise(r=>setTimeout(r,200)); // aussi : un tout nouveau visiteur choisit d’abord sa langue
+  if(occupe())return; // quiz en cours : rien maintenant, la fenêtre viendra à la prochaine visite
   if(!force)try{localStorage.setItem(CONCOURS.cle,"1")}catch(e){}
   const X=CCX[LANG]||CCX.fr,el=document.createElement("div");el.className="bpop r2cc";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
   el.innerHTML=`<section><div class="r2ccst" aria-hidden="true"><img src="img/concours/sticker1.png" alt=""><img src="img/concours/sticker2.png" alt=""><img src="img/concours/sticker3.png" alt=""></div><h2>${X.t}</h2><p>${X.l1}</p><div class="r2cceq"><b>${X.eq[0]}</b><span>=</span><b>${X.eq[1]}</b></div><p>${X.tir}</p><button class="bgo" id="ccgo">${X.go}</button><a class="r2ccreg" href="reglement.html" target="_blank" rel="noopener">${X.reg}</a></section>`;
@@ -1937,7 +1938,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-21b";
+const SITE_V="2026-12-21c";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
