@@ -1912,8 +1912,11 @@ function concoursOuvert(){const t=ymd(new Date());return t>=CONCOURS.debut&&t<=C
 async function concoursPopup(force){
   const t=ymd(new Date());
   if(!force){if(!JOUEUR||APERCU||!pseudoGet()||t<CONCOURS.debut||t>CONCOURS.fin)return;let v=null;try{v=localStorage.getItem(CONCOURS.cle)}catch(e){}if(v)return}
-  for(let i=0;i<60&&document.querySelector(".bpop,.r2fiche");i++)await new Promise(r=>setTimeout(r,1000)); // attend que la fenêtre du lundi soit fermée
-  if(document.querySelector(".bpop,.r2fiche"))return;
+  // 21/12 (Gilles) : jamais pendant un quiz (le chrono tourne) : la fenêtre attend la fin du quiz, et que la fenêtre du lundi soit fermée
+  const enJeu=()=>{const ls=document.querySelector(".langsel");return !!(Array.isArray(qs)&&qs.length&&idx<qs.length&&ls&&ls.style.display==="none")};
+  const occupe=()=>enJeu()||document.querySelector(".bpop,.r2fiche");
+  for(let i=0;i<1800&&occupe();i++)await new Promise(r=>setTimeout(r,1000));
+  if(occupe())return;await new Promise(r=>setTimeout(r,1200));if(occupe())return;
   if(!force)try{localStorage.setItem(CONCOURS.cle,"1")}catch(e){}
   const X=CCX[LANG]||CCX.fr,el=document.createElement("div");el.className="bpop r2cc";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
   el.innerHTML=`<section><div class="r2ccst" aria-hidden="true"><img src="img/concours/sticker1.png" alt=""><img src="img/concours/sticker2.png" alt=""><img src="img/concours/sticker3.png" alt=""></div><h2>${X.t}</h2><p>${X.l1}</p><div class="r2cceq"><b>${X.eq[0]}</b><span>=</span><b>${X.eq[1]}</b></div><p>${X.tir}</p><button class="bgo" id="ccgo">${X.go}</button><a class="r2ccreg" href="reglement.html" target="_blank" rel="noopener">${X.reg}</a></section>`;
@@ -1934,7 +1937,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-21a";
+const SITE_V="2026-12-21b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
