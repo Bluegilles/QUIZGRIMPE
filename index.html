@@ -1172,7 +1172,7 @@ function serieMaj(el,local,fmt){if(!el)return;serieServeur().then(n=>{if(n>local
 // --- Pseudo (parcours : on joue sans compte, le pseudo est proposé à la fin du quiz) ---
 const PKEY="qg-pseudo";
 function pseudoGet(){try{return localStorage.getItem(PKEY)||""}catch{return""}}
-function pseudoSet(v){try{v?localStorage.setItem(PKEY,v):localStorage.removeItem(PKEY)}catch{}}
+function pseudoSet(v){try{v?localStorage.setItem(PKEY,v):localStorage.removeItem(PKEY)}catch{}if(v&&typeof concoursPopup==="function")setTimeout(()=>concoursPopup(),800)} // 20/12 (Gilles) : un nouveau joueur voit aussi la fenêtre du concours, dès qu’il a choisi son pseudo
 const hesc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const PSEUDO={
  fr:{t:["Alpha","Cyber","Hyper","Super","Captain","Turbo","Docteur","Méga","Iron","Judge","Supra","MC","Big","Major","Magique","Sombre",["Papy","Mamie"],["Prince","Princesse"],["Tonton","Tata"],["Seigneur","Dame"],["Maître","Maîtresse"],["Frère","Sœur"],["Mister","Lady"],["Señor","Señora"],["King","Queen"]],
