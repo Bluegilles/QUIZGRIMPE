@@ -653,10 +653,10 @@ if(!LANGS.includes(LANG))LANG=null;
 if(!LANG){try{const nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);if(String(nl[0]||"").toLowerCase().startsWith("fr"))LANG="fr"}catch{}}
 let T=I18N[LANG||"fr"];
 const CONCOURS={debut:"2026-12-21",fin:"2026-12-25",lien:"2026-12-27",cle:"qg-concours-noel-2026"};
-const CCX={fr:{t:"🎁 Cette semaine, gagne une planche de stickers !",l:["Chaque quiz joué te donne une chance de gagner.","Joue les 5 quiz de la semaine : 5 chances de gagner.","Tirage le dimanche 27 décembre."],go:"C’est parti !",reg:"Règlement"},
- en:{t:"🎁 This week, win a sticker sheet!",l:["Every quiz you play gives you a chance to win.","Play all 5 quizzes this week: 5 chances to win.","Draw on Sunday 27 December."],go:"Let’s go!",reg:"Rules"},
- de:{t:"🎁 Diese Woche: Gewinne einen Stickerbogen!",l:["Jedes gespielte Quiz ist eine Gewinnchance.","Spiel alle 5 Quiz der Woche: 5 Gewinnchancen.","Ziehung am Sonntag, 27. Dezember."],go:"Los geht’s!",reg:"Teilnahmebedingungen"},
- es:{t:"🎁 ¡Esta semana, gana una lámina de pegatinas!",l:["Cada quiz que juegas te da una oportunidad de ganar.","Juega los 5 quizzes de la semana: 5 oportunidades de ganar.","Sorteo el domingo 27 de diciembre."],go:"¡Vamos!",reg:"Bases"}};
+const CCX={fr:{t:"🎁 Cette semaine, gagne une planche de stickers !",l1:"Chaque quiz joué te donne une chance de gagner.",eq:["5 quiz joués cette semaine","5 chances de gagner"],tir:"Tirage le dimanche 27 décembre.",go:"C’est parti !",reg:"Règlement"},
+ en:{t:"🎁 This week, win a sticker sheet!",l1:"Every quiz you play gives you a chance to win.",eq:["5 quizzes played this week","5 chances to win"],tir:"Draw on Sunday 27 December.",go:"Let’s go!",reg:"Rules"},
+ de:{t:"🎁 Diese Woche: Gewinne einen Stickerbogen!",l1:"Jedes gespielte Quiz ist eine Gewinnchance.",eq:["5 gespielte Quiz diese Woche","5 Gewinnchancen"],tir:"Ziehung am Sonntag, 27. Dezember.",go:"Los geht’s!",reg:"Teilnahmebedingungen"},
+ es:{t:"🎁 ¡Esta semana, gana una lámina de pegatinas!",l1:"Cada quiz que juegas te da una oportunidad de ganar.",eq:["5 quizzes jugados esta semana","5 oportunidades de ganar"],tir:"Sorteo el domingo 27 de diciembre.",go:"¡Vamos!",reg:"Bases"}};
 function setLang(l){LANG=l;T=I18N[l];try{localStorage.setItem("qg-langue",l)}catch{};applyLangStatic();try{$("#contact").textContent=(CTX[l]||CTX.fr).lnk;const rg=$("#r2reg");if(rg){rg.hidden=!concoursOuvert();rg.textContent=(CCX[l]||CCX.fr).reg}}catch(e){}}
 const RULES={
 fr:{t:"Comment ça marche",ok:"C’est parti",l:["**Un quiz par jour**, du lundi au vendredi, mis en ligne à minuit.", "**8 questions, 800 points.** Une réponse presque juste rapporte une partie des points.", "**Ne traîne pas** : après quelques secondes, tu perds un peu de points chaque seconde (jusqu’à 20 % de moins).", "**Seul le quiz du jour compte au classement** : une seule partie, et celui du vendredi compte tout le week‑end. Les anciens quiz se jouent pour le plaisir.", "**Ta série** monte avec chaque quiz du jour joué. Le week‑end ne la casse pas.", "**Le quiz est dur** : 800, c’est presque impossible. Dans « Mes scores », revois tes réponses et lis les explications, c’est là qu’on apprend."]},
@@ -1915,7 +1915,7 @@ async function concoursPopup(force){
   if(document.querySelector(".bpop,.r2fiche"))return;
   if(!force)try{localStorage.setItem(CONCOURS.cle,"1")}catch(e){}
   const X=CCX[LANG]||CCX.fr,el=document.createElement("div");el.className="bpop r2cc";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
-  el.innerHTML=`<section><h2>${X.t}</h2>${X.l.map(x=>`<p>${x}</p>`).join("")}<button class="bgo" id="ccgo">${X.go}</button><a class="r2ccreg" href="reglement.html" target="_blank" rel="noopener">${X.reg}</a></section>`;
+  el.innerHTML=`<section><div class="r2ccst" aria-hidden="true"><img src="img/concours/sticker1.png" alt=""><img src="img/concours/sticker2.png" alt=""><img src="img/concours/sticker3.png" alt=""></div><h2>${X.t}</h2><p>${X.l1}</p><div class="r2cceq"><b>${X.eq[0]}</b><span>=</span><b>${X.eq[1]}</b></div><p>${X.tir}</p><button class="bgo" id="ccgo">${X.go}</button><a class="r2ccreg" href="reglement.html" target="_blank" rel="noopener">${X.reg}</a></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.querySelector("#ccgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#ccgo").focus();
 }
@@ -2621,6 +2621,9 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 /* 20/12 : fenêtre du concours de Noël */
 .r2cc section{text-align:center}.r2cc h2{margin-bottom:10px}.r2cc p{margin:6px 0}
 .r2cc .bgo{margin-top:14px}.r2ccreg{display:block;margin-top:12px;font:800 .8rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px}
+.r2ccst{display:flex;justify-content:center;margin:-4px 0 14px}.r2ccst img{width:92px;height:92px;margin:0 -10px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.r2ccst img:nth-child(1){transform:rotate(-12deg) translateY(8px)}.r2ccst img:nth-child(2){width:108px;height:108px;z-index:1;position:relative}.r2ccst img:nth-child(3){transform:rotate(12deg) translateY(8px)}
+.r2cceq{display:flex;flex-direction:column;align-items:center;gap:2px;margin:12px 0}.r2cceq b{font:900 1.05rem var(--body);color:var(--texte)}.r2cceq span{font:900 1.3rem/1 var(--body);color:var(--rose)}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
