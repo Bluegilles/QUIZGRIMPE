@@ -310,7 +310,7 @@ body.apercu .modes{display:none!important} /* 08/12 : Gilles n’a plus besoin d
   <div class="rope" id="rope"></div>
   <main id="stage"></main>
   <p class="note">Prototype. « Quiz au hasard » tire 5 questions dans la banque : une par famille (outdoor, compétition, athlètes, cotations) plus une libre, 5 formats différents, de la plus facile à la plus dure. Le numéro de chaque question est affiché pour pouvoir la retrouver dans la page de relecture. Les questions carte et image ne sont pas encore jouables ici.</p>
-  <footer class="r2foot"><span>le quiz de la grimpe, par Bluegilles</span><button id="contact" class="r2cl"></button></footer>
+  <footer class="r2foot"><span>le quiz de la grimpe, par Bluegilles</span><button id="contact" class="r2cl"></button><a id="r2reg" class="r2cl" href="reglement.html" target="_blank" rel="noopener" hidden></a></footer>
   <button class="vj" id="vj"></button>
   <button class="vj" id="vpl">👁 Aperçu : l’accueil quand on a déjà joué le quiz du jour</button>
 </div>
@@ -652,7 +652,12 @@ if(!LANGS.includes(LANG))LANG=null;
 // Navigateur réglé en français (France, Belgique, Suisse, Québec…) : français direct, sans écran de choix
 if(!LANG){try{const nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);if(String(nl[0]||"").toLowerCase().startsWith("fr"))LANG="fr"}catch{}}
 let T=I18N[LANG||"fr"];
-function setLang(l){LANG=l;T=I18N[l];try{localStorage.setItem("qg-langue",l)}catch{};applyLangStatic();try{$("#contact").textContent=(CTX[l]||CTX.fr).lnk}catch(e){}}
+const CONCOURS={debut:"2026-12-21",fin:"2026-12-25",lien:"2026-12-27",cle:"qg-concours-noel-2026"};
+const CCX={fr:{t:"🎁 Cette semaine, gagne une planche de stickers !",l:["Chaque quiz joué te donne une chance de gagner.","Joue les 5 quiz de la semaine : 5 chances de gagner.","Tirage le dimanche 27 décembre."],go:"C’est parti !",reg:"Règlement"},
+ en:{t:"🎁 This week, win a sticker sheet!",l:["Every quiz you play gives you a chance to win.","Play all 5 quizzes this week: 5 chances to win.","Draw on Sunday 27 December."],go:"Let’s go!",reg:"Rules"},
+ de:{t:"🎁 Diese Woche: Gewinne einen Stickerbogen!",l:["Jedes gespielte Quiz ist eine Gewinnchance.","Spiel alle 5 Quiz der Woche: 5 Gewinnchancen.","Ziehung am Sonntag, 27. Dezember."],go:"Los geht’s!",reg:"Teilnahmebedingungen"},
+ es:{t:"🎁 ¡Esta semana, gana una lámina de pegatinas!",l:["Cada quiz que juegas te da una oportunidad de ganar.","Juega los 5 quizzes de la semana: 5 oportunidades de ganar.","Sorteo el domingo 27 de diciembre."],go:"¡Vamos!",reg:"Bases"}};
+function setLang(l){LANG=l;T=I18N[l];try{localStorage.setItem("qg-langue",l)}catch{};applyLangStatic();try{$("#contact").textContent=(CTX[l]||CTX.fr).lnk;const rg=$("#r2reg");if(rg){rg.hidden=!concoursOuvert();rg.textContent=(CCX[l]||CCX.fr).reg}}catch(e){}}
 const RULES={
 fr:{t:"Comment ça marche",ok:"C’est parti",l:["**Un quiz par jour**, du lundi au vendredi, mis en ligne à minuit.", "**8 questions, 800 points.** Une réponse presque juste rapporte une partie des points.", "**Ne traîne pas** : après quelques secondes, tu perds un peu de points chaque seconde (jusqu’à 20 % de moins).", "**Seul le quiz du jour compte au classement** : une seule partie, et celui du vendredi compte tout le week‑end. Les anciens quiz se jouent pour le plaisir.", "**Ta série** monte avec chaque quiz du jour joué. Le week‑end ne la casse pas.", "**Le quiz est dur** : 800, c’est presque impossible. Dans « Mes scores », revois tes réponses et lis les explications, c’est là qu’on apprend."]},
 en:{t:"How it works",ok:"Got it",l:["**One quiz a day**, Monday to Friday, out at midnight.", "**8 questions, 800 points.** A nearly right answer still earns some points.", "**Don’t hang around**: after a few seconds, you lose a few points every second (up to 20% less).", "**Only today’s quiz counts for the leaderboard**: one go only, and Friday’s quiz counts all weekend. Older quizzes are just for fun.", "**Your streak** grows with every daily quiz you play. Weekends don’t break it.", "**It’s hard**: scoring 800 is almost impossible. In “My scores”, review your answers and read the explanations — that’s where you learn."]},
@@ -1901,13 +1906,26 @@ async function semaineRecap(force){
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.querySelector("#sgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#sgo").focus();
 }
+// 20/12 (Gilles) : concours de Noël, du lundi 21 au vendredi 25/12 ; 1 quiz joué le jour même = 1 chance ; tirage le dimanche 27/12, 3 gagnants
+function concoursOuvert(){const t=ymd(new Date());return t>=CONCOURS.debut&&t<=CONCOURS.lien}
+async function concoursPopup(force){
+  const t=ymd(new Date());
+  if(!force){if(!JOUEUR||APERCU||!pseudoGet()||t<CONCOURS.debut||t>CONCOURS.fin)return;let v=null;try{v=localStorage.getItem(CONCOURS.cle)}catch(e){}if(v)return}
+  for(let i=0;i<60&&document.querySelector(".bpop,.r2fiche");i++)await new Promise(r=>setTimeout(r,1000)); // attend que la fenêtre du lundi soit fermée
+  if(document.querySelector(".bpop,.r2fiche"))return;
+  if(!force)try{localStorage.setItem(CONCOURS.cle,"1")}catch(e){}
+  const X=CCX[LANG]||CCX.fr,el=document.createElement("div");el.className="bpop r2cc";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
+  el.innerHTML=`<section><h2>${X.t}</h2>${X.l.map(x=>`<p>${x}</p>`).join("")}<button class="bgo" id="ccgo">${X.go}</button><a class="r2ccreg" href="reglement.html" target="_blank" rel="noopener">${X.reg}</a></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
+  el.querySelector("#ccgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#ccgo").focus();
+}
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"")+`<button id="apsem">📅 Résultats de la semaine</button>`;
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"")+`<button id="apsem">📅 Résultats de la semaine</button><button id="apcc">🎁 Concours</button>`;
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
-    {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)} /* 14/12 : voir la fenêtre du lundi */
+    {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
@@ -1930,7 +1948,7 @@ const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>
 // 13/12 : quiz de test avec chaque format deux fois (?formats), pour Gilles. Rien n'est enregistré ni envoyé.
 const FMTS=new URLSearchParams(location.search).has("formats");
 if(FMTS)Promise.all([progLoad,fetch("formats.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{FMTQ=d})]).then(()=>{mode="all";start()});
-else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap());
+else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap()).then(()=>concoursPopup());
 else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
 else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).then(d=>{BANKQ=d})]).then(start).catch(()=>{mode="daily";start()});
 </script>
@@ -2600,6 +2618,9 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2bt{position:relative}
 .r2bt.r2n .bdgb{position:relative}.r2bt.r2n .bdgb::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--rose);border:2px solid var(--carte);box-sizing:border-box}
 .link .opt.wrong:has(.pfix){text-decoration:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.link .opt .pfix{display:block;font:800 .8em/1.2 var(--body);color:var(--bleu-fonce,#0A7C99);text-decoration:none}
+/* 20/12 : fenêtre du concours de Noël */
+.r2cc section{text-align:center}.r2cc h2{margin-bottom:10px}.r2cc p{margin:6px 0}
+.r2cc .bgo{margin-top:14px}.r2ccreg{display:block;margin-top:12px;font:800 .8rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
