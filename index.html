@@ -1722,7 +1722,7 @@ async function ficheJoueur(p,rang,pts,tab,moi){
     <p class="st r2fdf"><b>${dw} / ${dn}</b><span>${X.defis}</span></p></div>
     <div class="r2fsec"><h3>${X.badges}</h3>${bs.length?`<span>${nOk} / ${nTot}</span>`:""}</div>
     ${bs.length?`<div class="r2fgrid" id="r2fbd">${bs.slice(0,8).map(tile).join("")}</div>`:`<p class="hint">${X.none}</p>`}
-    ${L.length?`<div class="r2fsec"><h3>${X.last(L.length)}</h3></div><div class="r2fbars" role="img" aria-label="${hesc(L.map(x=>x.score).join(", "))}">${"<i class=\"vide\"></i>".repeat(8-L.length)}${L.map((x,i)=>`<i class="${i===L.length-1?"cur":""}" style="height:${Math.max(4,Math.round(+x.score/mx*100))}%"><em>${(+x.score).toLocaleString(T.loc)}</em></i>`).join("")}</div>`:""}
+    ${L.length?`<div class="r2fsec"><h3>${X.last(L.length)}</h3></div><div class="r2fbars" role="img" aria-label="${hesc(L.map(x=>x.score).join(", "))}">${"<i class=\"vide\"></i>".repeat(8-L.length)}${L.map((x,i)=>`<i class="${i===L.length-1?"cur":""}" style="height:${Math.max(4,Math.round(Math.min(800,+x.score)/8))}%"><em>${(+x.score).toLocaleString(T.loc)}</em></i>`).join("")}</div>`:""}
     ${bs.length>8?`<button class="btn ghost r2fall" aria-expanded="false">${X.all(bs.length)}</button>`:""}`;
   const ab=body.querySelector(".r2fall");if(ab)ab.onclick=()=>{const open=ab.getAttribute("aria-expanded")!=="true";ab.setAttribute("aria-expanded",open);body.querySelector("#r2fbd").innerHTML=(open?bs:bs.slice(0,8)).map(tile).join("");ab.textContent=open?X.less:X.all(bs.length)};
 }
@@ -1825,7 +1825,7 @@ function statsData(){
 function statsHTML(){
   const S=STX[LANG||"fr"],X=mx(),D=statsData(),last=D.list.slice(-8),H=histLoad(); // 14/12 (Gilles) : 8 places fixes
   const bars=Array.from({length:8-last.length},()=>`<span class="b2 vide" aria-hidden="true"><i></i><span></span></span>`).join("")+last.map(x=>{const dt=new Date(x.quiz+"T12:00:00"),rv=PROG&&PROG[x.quiz]&&H.some(g=>g.quiz===x.quiz&&g.grid);
-    return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:${Math.max(3,Math.round(x.pts/8))}%"><em>${x.pts}</em></i><span>${dt.getDate()}</span></button>`}).join("");
+    return `<button class="b2" data-q="${x.quiz}" data-p="${x.pts}"${rv?' data-rv="1"':""} aria-label="${dt.toLocaleDateString(T.loc,{day:"numeric",month:"long"})} · ${x.pts}"><i style="height:calc((100% - 22px) * ${Math.max(.03,Math.min(1,x.pts/800)).toFixed(3)})"><em>${x.pts}</em></i><span>${dt.getDate()}</span></button>`}).join("");
   return `${D.n?`<div class="r2fst"><p class="st"><b>${D.n}</b><span>${S.played}</span></p><p class="st" id="sertile">${serieTile(D.streak)}</p></div>
       <div class="r2fst r2fst3"><p class="st"><b>${D.best}</b><span>${S.best}</span></p><p class="st"><b>${D.avg}</b><span>${S.avg}</span></p><p class="st r2fdf" id="defitile"><b>0 / 0</b><span>${FX[LANG||"fr"].defis}</span></p></div>
       <h3 class="lbh">${X.last(last.length)}</h3><div class="r2chart"><div class="bars2">${bars}</div><div class="rvsel" id="rvsel"></div></div><p class="hint">${X.sel}<br>${S.note}</p>`:(()=>{const k=baseOffset(),d=new Date();d.setDate(d.getDate()+k); // jamais joué : message + bouton (Gilles, 29/11)
@@ -1938,7 +1938,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-21c";
+const SITE_V="2026-12-21d";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2627,6 +2627,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2cc section{text-align:center}.r2cc h2{margin-bottom:10px}.r2cc p{margin:6px 0}
 .r2cc .bgo{margin-top:14px}.r2ccreg{display:block;margin-top:12px;font:800 .8rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px}
 .mystats .b2 em{visibility:visible;color:var(--texte2);font-size:.68rem}.mystats .b2.sel em{color:var(--rose-texte,#C2005A)}.mystats .bars2{padding-top:22px}.mystats .r2fst .st{margin:0}.mystats .r2fst #defitile{grid-column:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px}.mystats .r2fst #defitile b{font:900 1.15rem var(--display);color:var(--texte)}.mystats .r2fst #defitile span{font:800 .8rem var(--body);color:var(--texte2)} /* 20/12 (Gilles) : Mes scores, les scores au-dessus de chaque barre, comme la fiche joueur */
+.bars2 .b2 i{flex:none}.rvsel .rvsi{flex:1 0 auto;min-width:0}.rvsel .rvsi b{white-space:nowrap;display:block}.rvsel .rvsi span{display:block;white-space:nowrap}.rvsel .btn{flex:1 1 auto} /* 21/12 (Gilles) : barres proportionnelles au score sur 800 ; date sur une ligne, le bouton passe dessous s’il manque de place */
 .r2semgame{display:block;width:100%;max-width:300px;max-height:32vh;object-fit:contain;margin:10px auto 0;border-radius:14px} /* 20/12 (Gilles) : image pour le podium de la semaine du 14/12 */
 .bpop.r2cc{padding:12px}
 .bpop.r2cc section{gap:8px;padding:18px 18px 14px;max-height:calc(100dvh - 24px);overflow-y:auto;text-align:center}
