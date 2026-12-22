@@ -1925,12 +1925,26 @@ async function concoursPopup(force){
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.querySelector("#ccgo").onclick=()=>{close();const g=$("#go1");if(g)g.click()};el.querySelector("#ccgo").focus();
 }
+// 22/12 (Gilles) : dans l’aperçu, nombre de joueurs du jour, de la semaine et depuis le début (total renvoyé par classement_v2)
+async function apercuStats(jour){
+  const nb=async(debut,fin)=>{try{const r=await fetch(SB.url+"/rest/v1/rpc/classement_v2",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({debut,fin,moi:null,lim:3})});if(!r.ok)return null;const a=await r.json();return a.length?+a[0].total:0}catch(e){return null}};
+  const t=new Date(jour+"T12:00:00"),l=new Date(t);l.setDate(l.getDate()-((l.getDay()+6)%7));const d=new Date(l);d.setDate(d.getDate()+6);
+  const el=document.createElement("div");el.className="bpop r2stat";el.setAttribute("role","dialog");
+  const f=n=>n==null?"–":n.toLocaleString("fr-FR"),jl=t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  el.innerHTML=`<section><h2>📊 Stats</h2><p class="hint">Chargement…</p><button class="bgo" id="stok">Fermer</button></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};el.querySelector("#stok").onclick=close;
+  const [a,b,c]=await Promise.all([nb(jour,jour),nb(ymd(l),ymd(d)),nb("2026-01-01","2100-01-01")]);
+  el.querySelector("section").innerHTML=`<h2>📊 Stats</h2><div class="r2fst r2fst3"><p class="st"><b>${f(a)}</b><span>Joueurs du jour</span></p><p class="st"><b>${f(b)}</b><span>Joueurs de la semaine</span></p><p class="st"><b>${f(c)}</b><span>Joueurs depuis le début</span></p></div>
+    <p class="hint">Quiz du ${jl} · semaine du ${l.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} au ${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}. Un joueur = un téléphone, tricheurs exclus.</p><button class="bgo" id="stok">Fermer</button>`;
+  el.querySelector("#stok").onclick=close;
+}
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+(COMPTES?`<button id="apcpt">📩 Compte e-mail</button>`:"")+`<button id="apsem">📅 Résultats de la semaine</button><button id="apcc">🎁 Concours</button>`;
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button><button id="apsem">📅 Résultats de la semaine</button><button id="apcc">🎁 Concours</button>`;
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
+    {const st=host.querySelector("#apstat");if(st)st.onclick=()=>apercuStats(JOUR)}
     {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
@@ -1939,7 +1953,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-22a";
+const SITE_V="2026-12-22b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2629,6 +2643,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2cc .bgo{margin-top:14px}.r2ccreg{display:block;margin-top:12px;font:800 .8rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px}
 .mystats .b2 em{visibility:visible;color:var(--texte2);font-size:.68rem}.mystats .b2.sel em{color:var(--rose-texte,#C2005A)}.mystats .bars2{padding-top:22px}.mystats .r2fst .st{margin:0}.mystats .r2fst #defitile{grid-column:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px}.mystats .r2fst #defitile b{font:900 1.15rem var(--display);color:var(--texte)}.mystats .r2fst #defitile span{font:800 .8rem var(--body);color:var(--texte2)} /* 20/12 (Gilles) : Mes scores, les scores au-dessus de chaque barre, comme la fiche joueur */
 .bars2 .b2 i{flex:none}.rvsel .rvsi{flex:1 0 auto;min-width:0}.rvsel .rvsi b{white-space:nowrap;display:block}.rvsel .rvsi span{display:block;white-space:nowrap}.rvsel .btn{flex:1 1 auto} /* 21/12 (Gilles) : barres proportionnelles au score sur 800 ; date sur une ligne, le bouton passe dessous s’il manque de place */
+.r2stat section{display:flex;flex-direction:column;gap:14px;text-align:center}.r2stat .r2fst .st{text-align:left;margin:0} /* 22/12 : stats de l’aperçu */
 .r2semgame{display:block;width:100%;max-width:300px;max-height:32vh;object-fit:contain;margin:10px auto 0;border-radius:14px} /* 20/12 (Gilles) : image pour le podium de la semaine du 14/12 */
 .bpop.r2cc{padding:12px}
 .bpop.r2cc section{gap:8px;padding:18px 18px 14px;max-height:calc(100dvh - 24px);overflow-y:auto;text-align:center}
