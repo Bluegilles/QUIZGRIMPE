@@ -803,7 +803,7 @@ function start(){
   }
   $("#go1").onclick=async()=>{if(form){const v=form.value();if(!pseudoOk(v)){form.error();return}$("#go1").disabled=true;const ok=await pseudoPrendre(v);$("#go1").disabled=false;if(ok===false){form.error(P.taken);const e=$("#aerr"),f=$("#cptf");if(e&&f){e.insertAdjacentHTML("beforeend",` <button class="lnk" id="amine">${CPTX[LANG||"fr"].mine}</button>`);$("#amine").onclick=()=>f.click()}return}PPRIS=false;pseudoSet(v)}render()}; // 08/12 : pseudo pris → le retrouver avec son e-mail
 }
-function defiBan(){if(!defiActif())return"";defiScore().then(sc=>{const h=$("#defiban");if(!h||sc==null)return;h.innerHTML=FIN[LANG||"fr"].banSame(hesc(DEFI.p),sc,800,defiDate(DEFI.j))+defiAideLnk();h.hidden=false});return`<div class="defiban" id="defiban" hidden></div>`}
+function defiBan(){if(!defiActif())return"";defiScore().then(sc=>{const h=$("#defiban");if(!h||sc==null)return;h.innerHTML=FIN[LANG||"fr"].banSame(hesc(DEFI.p),sc,800,defiDate(DEFI.j));h.hidden=false});return`<div class="defiban" id="defiban" hidden></div>`}
 function rope(){$("#rope").style.display="";$("#rope").innerHTML=qs.map((_,i)=>{const c=i<results.length?(results[i].ok?"ok":"ko"):(i===idx?"cur":"");return `<span class="bolt ${c}"${APERCU?` data-saut="${i}" role="button" tabindex="0"`:""}>${i+1}</span>`}).join("");
   if(APERCU)$("#rope").querySelectorAll("[data-saut]").forEach(b=>b.onclick=()=>{ // 09/12 : en aperçu, aller directement à une question (Gilles)
     const i=+b.dataset.saut;if(i===idx&&results.length<=idx)return;stopTimer();
@@ -1250,18 +1250,23 @@ es:{shareBtn:"Compartir mi puntuación",defiBtn:"Reta a un colega",story:"Histor
 // Compte à rebours jusqu'au prochain quiz, avec le jour entre parenthèses (Gilles 27/11) : « dans 52 h 10 min (lundi matin) »
 function nextStart(){const t=new Date(),k=PROG?Object.keys(PROG).sort().find(x=>x>ymd(t)):null;let d;
   if(k)d=new Date(k+"T00:00:00");else{d=new Date(t);d.setHours(24,0,0,0);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1)}return d}
-// 23/12 (Gilles) : pop-up « Comment marchent les défis ? »
-const DAX={fr:{lnk:"Comment marchent les défis ?",t:"Les défis",tag:"⚔️ Défie tes potes",s:["Après ton quiz du jour, touche « Défier un pote » et envoie le lien.","Ton pote joue le même quiz, le même jour.","Le meilleur score gagne. Il peut te proposer une revanche."],n:"Ton vrai score est lu dans le classement : personne ne peut tricher avec le lien. Tes victoires comptent dans « Mes scores » et font gagner des badges.",ok:"Compris !"},
- en:{lnk:"How do challenges work?",t:"Challenges",tag:"⚔️ Challenge your friends",s:["After today’s quiz, tap “Challenge a friend” and send the link.","Your friend plays the same quiz, on the same day.","The best score wins. They can offer you a rematch."],n:"Your real score is read from the leaderboard, so nobody can cheat with the link. Your wins count in “My scores” and earn badges.",ok:"Got it!"},
- de:{lnk:"Wie funktionieren Duelle?",t:"Duelle",tag:"⚔️ Fordere deine Freunde heraus",s:["Tippe nach dem Quiz des Tages auf „Fordere jemanden heraus“ und schick den Link.","Dein Freund spielt dasselbe Quiz am selben Tag.","Das bessere Ergebnis gewinnt. Er kann dir eine Revanche anbieten."],n:"Dein echtes Ergebnis kommt aus der Rangliste, niemand kann mit dem Link schummeln. Deine Siege zählen in „Meine Punkte“ und bringen Abzeichen.",ok:"Verstanden!"},
- es:{lnk:"¿Cómo funcionan los retos?",t:"Los retos",tag:"⚔️ Reta a tus colegas",s:["Después del quiz del día, toca «Reta a un colega» y envía el enlace.","Tu colega juega el mismo quiz, el mismo día.","Gana la mejor puntuación. Puede proponerte la revancha."],n:"Tu puntuación real se lee en la clasificación: nadie puede hacer trampa con el enlace. Tus victorias cuentan en «Mis puntos» y dan insignias.",ok:"¡Entendido!"}};
-function defiAideLnk(){return`<button class="lnk dfaide" type="button" onclick="defiAide()">${(DAX[LANG]||DAX.fr).lnk}</button>`}
-function defiAide(){const X=DAX[LANG]||DAX.fr,old=document.querySelector(".bpop");if(old)old.remove();
-  const el=document.createElement("div");el.className="bpop r2dfa";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
-  el.innerHTML=`<section><span class="bnew">${X.tag}</span><h2>${X.t}</h2><ol class="dfast">${X.s.map(t=>`<li>${t}</li>`).join("")}</ol><p>${X.n}</p><button class="bgo" id="dfaok">${X.ok}</button></section>`;
+// 23/12 (Gilles) : pop-up d'annonce des défis, vue une fois par tout le monde en arrivant sur le site, le jour choisi
+const DEFIS_ANNONCE={jour:null,cle:"qg-annonce-defis"}; // jour : "AAAA-MM-JJ", à choisir avec Gilles ; null = jamais affichée (sauf Aperçu)
+const DAX={fr:{tag:"⚔️ Nouveau",t:"Défie tes potes !",s:["À la fin de ton quiz, clique sur « Défier un pote ».","Ça crée un lien : envoie-le à ton pote.","Il joue le quiz du jour à son tour. En plus du classement général, vous jouez l’un contre l’autre !"],ok:"C’est parti !"},
+ en:{tag:"⚔️ New",t:"Challenge your friends!",s:["At the end of your quiz, tap “Challenge a friend”.","It creates a link: send it to your friend.","They play today’s quiz too. On top of the leaderboard, you play against each other!"],ok:"Let’s go!"},
+ de:{tag:"⚔️ Neu",t:"Fordere deine Freunde heraus!",s:["Tippe am Ende deines Quiz auf „Fordere jemanden heraus“.","Das erzeugt einen Link: schick ihn deinem Freund.","Er spielt das Quiz des Tages auch. Neben der Rangliste spielt ihr gegeneinander!"],ok:"Los geht’s!"},
+ es:{tag:"⚔️ Nuevo",t:"¡Reta a tus colegas!",s:["Al final de tu quiz, toca «Reta a un colega».","Se crea un enlace: envíaselo a tu colega.","Él juega también el quiz del día. ¡Además de la clasificación, jugáis uno contra otro!"],ok:"¡Vamos!"}};
+function defisAnnonceAVoir(){if(!JOUEUR||APERCU||ymd(new Date())!==DEFIS_ANNONCE.jour)return false;try{return!localStorage.getItem(DEFIS_ANNONCE.cle)}catch(e){return false}}
+async function defisAnnonce(force){
+  if(!force&&!defisAnnonceAVoir())return;
+  const enJeu=()=>{const ls=document.querySelector(".langsel");return !!(Array.isArray(qs)&&qs.length&&idx<qs.length&&ls&&ls.style.display==="none")};
+  for(let i=0;i<3000&&!enJeu()&&document.querySelector(".bpop,.r2fiche,.langpick");i++)await new Promise(r=>setTimeout(r,200)); // après la langue, les résultats de la semaine, le concours
+  if(enJeu()||document.querySelector(".bpop,.r2fiche,.langpick"))return; // jamais pendant un quiz : ce sera à la prochaine visite du jour
+  if(!force)try{localStorage.setItem(DEFIS_ANNONCE.cle,"1")}catch(e){}
+  const X=DAX[LANG]||DAX.fr,el=document.createElement("div");el.className="bpop r2dfa";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
+  el.innerHTML=`<section><span class="bnew">${X.tag}</span><h2>${X.t}</h2><ol class="dfast">${X.s.map(t=>`<li>${t}</li>`).join("")}</ol><button class="bgo" id="dfaok">${X.ok}</button></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
-  const k=e=>{if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}};document.addEventListener("keydown",k);
-  const b=el.querySelector("#dfaok");b.onclick=close;b.focus()}
+  const b=el.querySelector("#dfaok");b.onclick=()=>{close();const g=$("#go1");if(g)g.click()};b.focus()}
 const DFX={fr:{won:"Défi gagné",lost:"Défi perdu",tie:"Égalité",sub:d=>`Quiz du ${d}`,rec:(g,n)=>`Tes défis : ${g} gagné${g>1?"s":""} sur ${n}.`,rev:"Proposer une revanche"},
  en:{won:"Challenge won",lost:"Challenge lost",tie:"Tie",sub:d=>`Quiz of ${d}`,rec:(g,n)=>`Your challenges: ${g} won out of ${n}.`,rev:"Offer a rematch"},
  de:{won:"Duell gewonnen",lost:"Duell verloren",tie:"Gleichstand",sub:d=>`Quiz vom ${d}`,rec:(g,n)=>`Deine Duelle: ${g} von ${n} gewonnen.`,rev:"Revanche anbieten"},
@@ -1303,7 +1308,7 @@ function end(noRec){
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
     <div class="r2tiles"><p class="r2tile" id="endser"${SD.streak?"":" hidden"}><b>${SD.streak}</b><span>${r2t().streak(SD.streak)}</span></p><p class="r2tile" id="rank" hidden></p><p class="r2tile" id="pctb" hidden></p></div><div id="pseudohost"></div>
-    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button><button class="btn ghost defi" id="dfi">${F.defiBtn}</button><button class="lnk" id="ig">${F.story}</button></div>${defiAideLnk()}
+    <div class="shares3"><button class="btn" id="shr">${F.shareBtn}</button><button class="btn ghost defi" id="dfi">${F.defiBtn}</button><button class="lnk" id="ig">${F.story}</button></div>
     <div id="cpthost"></div>${avisBtn()}
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
     <button class="btn ghost" id="lb">${T.boards}</button>
@@ -1957,11 +1962,11 @@ async function apercuStats(jour){ // 22/12 (Gilles) : une page entière, plus un
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button><button id="apsem">📅 Résultats de la semaine</button><button id="apcc">🎁 Concours</button>`;
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button><button id="apsem">📅 Résultats de la semaine</button><button id="apcc">🎁 Concours</button><button id="apdfa">⚔️ Annonce défis</button>`;
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const st=host.querySelector("#apstat");if(st)st.onclick=()=>apercuStats(JOUR)}
-    {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)} /* 14/12 : voir la fenêtre du lundi */
+    {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)}{const df=host.querySelector("#apdfa");if(df)df.onclick=()=>defisAnnonce(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
   document.querySelector("header").after(host);draw();
@@ -1984,7 +1989,7 @@ const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>
 // 13/12 : quiz de test avec chaque format deux fois (?formats), pour Gilles. Rien n'est enregistré ni envoyé.
 const FMTS=new URLSearchParams(location.search).has("formats");
 if(FMTS)Promise.all([progLoad,fetch("formats.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{FMTQ=d})]).then(()=>{mode="all";start()});
-else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap()).then(()=>concoursPopup());
+else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap()).then(()=>concoursPopup()).then(()=>defisAnnonce());
 else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())))});
 else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).then(d=>{BANKQ=d})]).then(start).catch(()=>{mode="daily";start()});
 </script>
@@ -2535,13 +2540,10 @@ html.r2lock,html.r2lock body{overflow:hidden}
 @media (max-width:360px){.page .tabs .tab,.tabs .tab{white-space:normal}}
 .bpage .ptitle{padding-right:84px;line-height:1.15;min-height:44px;display:flex;align-items:center}
 
-/* 23/12 : pop-up des défis */
-.dfaide{display:flex;margin:4px auto 0;background:none;border:0;font:800 .9rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.defiban .dfaide{margin-top:6px;color:var(--texte)}
+/* 23/12 : pop-up d'annonce des défis */
 .r2dfa .dfast{margin:0;padding:0;list-style:none;counter-reset:dfa;display:flex;flex-direction:column;gap:12px;text-align:left;width:100%}
 .r2dfa .dfast li{counter-increment:dfa;display:flex;gap:12px;align-items:flex-start;font-weight:800;line-height:1.35;color:var(--texte)}
 .r2dfa .dfast li::before{content:counter(dfa);flex:0 0 28px;height:28px;border-radius:50%;background:var(--bleu);color:#33333B;display:flex;align-items:center;justify-content:center;font:900 .95rem var(--body)}
-.r2dfa p{font-size:14px}
 /* 13/12 : résultat d'un défi (maquettes Role2-Defi, Role2-Defi-Perdu) */
 .r2defi{display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center;margin:4px 0 6px}
 .r2dchip{align-self:center;padding:5px 14px;border-radius:999px;font:900 .8rem var(--body);letter-spacing:.06em;text-transform:uppercase;background:var(--fond);color:var(--texte2)}
