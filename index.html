@@ -1691,7 +1691,7 @@ async function showBadges(back){
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 }
 const BXT={fr:{t:["Tous","Obtenus","À débloquer"],l:["Courant","Moins courant","Rare"]},en:{t:["All","Earned","Locked"],l:["Common","Less common","Rare"]},de:{t:["Alle","Erhalten","Gesperrt"],l:["Häufig","Seltener","Selten"]},es:{t:["Todos","Conseguidos","Por conseguir"],l:["Común","Menos común","Raro"]}};
-const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}"${o.moi?' id="bme"':""} data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`:`<span class="nm nmb"><span class="bdgph" aria-hidden="true"></span><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
+const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}${+o.rang>=1000?" rk4":""}"${o.moi?' id="bme"':""} data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`:`<span class="nm nmb"><span class="bdgph" aria-hidden="true"></span><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
 const r2podium=t=>`<div class="r2pod">${[1,0,2].map(k=>{const o=t[k];return`<div class="r2pc r2p${k+1}${o.moi?" me":""}" data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><button class="r2pbtn" data-fiche aria-label="${hesc(o.pseudo)}"></button><span class="r2av">${hesc([...String(o.pseudo).trim()][0]||"?").toUpperCase()}</span><span class="r2pn">${hesc(o.pseudo)}</span><span class="r2pp">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span><span class="r2blk">${o.rang}</span></div>`}).join("")}</div>`;
 
 // 13/12 : fiche d'un joueur (toucher un pseudo au classement). Données : fiche_joueur(p) dans Supabase, sans l'appareil du joueur.
@@ -1957,7 +1957,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-22d";
+const SITE_V="2026-12-23a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2323,11 +2323,11 @@ h1 .hl{color:inherit;background:none;padding:0}
 .r2p1 .r2blk{height:124px;background:var(--jaune)}.r2p2 .r2blk{height:92px;background:var(--bleu)}.r2p3 .r2blk{height:72px;background:var(--bleu-teinte)}
 .board li,.me{grid-template-columns:26px 1fr auto;gap:10px;padding:8px 14px;min-height:52px;border:2px solid transparent;border-bottom:2px solid transparent;border-radius:16px;font-size:1rem}
 .board li:nth-child(1) .rk,.rk{color:var(--texte2);font:900 .95rem var(--body);text-align:left}
-.board li .nm{font-weight:800}.pt{font-weight:900}
+.board li .nm{font-weight:800}.board li.rk4{grid-template-columns:auto 1fr auto}.board li.rk4 .rk{min-width:26px} /* 23/12 (Gilles) : rang à 4 chiffres, ne colle plus au badge ; halo du joueur de la couleur de la carte (plus de blanc en mode sombre) */.pt{font-weight:900}
 .board li.me,.me{background:var(--carte);border:2px solid var(--rose);box-shadow:0 3px 0 var(--rose);font-weight:900}
 .board li.me .rk{color:var(--rose)}
 .board.full{border:2px solid var(--trait2);border-radius:18px;padding:4px}
-.board.full li.me{box-shadow:0 3px 0 var(--rose),0 0 0 6px #fff}
+.board.full li.me{box-shadow:0 3px 0 var(--rose),0 0 0 6px var(--carte)}
 
 #stage{display:flex;flex-direction:column;gap:14px}
 .cpt .btn,.cptbtns .btn{font-size:.85rem;letter-spacing:.04em;min-height:46px}
