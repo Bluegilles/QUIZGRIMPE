@@ -1610,8 +1610,8 @@ async function getBoard(tab,myPts){
 let BDG=null,BDG_P=null;
 function badgesLoad(){return BDG_P=BDG_P||fetch("badges.json?v="+SITE_V).then(r=>r.ok?r.json():null).then(a=>{if(!a)return null;BDG={};a.forEach(b=>BDG[b.id]=b);return BDG}).catch(()=>null)}
 // Classement (11/12) : badges courants bleu pâle, moyens bleus (dessin noir), rares noirs (dessin bleu).
-const bdgMono=(id,px)=>{if(!BDG||!BDG[id])return "";let h=BDG[id].html;const bg=(h.match(/background:\s*(#[0-9a-fA-F]{6})/)||[])[1],fg=BDG[id].niveau===3?"var(--jaune)":"var(--encre)";
-  if(bg)h=h.replace(new RegExp(bg,"gi"),"@@BG@@");h=h.replace(/#[0-9a-fA-F]{6}\b|#fff\b/gi,fg).replace(/@@BG@@/g,"var(--bl)");
+const bdgMono=(id,px)=>{if(!BDG||!BDG[id])return "";let h=BDG[id].html;const bg=(h.match(/background:\s*(#[0-9a-fA-F]{6})/)||[])[1],fg="var(--bdi,var(--encre))"; // 26/12 (Gilles) : bronze, argent, or, platine ; le dessin dans une nuance foncée du métal
+  if(bg)h=h.replace(new RegExp(bg,"gi"),"@@BG@@");h=h.replace(/#[0-9a-fA-F]{6}\b|#fff\b/gi,fg).replace(/background:\s*@@BG@@/g,"background: var(--bl)").replace(/@@BG@@/g,"var(--blf,var(--bl))");
   return `<span class="bdg" style="width:${px}px;height:${px}px"><span style="transform:scale(${(px/112).toFixed(4)})">${h}</span></span>`};
 const bdg=(id,px)=>BDG&&BDG[id]?`<span class="bdg" style="width:${px}px;height:${px}px"><span style="transform:scale(${(px/112).toFixed(4)})">${BDG[id].html}</span></span>`:"";
 const bNom=b=>(b.t&&b.t[LANG]||b).nom,bDesc=b=>(b.t&&b.t[LANG]||b).desc,bCourt=b=>{const x=b.t&&b.t[LANG]||b;return x.court||x.desc};
@@ -1996,7 +1996,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-26f";
+const SITE_V="2026-12-26g";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2729,6 +2729,12 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2shi.c{background:var(--cyan);color:#33333B}.r2shi.r{background:var(--rose);color:#fff}
 .r2shin .lnk{align-self:center;color:var(--texte2);font-weight:800}
 @media (prefers-color-scheme:dark){.r2stat{--jp:#4A4220}.r2stat p,.r2stat .lnk,.end .r2stat .lnk{color:#FFF6C2}}
+/* 26/12 (Gilles) : couleurs des badges — bronze (niveau 1), argent (2), or (3), platine (3 + contour) ; plus de contour */
+.bdgb.bl1{--bl:linear-gradient(145deg,#E8B07F,#B8743F);--blf:#CF9361;--bdi:#7A4220}
+.bdgb.bl2{--bl:linear-gradient(145deg,#F6F8FB,#B9C1CC);--blf:#DCE1E7;--bdi:#4F5866}
+.bdgb.bl3{--bl:linear-gradient(145deg,#FFEB98 0%,#F6CF45 40%,#D59A0C 72%,#F6CF45 90%,#D59A0C 100%);--blf:#E8B936;--bdi:#7B5100}
+.bdgb.bl3.bc{--bl:linear-gradient(145deg,#E9F6FF,#F3DDFF);--blf:#EEEAFF;--bdi:#4A4F9C}
+.bdgb.bdgb.bdgb.bdgb.bdgb [role=img]{background:var(--bl)!important;box-shadow:inset 0 -8px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.35)!important}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
