@@ -1889,7 +1889,8 @@ $("#lbTop").onclick=()=>showBoards("day",null,goMenu);
 { // 26/12 (Gilles) : « le quiz de la grimpe » ramène au menu ; une flèche rose le montre, sauf au menu et pendant une question
   const h=$("#titre"),st=$("#stage");
   const actif=()=>!st.querySelector(".welcome,.played,.r2menu,.qcard");
-  const maj=()=>{const a=actif();h.classList.toggle("retour",a);if(a){h.setAttribute("role","link");h.tabIndex=0;h.setAttribute("aria-label",finx().menu+" · le quiz de la grimpe")}else{h.removeAttribute("role");h.removeAttribute("tabindex");h.removeAttribute("aria-label")}};
+  const maj=()=>{const a=actif();if(a){const ls=document.querySelector(".langsel");if(ls)ls.style.display="none"} // langue et aide seulement au menu (Gilles) : le titre et sa flèche restent sur une ligne
+    h.classList.toggle("retour",a);if(a){h.setAttribute("role","link");h.tabIndex=0;h.setAttribute("aria-label",finx().menu+" · le quiz de la grimpe")}else{h.removeAttribute("role");h.removeAttribute("tabindex");h.removeAttribute("aria-label")}};
   new MutationObserver(maj).observe(st,{childList:true});maj();
   h.onclick=()=>{if(actif())goMenu()};h.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&actif()){e.preventDefault();goMenu()}};
 }
@@ -1995,7 +1996,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-26e";
+const SITE_V="2026-12-26f";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
