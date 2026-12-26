@@ -1279,7 +1279,7 @@ function end(noRec){
   const cmpHTML=defiActif()&&max===800?`<div id="defihost"></div>`:"";
   if(cmpHTML)defiScore().then(sc=>{const h=$("#defihost");if(!h||sc==null)return;const c=pts-sc,P=hesc(DEFI.p);
     // 13/12 : refonte (maquettes Role2-Defi et Role2-Defi-Perdu) : étiquette, phrase, les deux scores (le gagnant en haut, toi en rose), ton bilan, la revanche.
-    const D=DFX[LANG||"fr"],moi=`<div class="r2dc me"><span class="nm">${hesc(me||F.you)}</span><b>${pts}</b></div>`,lui=`<div class="r2dc"><span class="nm">${P}</span><b>${sc}</b></div>`;
+    const D=DFX[LANG||"fr"],moi=`<div class="r2dc r2me"><span class="nm">${hesc(me||F.you)}</span><b>${pts}</b></div>`,lui=`<div class="r2dc"><span class="nm">${P}</span><b>${sc}</b></div>`;
     h.innerHTML=`<section class="r2defi ${c>0?"w":c<0?"l":"t"}" aria-live="polite"><span class="r2dchip">${c>0?D.won:c<0?D.lost:D.tie}</span><h2>${(N=>c>0?F.win(N,c):c<0?F.lose(N,-c):F.tie(N))(`<span class="nw">${P}</span>`)}</h2><p class="r2dsub">${D.sub(dtxt)}</p>
       ${c<0?lui+moi:moi+lui}<p class="r2drec" hidden></p><button class="btn" id="dfr">${D.rev}</button></section>`;
     const rb=$("#dfr"),df=$("#dfi");if(rb&&df){rb.onclick=()=>df.click();df.hidden=true}
@@ -1692,7 +1692,7 @@ async function showBadges(back){
 }
 const BXT={fr:{t:["Tous","Obtenus","À débloquer"],l:["Courant","Moins courant","Rare"]},en:{t:["All","Earned","Locked"],l:["Common","Less common","Rare"]},de:{t:["Alle","Erhalten","Gesperrt"],l:["Häufig","Seltener","Selten"]},es:{t:["Todos","Conseguidos","Por conseguir"],l:["Común","Menos común","Raro"]}};
 const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}${+o.rang>=1000?" rk4":""}"${o.moi?' id="bme"':""} data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`:`<span class="nm nmb"><span class="bdgph" aria-hidden="true"></span><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
-const r2podium=t=>`<div class="r2pod">${[1,0,2].map(k=>{const o=t[k];return`<div class="r2pc r2p${k+1}${o.moi?" me":""}" data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><button class="r2pbtn" data-fiche aria-label="${hesc(o.pseudo)}"></button><span class="r2av">${hesc([...String(o.pseudo).trim()][0]||"?").toUpperCase()}</span><span class="r2pn">${hesc(o.pseudo)}</span><span class="r2pp">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span><span class="r2blk">${o.rang}</span></div>`}).join("")}</div>`;
+const r2podium=t=>`<div class="r2pod">${[1,0,2].map(k=>{const o=t[k];return`<div class="r2pc r2p${k+1}${o.moi?" r2me":""}" data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><button class="r2pbtn" data-fiche aria-label="${hesc(o.pseudo)}"></button><span class="r2av">${hesc([...String(o.pseudo).trim()][0]||"?").toUpperCase()}</span><span class="r2pn">${hesc(o.pseudo)}</span><span class="r2pp">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span><span class="r2blk">${o.rang}</span></div>`}).join("")}</div>`;
 
 // 13/12 : fiche d'un joueur (toucher un pseudo au classement). Données : fiche_joueur(p) dans Supabase, sans l'appareil du joueur.
 const FX={fr:{defis:"Défis gagnés",played:"Quiz joués",avg:"Score moyen",best:"Meilleur score",streak:"Série",days:n=>n>1?"jours":"jour",badges:"Ses badges",last:n=>`Ses ${n} derniers quiz`,all:n=>`Voir ses ${n} badges`,less:"Moins de badges",none:"Pas encore de badge.",err:"Fiche indisponible pour le moment.",close:"Fermer",rk:r=>r===1?"1re":r+"e",when:{day:"aujourd’hui",week:"cette semaine",ever:"depuis le début"}},
@@ -1703,7 +1703,7 @@ async function ficheJoueur(p,rang,pts,tab,moi){
   const X=FX[LANG]||FX.fr,old=document.querySelector(".r2fiche");if(old)old.remove();
   const back=document.activeElement,w=document.createElement("div");w.className="r2fiche";
   const when=tab==="day"&&ymd(boardDate())!==ymd(new Date())?boardDate().toLocaleDateString(T.loc,{weekday:"long"}):X.when[tab]||"";
-  w.innerHTML=`<div class="r2fbg" data-x></div><section role="dialog" aria-modal="true" aria-labelledby="r2fn"${moi?' class="me"':""}><span class="r2grip" aria-hidden="true"></span>
+  w.innerHTML=`<div class="r2fbg" data-x></div><section role="dialog" aria-modal="true" aria-labelledby="r2fn"${moi?' class="r2me"':""}><span class="r2grip" aria-hidden="true"></span>
     <div class="r2fh"><span class="r2av">${hesc(([...String(p).trim()][0]||"?").toUpperCase())}</span><div class="r2fid"><h2 id="r2fn">${hesc(p)}</h2>
     ${rang?`<p><span class="r2rk">${X.rk(+rang)}</span> ${hesc(when)}${pts!=null&&pts!==""?` · ${(+pts).toLocaleString(T.loc)} ${T.bPts}`:""}</p>`:""}</div>
     <button class="r2fx" data-x aria-label="${X.close}">${r2i('<path d="M6 6l12 12M18 6L6 18"/>',2.6)}</button></div><div class="r2fb"><p class="hint">…</p></div></section>`;
@@ -1957,7 +1957,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-25a";
+const SITE_V="2026-12-26a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2317,7 +2317,7 @@ h1 .hl{color:inherit;background:none;padding:0}
 .r2pc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .r2av{width:44px;height:44px;border-radius:22px;background:var(--fond);border:2px solid var(--trait2);box-sizing:border-box;display:grid;place-items:center;font:900 1.1rem var(--body)}
 .r2pn{max-width:100%;font:900 .9rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.r2pc.me .r2pn{color:var(--rose)}.r2pc.me .r2av{border-color:var(--rose)}
+.r2pc.r2me .r2pn{color:var(--rose)}.r2pc.r2me .r2av{border-color:var(--rose)}
 .r2pp{font:800 .82rem var(--body);color:var(--texte2)}
 .r2blk{width:100%;border-radius:16px 16px 0 0;display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;font:900 1.6rem var(--display);color:var(--texte)}
 .r2p1 .r2blk{height:124px;background:var(--jaune)}.r2p2 .r2blk{height:92px;background:var(--bleu)}.r2p3 .r2blk{height:72px;background:var(--bleu-teinte)}
@@ -2437,7 +2437,7 @@ body:has(.qcard) .r2foot{display:none}
 @media (prefers-reduced-motion:reduce){.board.full,.r2pod{animation:none}.r2pod{transition:none}}
 /* 13/12 : revue UI/UX (outil ui-ux-pro-max) : contrastes, tailles de texte, zones à toucher */
 :root{--texte2:#66666F;--rose-texte:#C2005A}
-.r2home .r2hi,.r2ser b,.r2pc.me .r2pn,.board li.me .rk,.verdict em,.r2sy,.rvsi span,.mystats .st.hot b,.mystats .bar.cur .v{color:var(--rose-texte)}
+.r2home .r2hi,.r2ser b,.r2pc.r2me .r2pn,.board li.me .rk,.verdict em,.r2sy,.rvsi span,.mystats .st.hot b,.mystats .bar.cur .v{color:var(--rose-texte)}
 .r2pu em{color:var(--rose-texte);border-color:var(--rose-texte)}
 .r2bt .pv{font-size:.78rem}.bars2 .b2 span,.mystats .bar .v,.mystats .bar .d{font-size:.75rem;height:auto}
 #rules,#lang{height:44px;min-width:44px}
@@ -2491,10 +2491,10 @@ html.r2lock,html.r2lock body{overflow:hidden}
 .r2grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--trait2);margin:0 auto 14px}
 .r2fh{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
 .r2fh .r2av{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--trait2);display:flex;align-items:center;justify-content:center;font:900 1.2rem var(--display);color:var(--texte);background:var(--carte)}
-.r2fiche section.me .r2av{border-color:var(--rose);color:var(--rose)}
+.r2fiche section.r2me .r2av{border-color:var(--rose);color:var(--rose)}
 .r2fid{flex:1;min-width:0}
 .r2fid h2{margin:2px 0 4px;font:900 1.3rem/1.2 var(--display);overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
-.r2fiche section.me .r2fid h2{color:var(--rose-texte,#C2005A)}
+.r2fiche section.r2me .r2fid h2{color:var(--rose-texte,#C2005A)}
 .r2fid p{margin:0;font:800 .85rem var(--body);color:var(--texte2)}
 .r2rk{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--jaune);color:var(--texte);font-weight:900}
 .r2fx{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--fond);color:var(--texte);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -2512,7 +2512,7 @@ html.r2lock,html.r2lock body{overflow:hidden}
 .r2fbars{display:flex;align-items:flex-end;gap:6px;height:84px;border-bottom:2px solid var(--trait2);margin-bottom:20px}
 .r2fbars i{flex:1;background:var(--bleu-doux);border-radius:4px 4px 2px 2px}
 .r2fbars i.cur{background:var(--bleu)}
-.r2fiche section.me .r2fbars i{background:#F7B2D2}.r2fiche section.me .r2fbars i.cur{background:var(--rose)}
+.r2fiche section.r2me .r2fbars i{background:#F7B2D2}.r2fiche section.r2me .r2fbars i.cur{background:var(--rose)}
 .r2fall{width:100%}
 .r2fgrid .nm{overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual} /* 25/12 (Gilles) : on passe à la ligne entre les mots, sans couper les noms */
 /* 13/12 : onglets en entier, chacun prend la place de son texte */
@@ -2533,8 +2533,8 @@ html.r2lock,html.r2lock body{overflow:hidden}
 .r2dc .nm{font:800 1.05rem var(--body);color:var(--texte);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r2dc .nm small{font-weight:800;font-size:.85em}
 .r2dc b{font:900 1.6rem var(--display);color:var(--texte);font-variant-numeric:tabular-nums}
-.r2dc.me{border-color:var(--rose);box-shadow:0 4px 0 var(--rose)}
-.r2dc.me .nm,.r2dc.me b{color:var(--rose-texte,#C2005A)}
+.r2dc.r2me{border-color:var(--rose);box-shadow:0 4px 0 var(--rose)}
+.r2dc.r2me .nm,.r2dc.r2me b{color:var(--rose-texte,#C2005A)}
 .r2drec{margin:0;font:800 .9rem var(--body);color:var(--texte2);text-align:left}
 .r2defi #dfr{width:100%}
 .r2defi .nw{white-space:nowrap}
@@ -2571,7 +2571,7 @@ html.r2lock,html.r2lock body{overflow:hidden}
   .bdgb.bl3 [role=img]{box-shadow:inset 0 0 0 2px #4A4A55!important}
   .r2leg .l3{background:#0C0C10;box-shadow:inset 0 0 0 1px #4A4A55}
   .mystats .bar i,.bars2 .b2 i{background:#8A2357}
-  .r2fiche section.me .r2fbars i{background:#8A2357}
+  .r2fiche section.r2me .r2fbars i{background:#8A2357}
   .r2fiche .r2fbg[data-x]{background:rgba(0,0,0,.6)}
   .r2pink{box-shadow:0 5px 0 #8A0040}
   .card{box-shadow:none}
