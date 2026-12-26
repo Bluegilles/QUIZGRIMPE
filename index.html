@@ -847,14 +847,14 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       const right=shuffle(q.right.map((t,i)=>({t,i})),idx+3);
       body=`<div class="link" id="lk"><svg id="lines" aria-hidden="true"></svg>${q.left.map((l,i)=>`<button class="opt" data-s="L" data-i="${i}">${l}</button><button class="opt" data-s="R" data-i="${right[i].i}">${right[i].t}</button>`).join("")}</div><p class="hint" id="lkh">${T.pairsHint}</p><button class="btn" id="go" disabled>${T.validate}</button>`;break}
     case"reveal":body=`<div class="photo reveal">${DRAW}</div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><div class="opts">${optBtns(q.opts)}</div>`;break;
-    case"clues":body=`<ol class="clues" id="cl"><li><b>1</b>${q.clues[0]}</li></ol><p class="hint" id="clpts"></p><div class="actions"><button class="btn ghost" id="more">${T.clueNext}</button></div>`+(q.accept?`<input class="textin" id="cltx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="clgo">${T.validate}</button>`:`<div class="opts">${optBtns(q.opts)}</div>`);break;
+    case"clues":body=`<ol class="clues" id="cl"><li><b>1</b>${q.clues[0]}</li></ol><p class="hint" id="clpts"></p><div class="actions"><button class="btn ghost" id="more">${T.clueNext}</button></div>`+(q.accept?`<input class="textin" id="cltx" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="clgo">${T.validate}</button>`:`<div class="opts">${optBtns(q.opts)}</div>`);break;
     case"letters":{
       const lbad=m=>m.join("")===q.word||m.some((c,i)=>i&&c===m[i-1]&&q.word.includes(c+c));let mix=shuffle([...q.word],idx+11);for(let k=12;lbad(mix)&&k<200;k++)mix=shuffle([...q.word],idx+k*7); /* 13/12 (Gilles) : une lettre doublée dans le mot (LL de RODELLAR) n’apparaît pas doublée dans les tuiles */
       body=`<div class="slots" id="slots">${[...q.word].map((_,i)=>`<span class="slot${wordBreaks(q).has(i)?" wsep":""}"></span>`).join("")}</div><div class="tiles${mix.length>9?" long":""}" style="--per:${Math.ceil(mix.length/2)}">${mix.map((c,i)=>`<button class="tile" data-c="${c}" aria-label="${T.letter} ${c}">${c}</button>`).join("")}</div><p class="hint" id="indt" hidden></p><div class="actions"><button class="btn ghost" id="reset">${T.erase}</button>${q.indice?`<button class="btn ghost" id="ind">${T.hintBtn}</button>`:""}</div><button class="skiplink" id="skip">${T.skip}</button>`;break}
     case"motus":body=`<div id="motus"></div>`;break;
-    case"zoom":body=`<div class="zoomw"><img id="zim" src="${q.img}" alt=""><div class="zbg" id="zbg" style="background-image:url('${q.img}');background-position:${(q.focus||{x:.5}).x*100}% ${(q.focus||{y:.5}).y*100}%;background-size:${(q.zoom||8)*100}%"></div></div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><input class="textin" id="ztx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="zgo">${T.validate}</button><button class="skiplink" id="zskip">${T.skip}</button>`;break;
+    case"zoom":body=`<div class="zoomw"><img id="zim" src="${q.img}" alt=""><div class="zbg" id="zbg" style="background-image:url('${q.img}');background-position:${(q.focus||{x:.5}).x*100}% ${(q.focus||{y:.5}).y*100}%;background-size:${(q.zoom||8)*100}%"></div></div><div class="timer"><i id="bar"></i></div><span class="live" id="live">100 pts</span><input class="textin" id="ztx" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${T.typeName}" aria-label="${T.yourAnswer}"><button class="btn" id="zgo">${T.validate}</button><button class="skiplink" id="zskip">${T.skip}</button>`;break;
     case"spot":body=`<div class="spotw" id="spw"><div class="spin" id="spin"><img src="${q.img}" alt="" draggable="false"></div><button class="spz" id="spz" type="button" hidden>${T.unzoom}</button></div><p class="hint" id="sph">${q.spots?T.spotHintN:T.spotHint}</p><button class="btn spgo" id="go" disabled>${T.validate}</button>`;break;
-    case"text":body=`<input class="textin" id="tx" type="text" autocomplete="off" autocapitalize="none" placeholder="${T.yourAnswer}" aria-label="${T.yourAnswer}"><button class="btn" id="go">${T.validate}</button>`;break;
+    case"text":body=`<input class="textin" id="tx" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${T.yourAnswer}" aria-label="${T.yourAnswer}"><button class="btn" id="go">${T.validate}</button>`;break;
   }
   document.body.style.paddingBottom=""; // marge ajoutée pour le clavier sur le dézoom
   st.innerHTML=`<section class="card qcard"><span class="kind">${(QNUM[LANG]||QNUM.fr)(idx+1,qs.length)}</span><h2 class="q">${String(q.type==="motus"&&q.cat&&(CPL[LANG]||CPL.fr).q[q.cat]||q.q).replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\n/g,"<br>")}</h2>${q.img&&q.type!=="spot"&&q.type!=="zoom"?`<img class="qimg" src="${q.img}" alt="">`:""}${body}<div id="fb"></div></section>`;
@@ -1210,7 +1210,7 @@ function pseudoOk(v){v=v.trim();if(v.length<3||v.length>24)return false;const lo
 function pseudoBlock(host,after){
   const P=PTXT[LANG||"fr"];let g=pseudoGen();
   host.innerHTML=`<div class="pseudo"><p class="eyebrow">${P.eyebrow}</p><h3>${P.title}</h3><p class="sub">${P.sub}</p>
-    <div class="pick"><input class="textin" id="pin" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(g.txt)}" aria-label="${P.title}"><button class="dice" id="pdice" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
+    <div class="pick"><input class="textin" id="pin" type="text" maxlength="24" autocomplete="off" spellcheck="false" autocorrect="off" value="${hesc(g.txt)}" aria-label="${P.title}"><button class="dice" id="pdice" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
     <button class="chip" id="pform" hidden></button>
     <p class="err" id="perr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p><p id="pmw" hidden><button class="lnk" id="pmine"></button></p>
     <button class="btn go" id="pok">${P.ok}</button>
@@ -1231,7 +1231,7 @@ function pseudoBlock(host,after){
 function blazeForm(host,cur){
   const P=PTXT[LANG||"fr"];
   host.innerHTML=`<div class="onb"><label class="askq" for="ain">${P.blaze}</label>
-    <div class="row"><input class="textin" id="ain" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${hesc(cur||"")}" placeholder="${hesc(pseudoGen().txt)}"><button class="dice" id="adice" type="button" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
+    <div class="row"><input class="textin" id="ain" type="text" maxlength="24" autocomplete="off" spellcheck="false" autocorrect="off" value="${hesc(cur||"")}" placeholder="${hesc(pseudoGen().txt)}"><button class="dice" id="adice" type="button" title="${P.dice}" aria-label="${P.dice}">${r2i(R2I.dice)}</button></div>
     <p class="err" id="aerr" ${PPRIS?"":"hidden"}>${PPRIS?P.taken:P.bad}</p></div>`;
   const inp=host.querySelector("#ain");
   host.querySelector("#adice").onclick=()=>{inp.value="";inp.placeholder=pseudoGen().txt;host.querySelector("#aerr").hidden=true};
@@ -1957,7 +1957,7 @@ function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-26a";
+const SITE_V="2026-12-26b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
