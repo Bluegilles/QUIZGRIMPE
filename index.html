@@ -1640,6 +1640,14 @@ es:{obt:d=>`Conseguida el ${d}`,comment:"Cómo conseguirla",ok:"OK",title:"Mis i
   cnt:(a,b)=>`${a} / ${b} desbloqueadas`,hint:"«?» con línea discontinua: un nivel por llegar o una insignia secreta. Su nombre se descubre al desbloquearla. Las insignias de Comunidad se obtienen por un hecho único: no cuentan en el total.",
   le:d=>`el ${d}`,jours:(a,b)=>`${a} / ${b} días`,pts:(a,b)=>`${a} / ${b}`,err:"Insignias no disponibles por ahora.",vide:"Juega tu primer quiz para empezar a ganar insignias."}};
 const bx=()=>BX[LANG||"fr"]||BX.fr;
+// 27/12 (Gilles) : choisir le badge affiché à côté de son pseudo
+const BCX={fr:{aff:"Affiché à côté de ton pseudo",choisir:"Choisir ce badge",auto:"Revenir au choix automatique",autoH:"(ton badge le plus rare)",head:"À côté de ton pseudo",tap:"Touche un de tes badges pour le changer.",err:"Impossible pour le moment, réessaie plus tard."},
+ en:{aff:"Shown next to your username",choisir:"Pick this badge",auto:"Back to automatic choice",autoH:"(your rarest badge)",head:"Next to your username",tap:"Tap one of your badges to change it.",err:"Not possible right now, try again later."},
+ de:{aff:"Neben deinem Pseudonym angezeigt",choisir:"Dieses Abzeichen wählen",auto:"Zurück zur automatischen Wahl",autoH:"(dein seltenstes Abzeichen)",head:"Neben deinem Pseudonym",tap:"Tippe auf eines deiner Abzeichen, um es zu ändern.",err:"Gerade nicht möglich, versuch es später noch einmal."},
+ es:{aff:"Mostrada junto a tu seudónimo",choisir:"Elegir esta insignia",auto:"Volver a la elección automática",autoH:"(tu insignia más rara)",head:"Junto a tu seudónimo",tap:"Toca una de tus insignias para cambiarla.",err:"No es posible ahora, inténtalo más tarde."}};
+let MONB=null; // {badge, choisi} : le badge affiché pour moi (null si la fonction n'existe pas encore)
+async function monBadgeLoad(){if(APERCU||!JOUEUR)return MONB;try{const r=await sbRpc("mon_badge",{moi:devId()});MONB=r&&r[0]?{badge:r[0].badge,choisi:!!r[0].choisi}:null}catch(e){MONB=null}return MONB}
+async function badgeChoisir(id){const r=await sbRpc("choisir_badge",{moi:devId(),b:id||null});for(const k in LB)delete LB[k];await monBadgeLoad();return r}
 const sbRpc=(f,b)=>fetch(SB.url+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const bDate=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return LANG==="en"?x.toLocaleDateString(T.loc,{day:"numeric",month:"short"}):x.getDate()+"/"+(x.getMonth()+1)};
 // Fenêtre « Nouveau badge ! » : le plus rare des nouveaux ; mot pour l'e-mail sur les 3 premières fenêtres sans e-mail
@@ -1651,8 +1659,14 @@ function badgeDetail(id,row,pv,lock){
   el.innerHTML=`<section>${row?`<span class="bdgb bl${B.niveau||2}${B.contour?" bc":""} big">${bdgMono(id,96)}</span>`:`<span class="r2lk big" aria-hidden="true">${lock}</span>`}
     <h2>${hesc(bNom(B))}</h2><p class="r2how"><b>${X.comment}</b><br>${hesc(bDesc(B))}</p>
     ${row?`<p class="r2le">${X.obt(bDate(row.le))}${pct!=null?`<br>${X.rare(pct)}`:""}</p>`:pv?`<p class="r2le">${hesc(pv)}</p>`:""}
-    <button class="bgo">${X.ok}</button></section>`;
-  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};el.querySelector(".bgo").onclick=close;el.querySelector(".bgo").focus();
+    ${row&&MONB?(MONB.badge===id?`<p class="r2baff">${r2i('<path d="M5 12l5 5 9-10"/>',3)}${BCX[LANG||"fr"].aff}</p>${MONB.choisi?`<button class="blk" id="bauto">${BCX[LANG||"fr"].auto}<br><small>${BCX[LANG||"fr"].autoH}</small></button>`:""}<button class="bgo">${X.ok}</button>`
+      :`<button class="bgo" id="bpick">${BCX[LANG||"fr"].choisir}</button><button class="blk" id="bok">${X.ok}</button>`):`<button class="bgo">${X.ok}</button>`}
+    <p class="hint" id="berr" hidden></p></section>`;
+  document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
+  el.querySelectorAll(".bgo:not(#bpick),#bok").forEach(b=>b.onclick=close);
+  const go=async v=>{const er=el.querySelector("#berr");el.querySelectorAll("button").forEach(b=>b.disabled=true);try{await badgeChoisir(v);close();if(document.querySelector(".bpage"))showBadges(BBACK)}catch(e){er.textContent=BCX[LANG||"fr"].err;er.hidden=false;el.querySelectorAll("button").forEach(b=>b.disabled=false)}};
+  {const p=el.querySelector("#bpick");if(p)p.onclick=()=>go(id)}{const a=el.querySelector("#bauto");if(a)a.onclick=()=>go(null)}
+  try{el.querySelector(".bgo").focus({preventScroll:true})}catch(e){}
 }
 // 19/12 (Gilles) : les badges reçus depuis moins de 24 h sont marqués « Nouveau » dans « Mes badges » (mémoire de ce téléphone)
 const BNEWX={fr:"Nouveau",en:"New",de:"Neu",es:"Nueva"};
@@ -1697,12 +1711,13 @@ function badgesFin(){ // fin de quiz : on range les nouveaux badges, puis on mon
   Promise.all([badgesLoad(),Promise.resolve(SCORE_P)]).then(()=>sbRpc("mes_badges",{moi:devId(),tout:true})).then(rows=>{if(rows&&rows.length)setTimeout(()=>badgePopup(rows,APERCU),900)}).catch(()=>{});
 }
 // Page « Mes badges »
+let BBACK=null;
 async function showBadges(back){
-  const X=bx();back=back||goMenu;
+  const X=bx();back=back||goMenu;BBACK=back;
   $("#stage").innerHTML=`<section class="card page bpage"><button class="pback" id="bk" aria-label="${back===goMenu?mx().menu:T.bBack}">${r2i('<path d="M15 6l-6 6 6 6"/>',3)}</button><h2 class="ptitle">${X.title}</h2><div id="bbody"><p class="hint">…</p></div></section>`;
   $("#bk").onclick=back;scrollTo(0,0);
   let rows=[],pr=null;if(APERCU){const ok=await badgesLoad();if(ok){const L=Object.values(BDG).filter(b=>b.theme!=="Communauté"&&!b.surprise).sort((a,b)=>a.num-b.num);rows=L.filter((b,i)=>i%3===0).slice(0,14).map(b=>({badge:b.id,le:"2026-12-08",nouveau:false,detenteurs:40,joueurs:1600}));pr={serie:7,points:4200}}}
-  const[ok]=APERCU?[await badgesLoad()]:await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{})]);
+  const[ok]=APERCU?[await badgesLoad()]:await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{}),monBadgeLoad()]);
   const host=$("#bbody");if(!host)return;
   if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
   if(rows.some(r=>r.nouveau))setTimeout(()=>badgePopup(rows,false),600); // 13/12 (Gilles) : un badge pas encore montré s’affiche aussi en ouvrant « Mes badges »
@@ -1727,8 +1742,10 @@ async function showBadges(back){
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`;
     host.querySelectorAll("[data-bd]").forEach(x=>x.onclick=()=>badgeDetail(x.dataset.bd,got[x.dataset.bd],x.dataset.pv,lock))};
-  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
+  const MB=MONB&&MONB.badge&&BDG[MONB.badge]?BDG[MONB.badge]:null,BC=BCX[LANG||"fr"];
+  host.innerHTML=`${MB?`<button class="r2bmine" data-bd="${MONB.badge}"><span class="bdgb bl${MB.niveau||2}${MB.contour?" bc":""}">${bdgMono(MONB.badge,40)}</span><span><b>${BC.head}</b><span>${hesc(bNom(MB))}</span><small>${BC.tap}</small></span></button>`:""}<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
+  {const m=host.querySelector(".r2bmine");if(m)m.onclick=()=>badgeDetail(m.dataset.bd,got[m.dataset.bd],"",lock)}
 }
 const BXT={fr:{t:["Tous","Obtenus","À débloquer"],l:["Courant","Moins courant","Rare"]},en:{t:["All","Earned","Locked"],l:["Common","Less common","Rare"]},de:{t:["Alle","Erhalten","Gesperrt"],l:["Häufig","Seltener","Selten"]},es:{t:["Todos","Conseguidos","Por conseguir"],l:["Común","Menos común","Raro"]}};
 const liRow=(o,c="")=>`<li class="${c}${o.moi?" me":""}${+o.rang>=1000?" rk4":""}"${o.moi?' id="bme"':""} data-p="${hesc(o.pseudo)}" data-r="${o.rang}" data-pts="${o.points}"><span class="rk">${o.rang}</span>${o.badge&&BDG&&BDG[o.badge]?`<span class="nm nmb"><button class="bdgb bl${BDG[o.badge].niveau||2}${BDG[o.badge].contour?" bc":""}" data-b="${o.badge}" aria-label="${hesc(bNom(BDG[o.badge]))}">${bdgMono(o.badge,28)}</button><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`:`<span class="nm nmb"><span class="bdgph" aria-hidden="true"></span><button class="nn" data-fiche>${hesc(o.pseudo)}</button></span>`}<span class="pt">${(+o.points).toLocaleString(T.loc)} ${T.bPts}</span></li>`;
@@ -2048,7 +2065,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27c";
+const SITE_V="2026-12-27d";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2853,6 +2870,18 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2rcf span{position:absolute;width:11px;height:6px;border-radius:2px;animation:r2rcf .9s cubic-bezier(.15,.8,.3,1) both}
 @keyframes r2rcf{from{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:1}to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:1}}
 @media (prefers-reduced-motion:reduce){.r2rtap,.r2rwin .r2rbig,.r2rlose .r2rbig,.r2rcf span{animation:none}.r2rw{transition:none}}
+/* 27/12 (Gilles) : choisir son badge */
+.r2bmine{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:18px;background:var(--fond);cursor:pointer}
+.r2bmine:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.r2bmine .bdgb{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.r2bmine>span:last-child{display:flex;flex-direction:column;min-width:0}
+.r2bmine b{font:800 .75rem var(--body);color:var(--texte2);text-transform:uppercase;letter-spacing:.05em}
+.r2bmine>span:last-child>span{font:900 1.05rem var(--display);color:var(--texte)}
+.r2bmine small{font:700 .78rem var(--body);color:var(--texte2)}
+.bpop .r2baff{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:800 .9rem var(--body);color:var(--texte)}
+.bpop .r2baff svg{width:18px;height:18px;color:var(--rose)}
+.bpop #bauto{line-height:1.25;text-align:center;flex-direction:column}
+.bpop #bauto small{font-weight:700;text-decoration:none;display:inline-block}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
