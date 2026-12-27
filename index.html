@@ -1734,7 +1734,7 @@ async function showBadges(back){
     const L=all.filter(b=>b.theme===th),com=th==="Communauté";if(com&&!L.some(b=>got[b.id]))continue;
     let suiv={};for(const pre in PALIERS){const nx=L.filter(b=>b.id.startsWith(pre)&&!got[b.id]).sort((a,b)=>a.num-b.num)[0];if(nx)suiv[nx.id]=pre}
     (com?L.filter(b=>got[b.id]):L).forEach(b=>{
-      if(got[b.id]){items.push({b,g:1,n:RC[b.id]?1:0});return}
+      if(got[b.id]){items.push({b,g:1,n:String(got[b.id].le||"").slice(0,10)===ymd(new Date())?1:0,d:+got[b.id].detenteurs||1e9});return} // 27/12 (Gilles) : « New » = obtenu aujourd’hui
       const pre=Object.keys(PALIERS).find(p=>b.id.startsWith(p));
       if(pre&&!suiv[b.id]||!pre&&b.surprise){items.push({b,h:1});return}
       let pv="";if(pre&&pr){const v=pre==="serie_"?+pr.serie:+pr.points,cible=+b.id.slice(pre.length);pv=pre==="serie_"?X.jours(v,cible):X.pts(v.toLocaleString(T.loc),cible.toLocaleString(T.loc))}
@@ -1753,7 +1753,7 @@ async function showBadges(back){
     const S={};soon.forEach((x,i)=>S[x.id]=Object.assign(x,{k:i}));
     for(const it of items)if(S[it.b.id]){it.s=S[it.b.id];delete it.h}
   }
-  items.sort((a,b)=>(a.g?(a.n?-1:0):a.s?.5:a.h?2:1)-(b.g?(b.n?-1:0):b.s?.5:b.h?2:1)||(a.s&&b.s?a.s.k-b.s.k:a.b.num-b.b.num));
+  items.sort((a,b)=>(a.g?0:a.s?.5:a.h?2:1)-(b.g?0:b.s?.5:b.h?2:1)||(a.g&&b.g?a.d-b.d||a.b.num-b.b.num:a.s&&b.s?a.s.k-b.s.k:a.b.num-b.b.num)); // 27/12 (Gilles) : badges gagnés du plus rare au plus courant
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
   const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt${it.n?" r2n":""}${MONB&&MONB.badge===b.id?" r2aff":""}" data-g="1" data-bd="${b.id}" aria-label="${hesc(bNom(b))}${it.n?" ("+BNEWX[LANG||"fr"]+")":""}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
@@ -1767,7 +1767,7 @@ async function showBadges(back){
         x.addEventListener("pointerdown",e=>{if(e.button)return;x.classList.add("r2hold");t=setTimeout(async()=>{t=null;x.classList.remove("r2hold");x.dataset.long="1";try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
           if(MONB.badge===x.dataset.bd)return;try{await badgeChoisir(x.dataset.bd);host.querySelectorAll(".r2aff").forEach(y=>y.classList.remove("r2aff"));x.classList.add("r2aff","r2pop");setTimeout(()=>x.classList.remove("r2pop"),500);toast(BCX[LANG||"fr"].fait)}catch(e){toast(BCX[LANG||"fr"].err)}},550)});
         ["pointerup","pointerleave","pointercancel"].forEach(ev=>x.addEventListener(ev,stop));x.addEventListener("contextmenu",e=>e.preventDefault())}})};
-  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div><p class="r2leg"><span><i class="l1"></i>${BT.l[0]}</span><span><i class="l2"></i>${BT.l[1]}</span><span><i class="l3"></i>${BT.l[2]}</span></p>`;
+  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div>`;
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 
 }
@@ -2772,7 +2772,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .bpop .bautres .bdgb{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .bpop .bautres .bplus{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font:900 .9rem var(--body);color:var(--texte2)}
 .r2bt{position:relative}
-.r2bt.r2n .bdgb{position:relative}.r2bt.r2n .bdgb::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--rose);border:2px solid var(--carte);box-sizing:border-box}
+.r2bt.r2n .bdgb{position:relative}.r2bt.r2n .bdgb::before{content:"New";position:absolute;z-index:2;top:-7px;left:-6px;padding:2px 7px;border-radius:999px;background:var(--rose);color:#fff;font:900 .62rem/1.2 var(--body);letter-spacing:.03em;box-shadow:0 0 0 2px var(--carte)}
 .link .opt.wrong:has(.pfix){text-decoration:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.link .opt .pfix{display:block;font:800 .8em/1.2 var(--body);color:var(--bleu-fonce,#0A7C99);text-decoration:none}
 /* 20/12 : fenêtre du concours de Noël */
 .r2cc section{text-align:center}.r2cc h2{margin-bottom:10px}.r2cc p{margin:6px 0}
