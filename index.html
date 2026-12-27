@@ -1658,7 +1658,7 @@ function badgeDetail(id,row,pv,lock){
   const pct=row&&+row.joueurs?Math.round(100*(+row.detenteurs||0)/+row.joueurs):null;
   const el=document.createElement("div");el.className="bpop r2bdet";el.setAttribute("role","dialog");el.setAttribute("aria-label",bNom(B));
   el.innerHTML=`<section>${row?`<span class="bdgb bl${B.niveau||2}${B.contour?" bc":""} big">${bdgMono(id,96)}</span>`:`<span class="r2lk big" aria-hidden="true">${lock}</span>`}
-    <h2>${hesc(bNom(B))}</h2><p class="r2how"><b>${X.comment}</b><br>${hesc(bDesc(B))}</p>
+    <h2>${hesc(bNom(B))}</h2><span class="r2met m${B.contour?4:(B.niveau||2)}">${(METX[LANG||"fr"]||METX.fr)[B.contour?3:(B.niveau||2)-1]}</span><p class="r2how"><b>${X.comment}</b><br>${hesc(bDesc(B))}</p>
     ${row?`<p class="r2le">${X.obt(bDate(row.le))}${pct!=null?`<br>${X.rare(pct)}`:""}</p>`:pv?`<p class="r2le">${hesc(pv)}</p>`:""}
     <button class="bgo">${X.ok}</button>
     ${row&&MONB?(MONB.badge===id?`<p class="r2baff">${r2i('<path d="M5 12l5 5 9-10"/>',3)}${BCX[LANG||"fr"].aff}</p>`:`<button class="r2bpick" id="bpick">${BCX[LANG||"fr"].choisir}</button>`):""}
@@ -1713,6 +1713,7 @@ function badgesFin(){ // fin de quiz : on range les nouveaux badges, puis on mon
 }
 // Page « Mes badges »
 let BBACK=null;
+const METX={fr:["Bronze","Argent","Or","Platine"],en:["Bronze","Silver","Gold","Platinum"],de:["Bronze","Silber","Gold","Platin"],es:["Bronce","Plata","Oro","Platino"]}; // 27/12 (Gilles) : la rareté du badge dans sa fiche
 const BSX={fr:{q:(v,c)=>`${v} / ${c} quiz`,sem:v=>`${v} / 5 cette semaine`,arch:v=>`${v} / 10 quiz passés`,bd:(v,c)=>`${v} / ${c} badges`,poss:"Possible",possD:"À gagner peut-être dès ta prochaine partie"},
  en:{q:(v,c)=>`${v} / ${c} quizzes`,sem:v=>`${v} / 5 this week`,arch:v=>`${v} / 10 past quizzes`,bd:(v,c)=>`${v} / ${c} badges`,poss:"Possible",possD:"You could win it in your next game"},
  de:{q:(v,c)=>`${v} / ${c} Quiz`,sem:v=>`${v} / 5 diese Woche`,arch:v=>`${v} / 10 alte Quiz`,bd:(v,c)=>`${v} / ${c} Abzeichen`,poss:"Möglich",possD:"Vielleicht schon im nächsten Spiel zu gewinnen"},
@@ -2915,6 +2916,8 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2bt.r2soon .bdgb{--bdi:var(--texte2);--blf:transparent}
 .r2bt.r2soon .bdgb.bdgb.bdgb.bdgb.bdgb [role=img]{background:transparent!important;box-shadow:none!important;outline:2px dashed var(--trait2,#CFCFD6);outline-offset:-2px}
 .r2bt.r2soon .nm{color:var(--texte2)}
+.r2met.m1{background:linear-gradient(145deg,#E8B07F,#B8743F);color:#4A2410}.r2met.m2{background:linear-gradient(145deg,#F6F8FB,#B9C1CC);color:#3A424E}.r2met.m3{background:linear-gradient(145deg,#FFEB98,#F6CF45 45%,#D59A0C);color:#5A3B00}.r2met.m4{background:linear-gradient(145deg,#E9F6FF,#F3DDFF);color:#3A3F86}
+.bpop .r2met{align-self:center;display:inline-block;margin:-2px 0 4px;padding:3px 12px;border-radius:999px;font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
