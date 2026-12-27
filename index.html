@@ -960,7 +960,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
       stopTimer();if($("#more"))$("#more").disabled=true;
       const ok=+b.dataset.i===q.a;lock();opts[q.a].classList.add("right");if(!ok)b.classList.add("wrong");
       if(q.type==="reveal"){const g=$("#zoomg");g.removeAttribute("transform")}
-      done(ok,ok?pts:0,ok?"":T.answer(q.opts[q.a]||q.reponse||""));
+      done(ok,ok?pts:0,ok||!q.opts[q.a]?"":T.answer(q.opts[q.a])); // 27/12 : photos sans texte : pas de ligne « Réponse », le nom est dans l’explication
     });
   }
   if(q.type==="tf")opts.forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==="1")===q.a;lock();opts.find(o=>(o.dataset.v==="1")===q.a).classList.add("right");if(!ok)b.classList.add("wrong");done(ok,ok?1:0,"")});
