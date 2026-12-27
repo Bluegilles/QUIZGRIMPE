@@ -1641,10 +1641,10 @@ es:{obt:d=>`Conseguida el ${d}`,comment:"Cómo conseguirla",ok:"OK",title:"Mis i
   le:d=>`el ${d}`,jours:(a,b)=>`${a} / ${b} días`,pts:(a,b)=>`${a} / ${b}`,err:"Insignias no disponibles por ahora.",vide:"Juega tu primer quiz para empezar a ganar insignias."}};
 const bx=()=>BX[LANG||"fr"]||BX.fr;
 // 27/12 (Gilles) : choisir le badge affiché à côté de son pseudo
-const BCX={fr:{aff:"À côté de ton pseudo",choisir:"Mon badge dans le leaderboard",fait:"Badge mis à côté de ton pseudo",auto:"Revenir au choix automatique",autoH:"(ton badge le plus rare)",head:"À côté de ton pseudo",tap:"Touche un de tes badges pour le changer.",err:"Impossible pour le moment, réessaie plus tard."},
- en:{aff:"Next to your username",choisir:"My badge on the leaderboard",fait:"Badge now shown next to your username",auto:"Back to automatic choice",autoH:"(your rarest badge)",head:"Next to your username",tap:"Tap one of your badges to change it.",err:"Not possible right now, try again later."},
- de:{aff:"Neben deinem Pseudonym",choisir:"Mein Abzeichen in der Rangliste",fait:"Abzeichen steht jetzt neben deinem Pseudonym",auto:"Zurück zur automatischen Wahl",autoH:"(dein seltenstes Abzeichen)",head:"Neben deinem Pseudonym",tap:"Tippe auf eines deiner Abzeichen, um es zu ändern.",err:"Gerade nicht möglich, versuch es später noch einmal."},
- es:{aff:"Junto a tu seudónimo",choisir:"Mi insignia en la clasificación",fait:"Insignia puesta junto a tu seudónimo",auto:"Volver a la elección automática",autoH:"(tu insignia más rara)",head:"Junto a tu seudónimo",tap:"Toca una de tus insignias para cambiarla.",err:"No es posible ahora, inténtalo más tarde."}};
+const BCX={fr:{aff:"À côté de ton pseudo",choisir:"Badge dans le Leaderboard",fait:"Badge mis à côté de ton pseudo",auto:"Revenir au choix automatique",autoH:"(ton badge le plus rare)",head:"À côté de ton pseudo",tap:"Touche un de tes badges pour le changer.",err:"Impossible pour le moment, réessaie plus tard."},
+ en:{aff:"Next to your username",choisir:"Badge on the Leaderboard",fait:"Badge now shown next to your username",auto:"Back to automatic choice",autoH:"(your rarest badge)",head:"Next to your username",tap:"Tap one of your badges to change it.",err:"Not possible right now, try again later."},
+ de:{aff:"Neben deinem Pseudonym",choisir:"Abzeichen in der Rangliste",fait:"Abzeichen steht jetzt neben deinem Pseudonym",auto:"Zurück zur automatischen Wahl",autoH:"(dein seltenstes Abzeichen)",head:"Neben deinem Pseudonym",tap:"Tippe auf eines deiner Abzeichen, um es zu ändern.",err:"Gerade nicht möglich, versuch es später noch einmal."},
+ es:{aff:"Junto a tu seudónimo",choisir:"Insignia en la clasificación",fait:"Insignia puesta junto a tu seudónimo",auto:"Volver a la elección automática",autoH:"(tu insignia más rara)",head:"Junto a tu seudónimo",tap:"Toca una de tus insignias para cambiarla.",err:"No es posible ahora, inténtalo más tarde."}};
 function toast(m){const o=document.querySelector(".r2toast");if(o)o.remove();const t=document.createElement("div");t.className="r2toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.classList.add("off"),1800);setTimeout(()=>t.remove(),2300)}
 let MONB=null; // {badge, choisi} : le badge affiché pour moi (null si la fonction n'existe pas encore)
 async function monBadgeLoad(){if(APERCU||!JOUEUR)return MONB;try{const r=await sbRpc("mon_badge",{moi:devId()});MONB=r&&r[0]?{badge:r[0].badge,choisi:!!r[0].choisi}:null}catch(e){MONB=null}return MONB}
@@ -1661,7 +1661,7 @@ function badgeDetail(id,row,pv,lock){
     <h2>${hesc(bNom(B))}</h2><p class="r2how"><b>${X.comment}</b><br>${hesc(bDesc(B))}</p>
     ${row?`<p class="r2le">${X.obt(bDate(row.le))}${pct!=null?`<br>${X.rare(pct)}`:""}</p>`:pv?`<p class="r2le">${hesc(pv)}</p>`:""}
     <button class="bgo">${X.ok}</button>
-    ${row&&MONB?(MONB.badge===id?`<p class="r2baff">${r2i('<path d="M5 12l5 5 9-10"/>',3)}${BCX[LANG||"fr"].aff}</p>`:`<button class="blk r2bpick" id="bpick">${BCX[LANG||"fr"].choisir}</button>`):""}
+    ${row&&MONB?(MONB.badge===id?`<p class="r2baff">${r2i('<path d="M5 12l5 5 9-10"/>',3)}${BCX[LANG||"fr"].aff}</p>`:`<button class="r2bpick" id="bpick">${BCX[LANG||"fr"].choisir}</button>`):""}
     <p class="hint" id="berr" hidden></p></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.querySelector(".bgo").onclick=close;
@@ -2878,7 +2878,9 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 /* 27/12 (Gilles) : choisir son badge */
 .bpop .r2baff{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:800 .9rem var(--body);color:var(--texte)}
 .bpop .r2baff svg{width:18px;height:18px;color:var(--rose)}
-.bpop .r2bpick{font-size:.85rem;margin-top:-4px}
+.bpop .r2bpick{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:999px;border:2px solid var(--trait2,#DCDCE2);background:var(--carte);color:var(--texte);font:800 .85rem var(--body);cursor:pointer;margin-top:-4px}
+.bpop .r2bpick:hover{border-color:var(--texte2)}
+.bpop .r2bpick:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .r2bt[data-g]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .r2bt.r2aff .bdgb{position:relative}
 .r2bt.r2aff .bdgb::after{content:"";position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--bdi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 0 0 2px var(--carte)}
