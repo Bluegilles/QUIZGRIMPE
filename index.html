@@ -1925,14 +1925,14 @@ const CTX={fr:{lnk:"Contact",title:"Écrire à Bluegilles",ph:"Ton message",mail
  en:{lnk:"Contact",title:"Write to Bluegilles",ph:"Your message",mail:"Your email, if you want an answer",send:"Send",ok:"Thanks, your message has been sent.",fail:"Sending failed. Please try again later.",close:"Close"},
  de:{lnk:"Kontakt",title:"Schreib Bluegilles",ph:"Deine Nachricht",mail:"Deine E-Mail, wenn du eine Antwort willst",send:"Senden",ok:"Danke, deine Nachricht ist unterwegs.",fail:"Senden fehlgeschlagen. Versuch es später noch einmal.",close:"Schließen"},
  es:{lnk:"Contacto",title:"Escribir a Bluegilles",ph:"Tu mensaje",mail:"Tu correo, si quieres una respuesta",send:"Enviar",ok:"Gracias, tu mensaje se ha enviado.",fail:"No se pudo enviar. Inténtalo más tarde.",close:"Cerrar"}};
-function contactForm(){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement("div");ov.className="rulesov";
+function contactForm(pre){const C=CTX[LANG||"fr"]||CTX.fr,ov=document.createElement("div");ov.className="rulesov";
   ov.innerHTML=`<div class="rulesbox r2ctc" role="dialog" aria-label="${C.title}"><h2>${C.title}</h2><textarea id="ctm" maxlength="2000" placeholder="${C.ph}"></textarea><input class="textin" id="cte" type="email" maxlength="200" autocomplete="email" placeholder="${C.mail}"><button class="btn" id="cts">${C.send}</button><p class="hint" id="ctr" hidden></p><button class="lnk" id="ctx">${C.close}</button></div>`;
-  document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector("#ctx").onclick=close;ov.querySelector("#ctm").focus();
+  document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector("#ctx").onclick=close;{const tm=ov.querySelector("#ctm");if(typeof pre==="string"){tm.value=pre;tm.style.minHeight="9em"}tm.focus();if(typeof pre==="string")tm.setSelectionRange(pre.length,pre.length)}
   ov.querySelector("#cts").onclick=async()=>{const m=ov.querySelector("#ctm").value.trim(),em=ov.querySelector("#cte").value.trim(),bt=ov.querySelector("#cts"),out=ov.querySelector("#ctr");if(!m||bt.disabled)return;bt.disabled=true;
     try{const r=await fetch(SB.url+"/rest/v1/messages",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({device:devId(),pseudo:pseudoGet()||null,langue:LANG||"fr",email:em||null,message:m.slice(0,2000)})});if(!r.ok)throw 0;
       ov.querySelector("#ctm").remove();ov.querySelector("#cte").remove();bt.remove();out.textContent=C.ok;out.hidden=false}
     catch(e){bt.disabled=false;out.textContent=C.fail;out.hidden=false}}}
-$("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=contactForm;
+$("#contact").textContent=(CTX[LANG||"fr"]||CTX.fr).lnk;$("#contact").onclick=()=>contactForm();
 // 14/12 (Gilles) : le lundi (jusqu’au mercredi), une fenêtre avec les résultats de la semaine passée, une fois par semaine
 const SMX={fr:{tag:(a,b)=>`Du ${a} au ${b}`,title:"Résultats de la semaine",me:(r,n,p)=>`Tu as fini <b>${r}</b> sur ${n}, avec ${p}\u00a0pts.`,none:"Tu n’as pas joué la semaine dernière.",nouv:"Nouvelle semaine, nouveau classement : tout le monde repart de zéro.",go:"Jouer au quiz du jour",ok:"OK"},
  en:{tag:(a,b)=>`${a} – ${b}`,title:"Last week’s results",me:(r,n,p)=>`You finished <b>${r}</b> of ${n}, with ${p}\u00a0pts.`,none:"You didn’t play last week.",nouv:"New week, new leaderboard: everyone starts from zero.",go:"Play today’s quiz",ok:"OK"},
@@ -1955,6 +1955,47 @@ async function semaineRecap(force){
     <button class="bgo" id="sgo">${go?M.go:M.ok}</button></section>`;
   document.body.appendChild(el);const close=()=>el.remove();el.onclick=e=>{if(e.target===el)close()};
   el.querySelector("#sgo").onclick=()=>{close();if(typeof concoursAVoir==="function"&&concoursAVoir())return;const g=$("#go1");if(g)g.click()};el.querySelector("#sgo").focus();
+}
+// 27/12 (Gilles) : roue du concours de Noël, lundi 28/12 → dimanche 3/01. Seulement pour qui a joué la semaine du concours.
+// Le résultat vient du vrai tirage (fonction Supabase concours_noel) : la roue ne fait que le montrer.
+const ROUE={debut:"2026-12-28",fin:"2027-01-03",cle:"qg-roue-noel-2026"};
+const RX={fr:{t:"Tirage du concours de Noël",ch:(n,t)=>`Tu as joué ${n} quiz la semaine dernière. Tu as donc ${n} chance${n>1?"s":""} sur ${t} de gagner une planche de stickers.`,go:"Lancer la roue",tap:"Touche la roue pour la lancer",gagne:"GAGNÉ !",gl:"Tu gagnes une planche de stickers !",adr:"Envoyer mon adresse",ig:"ou écris-moi en DM sur Instagram",pre:p=>`J’ai gagné une planche de stickers !\nPseudo : ${p}\nMon adresse : `,perdu:"Perdu…",pl:g=>`Pas de stickers cette fois. Bravo à ${g} !`,merci:"Merci d’avoir joué, à la prochaine !",ok:"OK",seg:["Perdu","Gagné"]},
+ en:{t:"Christmas contest draw",ch:(n,t)=>`You played ${n} quiz${n>1?"zes":""} last week, so you have ${n} chance${n>1?"s":""} out of ${t} to win a sticker sheet.`,go:"Spin the wheel",tap:"Tap the wheel to spin it",gagne:"YOU WON!",gl:"You win a sticker sheet!",adr:"Send my address",ig:"or DM me on Instagram",pre:p=>`I won a sticker sheet!\nUsername: ${p}\nMy address: `,perdu:"Not this time…",pl:g=>`No stickers this time. Congrats to ${g}!`,merci:"Thanks for playing, see you next time!",ok:"OK",seg:["Lost","Won"]},
+ de:{t:"Verlosung des Weihnachtsgewinnspiels",ch:(n,t)=>`Du hast letzte Woche ${n} Quiz gespielt, also hast du ${n} von ${t} Chancen auf einen Stickerbogen.`,go:"Rad drehen",tap:"Tippe auf das Rad, um es zu drehen",gagne:"GEWONNEN!",gl:"Du gewinnst einen Stickerbogen!",adr:"Meine Adresse senden",ig:"oder schreib mir per DM auf Instagram",pre:p=>`Ich habe einen Stickerbogen gewonnen!\nPseudonym: ${p}\nMeine Adresse: `,perdu:"Leider nicht…",pl:g=>`Diesmal keine Sticker. Glückwunsch an ${g}!`,merci:"Danke fürs Mitspielen, bis zum nächsten Mal!",ok:"OK",seg:["Verloren","Gewonnen"]},
+ es:{t:"Sorteo del concurso de Navidad",ch:(n,t)=>`Jugaste ${n} quiz la semana pasada, así que tienes ${n} oportunidad${n>1?"es":""} de ${t} de ganar una hoja de pegatinas.`,go:"Girar la ruleta",tap:"Toca la ruleta para girarla",gagne:"¡GANASTE!",gl:"¡Ganas una hoja de pegatinas!",adr:"Enviar mi dirección",ig:"o escríbeme por DM en Instagram",pre:p=>`¡He ganado una hoja de pegatinas!\nSeudónimo: ${p}\nMi dirección: `,perdu:"Esta vez no…",pl:g=>`Sin pegatinas esta vez. ¡Enhorabuena a ${g}!`,merci:"¡Gracias por jugar, hasta la próxima!",ok:"OK",seg:["Perdido","Ganado"]}};
+function roueAVoir(){const t=ymd(new Date());if(!JOUEUR||APERCU||t<ROUE.debut||t>ROUE.fin||!pseudoGet())return false;try{return!localStorage.getItem(ROUE.cle)}catch(e){return false}}
+async function roueNoel(demo){
+  let d=demo;
+  if(!d){if(!roueAVoir())return;try{const r=await sbRpc("concours_noel",{moi:devId()});d=r&&r[0]}catch(e){return}if(!d||!(+d.chances>0))return}
+  const enJeu=()=>{const ls=document.querySelector(".langsel");return !!(Array.isArray(qs)&&qs.length&&idx<qs.length&&ls&&ls.style.display==="none")};
+  for(let i=0;i<3000&&!enJeu()&&document.querySelector(".bpop,.r2fiche,.langpick");i++)await new Promise(r=>setTimeout(r,200));
+  if(enJeu()||document.querySelector(".bpop,.r2fiche,.langpick"))return; // quiz en cours : la roue viendra à la prochaine visite
+  const X=RX[LANG]||RX.fr,gagne=!!d.gagne,n=+d.chances,tot=String(+d.total).replace(/\B(?=(\d{3})+(?!\d))/g,(LANG||"fr")==="en"?",":"\u00a0"),G=(d.gagnants||[]).map(hesc);
+  const gtxt=G.length>1?G.slice(0,-1).join(", ")+({fr:" et ",en:" and ",de:" und ",es:" y "}[LANG||"fr"]||" et ")+G[G.length-1]:G.join("");
+  // 12 cases : 2 « Gagné » dorées, le reste « Perdu »
+  const NS=12,GS=[3,9],seg=360/NS,col=i=>GS.includes(i)?"#FFD84A":i%2?"#F2F2F5":"#E3E3EA";
+  const slices=Array.from({length:NS},(_,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,r=100,x0=100+r*Math.cos(a0),y0=100+r*Math.sin(a0),x1=100+r*Math.cos(a1),y1=100+r*Math.sin(a1),am=((i+.5)*seg-90)*Math.PI/180,tx=100+64*Math.cos(am),ty=100+64*Math.sin(am),w=GS.includes(i);
+    return `<path d="M100 100L${x0.toFixed(2)} ${y0.toFixed(2)}A100 100 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${col(i)}"/>`+(w?`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${((i+.5)*seg).toFixed(1)})"><path d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#7B5100"/></g>`:`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.2" fill="#B8B8C2"/>`)}).join("");
+  const el=document.createElement("div");el.className="bpop r2roue";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
+  el.innerHTML=`<section><span class="bnew">${X.t}</span><p class="r2rch">${X.ch(n,tot)}</p>
+    <div class="r2rw"><span class="r2rptr" aria-hidden="true"></span><button class="r2rbtn" id="rspin" aria-label="${X.go}"><svg class="r2rwh" viewBox="0 0 200 200" aria-hidden="true">${slices}<circle cx="100" cy="100" r="99" fill="none" stroke="#33333B" stroke-width="2"/><circle cx="100" cy="100" r="16" fill="#33333B"/><circle cx="100" cy="100" r="7" fill="#FFD84A"/></svg></button></div>
+    <p class="r2rtap" id="rtap">${X.tap}</p><div class="r2rres" id="rres" hidden aria-live="polite"></div></section>`;
+  document.body.appendChild(el);
+  try{if(!demo)localStorage.setItem(ROUE.cle,"1")}catch(e){}
+  const close=()=>el.remove();let fini=false;el.onclick=e=>{if(e.target===el&&fini)close()};
+  const wh=el.querySelector(".r2rwh"),btn=el.querySelector("#rspin");let lance=false;
+  btn.onclick=()=>{if(lance)return;lance=true;el.querySelector("#rtap").hidden=true;
+    // case d’arrivée : une case « Gagné » pour les gagnants, une case « Perdu » pour les autres (parfois juste à côté d’une case dorée)
+    const cible=gagne?GS[Math.random()<.5?0:1]:(()=>{const p=[...Array(NS).keys()].filter(i=>!GS.includes(i));return Math.random()<.6?[2,4,8,10][Math.floor(Math.random()*4)]:p[Math.floor(Math.random()*p.length)]})();
+    const off=(Math.random()*.6-.3)*seg,fin=360*6-((cible+.5)*seg)+off;
+    const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    wh.style.transition=reduit?"none":"transform 4.6s cubic-bezier(.12,.62,.08,1)";requestAnimationFrame(()=>{wh.style.transform=`rotate(${fin}deg)`});
+    setTimeout(()=>{fini=true;const res=el.querySelector("#rres");
+      if(gagne){el.classList.add("r2rwin");
+        res.innerHTML=`<div class="r2rcf" aria-hidden="true">${Array.from({length:14},(_,i)=>`<span style="--tx:${Math.round(Math.cos((i*14-196)*Math.PI/180)*(120+(i%3)*22))}px;--ty:${Math.round(Math.sin((i*14-196)*Math.PI/180)*(70+(i%3)*14)-10)}px;--r:${i*47}deg;background:${["#00C5E6","#FFE300","#E50069"][i%3]}"></span>`).join("")}</div><h2 class="r2rbig">${X.gagne}</h2><p>${X.gl}</p><button class="bgo" id="radr">${X.adr}</button><a class="r2rig" href="https://www.instagram.com/bluegilles/" target="_blank" rel="noopener">${X.ig}</a>`;
+        res.querySelector("#radr").onclick=()=>{close();contactForm(X.pre(pseudoGet()||""))}}
+      else{el.classList.add("r2rlose");res.innerHTML=`<h2 class="r2rbig">${X.perdu}</h2>${gtxt?`<p>${X.pl(gtxt)}</p>`:""}<p>${X.merci}</p><button class="bgo" id="rok">${X.ok}</button>`;res.querySelector("#rok").onclick=close}
+      res.hidden=false;el.querySelector(".r2rw").classList.add("fin");try{res.querySelector("button").focus({preventScroll:true})}catch(e){}},reduit?200:4800)};
 }
 // 20/12 (Gilles) : concours de Noël, du lundi 21 au vendredi 25/12 ; 1 quiz joué le jour même = 1 chance ; tirage le dimanche 27/12, 3 gagnants
 function concoursOuvert(){const t=ymd(new Date());return t>=CONCOURS.debut&&t<=CONCOURS.lien}
@@ -1993,10 +2034,11 @@ async function apercuStats(jour){ // 22/12 (Gilles) : une page entière, plus un
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button>`; /* 26/12 (Gilles) : boutons Concours et Résultats de la semaine retirés */
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button>`+(ymd(new Date())<=ROUE.fin?`<button id="aproue">🎡 Roue gagnée</button><button id="aproue2">🎡 Roue perdue</button>`:"")+``; /* 26/12 (Gilles) : boutons Concours et Résultats de la semaine retirés */
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const st=host.querySelector("#apstat");if(st)st.onclick=()=>apercuStats(JOUR)}
+    {const D=g=>({chances:4,total:1300,gagne:g,gagnants:["Pseudo_1","Pseudo_2","Pseudo_3"]});const r1=host.querySelector("#aproue"),r2=host.querySelector("#aproue2");if(r1)r1.onclick=()=>roueNoel(D(true));if(r2)r2.onclick=()=>roueNoel(D(false))} /* 27/12 : voir la roue du concours */
     {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
@@ -2006,7 +2048,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27a";
+const SITE_V="2026-12-27b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2021,7 +2063,7 @@ const progLoad=fetch("programme.json?v="+Date.now(),{cache:"no-store"}).then(r=>
 // 13/12 : quiz de test avec chaque format deux fois (?formats), pour Gilles. Rien n'est enregistré ni envoyé.
 const FMTS=new URLSearchParams(location.search).has("formats");
 if(FMTS)Promise.all([progLoad,fetch("formats.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{FMTQ=d})]).then(()=>{mode="all";start()});
-else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap()).then(()=>concoursPopup());
+else if(JOUEUR)progLoad.then(start).then(()=>semaineRecap()).then(()=>concoursPopup()).then(()=>roueNoel());
 else if(APERCU)progLoad.then(()=>{apercuBar();const ks=Object.keys(PROG||{}).sort(),k0=ks.find(k=>k>=ymd(new Date()))||ks[0];if(k0){const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(k0+"T12:00:00")-t)/864e5)}start();document.querySelector(".apbar [aria-pressed]")&&document.querySelectorAll(".apbar [data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===ymd(currentDate())));apercuStats(APJOUR)}); // 26/12 (Gilles) : l’aperçu s’ouvre sur la page Stats
 else if(!APERCU)Promise.all([progLoad,fetch("questions.json").then(r=>r.json()).then(d=>{BANKQ=d})]).then(start).catch(()=>{mode="daily";start()});
 </script>
@@ -2786,6 +2828,30 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .bpop.banim.bgo2 section{animation:bcard .35s ease-out both}
 @keyframes bcard{from{background:transparent;box-shadow:none}}
 .bpop.banim{transition:background .35s}
+/* 27/12 (Gilles) : roue du concours de Noël */
+.bpop.r2roue section{text-align:center;gap:12px}
+.r2roue .r2rch{margin:0;color:var(--texte);font-weight:800}
+.r2rw{position:relative;width:min(250px,64vw);aspect-ratio:1;margin:6px auto 0;transition:transform .4s}
+.r2rw.fin{transform:scale(.62);margin:-34px auto -40px}
+.r2rbtn{all:unset;display:block;width:100%;height:100%;border-radius:50%;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.r2rbtn:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.r2rwh{display:block;width:100%;height:100%;transform-origin:50% 50%}
+.r2rptr{position:absolute;z-index:2;left:calc(50% - 13px);top:-10px;width:26px;height:30px;background:var(--rose);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.r2rtap{margin:0;font:800 .85rem var(--body);color:var(--texte2);animation:r2rpulse 1.4s ease-in-out infinite}
+@keyframes r2rpulse{50%{opacity:.45}}
+.r2rres{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.r2rres p{margin:0}
+.r2rbig{margin:0;font:900 2.4rem/1 var(--display);color:var(--texte)}
+.r2rwin .r2rbig{color:var(--rose);animation:r2rbump .6s cubic-bezier(.25,1.6,.45,1) both}
+.r2rlose .r2rbig{color:var(--texte2);animation:r2rsag .7s ease-out both}
+@keyframes r2rbump{from{transform:scale(.3);opacity:0}}
+@keyframes r2rsag{0%{transform:translateY(-12px);opacity:0}60%{transform:translateY(3px) rotate(-2deg);opacity:1}100%{transform:none}}
+.r2rres .bgo{margin-top:6px}
+.r2rig{font:800 .85rem var(--body);color:var(--texte2);text-decoration:underline;text-underline-offset:3px;min-height:40px;display:inline-flex;align-items:center}
+.r2rcf{position:absolute;left:50%;top:22px;width:0;height:0;pointer-events:none}
+.r2rcf span{position:absolute;width:11px;height:6px;border-radius:2px;animation:r2rcf .9s cubic-bezier(.15,.8,.3,1) both}
+@keyframes r2rcf{from{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:1}to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:1}}
+@media (prefers-reduced-motion:reduce){.r2rtap,.r2rwin .r2rbig,.r2rlose .r2rbig,.r2rcf span{animation:none}.r2rw{transition:none}}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
