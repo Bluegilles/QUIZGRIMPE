@@ -826,7 +826,7 @@ function render(){if(idx===0&&!results.length&&!T0)T0=Date.now();if($("#mDaily")
   const q=qs[idx],st=$("#stage");
   let body="";
   switch(q.type){
-    case"duel":body=`<div class="duel">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><img src="${(q.imgs||[])[i]||""}" alt="" draggable="false"><span>${hesc(o)}</span></button>`).join("")}</div>`;break;
+    case"duel":body=`<div class="duel">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><img src="${(q.imgs||[])[i]||""}" alt="" draggable="false">${q.sansnoms?"":`<span>${hesc(o)}</span>`}</button>`).join("")}</div>`;break;
     case"choice":case"odd":body=(q.photo?`<div class="photo">${SIL}<small>${q.photo}</small></div>`:"")+`<div class="opts">${optBtns(q.opts)}</div>`;break;
     case"multi":body=`<div class="opts">${optBtns(q.opts)}</div><button class="btn" id="go">${T.validate}</button>`;break;
     case"tf":body=`<div class="opts"><button class="opt" data-v="1">${T.yes}</button><button class="opt" data-v="0">${T.no}</button></div>`;break;
@@ -1104,13 +1104,16 @@ function kbField(tx,isOver){
 }
 function mixOpts(q){ // ordre des propositions tiré au hasard à chaque partie (sauf nombres/années, gardés dans l'ordre)
   if(Array.isArray(q.opts)&&(q.format||q.type)==="duel"&&!q.fixe&&q.opts.length===2&&Math.random()<.5)return{...q,opts:[q.opts[1],q.opts[0]],imgs:q.imgs&&[q.imgs[1],q.imgs[0]],a:1-q.a}; // duel : les deux photos changent de côté au hasard
-  if(!Array.isArray(q.opts)||!["choice","odd","multi","clues","reveal"].includes(q.format||q.type)||q.opts.length<3)return q;
+  const duel4=(q.format||q.type)==="duel"&&Array.isArray(q.opts)&&q.opts.length>2; // 27/12 : duel à 4 photos mélangé aussi
+  if(!Array.isArray(q.opts)||!(duel4||["choice","odd","multi","clues","reveal"].includes(q.format||q.type))||q.opts.length<3)return q;
   if(q.fixe)return q;if(q.opts.every(o=>/^\s*[\d.,\s]+/.test(String(o))))return q;
   const mix=()=>{const p=[...q.opts.keys()];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
   // 13/12 (Gilles) : choix multiple : les bonnes réponses ne sont jamais toutes en tête de liste
   const enTete=p=>Array.isArray(q.a)&&q.a.length>1&&p.slice(0,q.a.length).every(i=>q.a.includes(i));
-  let p=mix();for(let k=0;k<50&&enTete(p);k++)p=mix();
-  return {...q,opts:p.map(i=>q.opts[i]),a:Array.isArray(q.a)?q.a.map(x=>p.indexOf(x)).sort((x,y)=>x-y):p.indexOf(q.a)};
+  // 27/12 (Gilles) : choix unique : la bonne réponse n'est jamais en premier
+  const premier=p=>typeof q.a==="number"&&p[0]===q.a;
+  let p=mix();for(let k=0;k<50&&(enTete(p)||premier(p));k++)p=mix();
+  return {...q,opts:p.map(i=>q.opts[i]),imgs:duel4&&q.imgs?p.map(i=>q.imgs[i]):q.imgs,a:Array.isArray(q.a)?q.a.map(x=>p.indexOf(x)).sort((x,y)=>x-y):p.indexOf(q.a)};
 }
 // Partie en cours sauvegardée à chaque question : recharger la page reprend la partie, la question vue compte pour 0 (Gilles, 22/11)
 const EKEY="qg-encours";
@@ -2090,7 +2093,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27g";
+const SITE_V="2026-12-27h";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
