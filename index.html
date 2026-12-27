@@ -1757,7 +1757,7 @@ async function showBadges(back){
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
   const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt${it.n?" r2n":""}${MONB&&MONB.badge===b.id?" r2aff":""}" data-g="1" data-bd="${b.id}" aria-label="${hesc(bNom(b))}${it.n?" ("+BNEWX[LANG||"fr"]+")":""}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
-    if(it.s){const S=it.s,SX=BSX[LANG||"fr"]||BSX.fr;return`<button class="r2bt r2soon" data-bd="${b.id}" data-pv="${hesc(S.txt||SX.possD)}" aria-label="${hesc(bNom(b))} · ${hesc(S.txt||SX.poss)}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span>${S.poss?`<span class="r2poss">${SX.poss}</span>`:`<span class="r2bar" aria-hidden="true"><i style="width:${Math.round(S.r*100)}%"></i></span><span class="pv">${S.court}</span>`}</button>`}
+    if(it.s){const S=it.s,SX=BSX[LANG||"fr"]||BSX.fr;return`<button class="r2bt r2soon" data-bd="${b.id}" data-pv="${hesc(S.txt||SX.possD)}" aria-label="${hesc(bNom(b))} · ${hesc(S.txt||SX.poss)}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`}
     return`<button class="r2bt off" data-bd="${b.id}" data-pv="${hesc(it.pv||"")}" aria-label="${hesc(bNom(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</button>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`;
@@ -2912,11 +2912,9 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2toast.off{opacity:0}
 @media (prefers-reduced-motion:reduce){.r2bt.r2pop .bdgb{animation:none}.r2bt.r2hold .bdgb{transition:none}}
 /* 27/12 (Gilles) : badges gagnables bientôt, à la suite des badges gagnés */
-.r2bt.r2soon .bdgb{opacity:.5;filter:saturate(.55)}
+.r2bt.r2soon .bdgb{--bdi:var(--texte2);--blf:transparent}
+.r2bt.r2soon .bdgb.bdgb.bdgb.bdgb.bdgb [role=img]{background:transparent!important;box-shadow:none!important;outline:2px dashed var(--trait2,#CFCFD6);outline-offset:-2px}
 .r2bt.r2soon .nm{color:var(--texte2)}
-.r2bar{display:block;width:52px;height:5px;border-radius:3px;background:var(--trait2,#E4E4EA);overflow:hidden;margin-top:1px}
-.r2bar i{display:block;height:100%;border-radius:3px;background:var(--rose)}
-.r2poss{font:900 .6rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);border:1.5px solid var(--trait2,#DCDCE2);border-radius:999px;padding:1px 6px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
