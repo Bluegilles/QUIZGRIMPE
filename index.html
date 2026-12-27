@@ -1291,7 +1291,7 @@ function end(noRec){
     <div class="r2etiles"><p class="r2et" id="rank" hidden></p><p class="r2et" id="pctb" hidden></p><p class="r2et" id="endser"${SD.streak?"":" hidden"}><b>${SD.streak}</b><span>${r2t().streak(SD.streak)}</span></p></div></div>${cmpHTML}
     ${mode==="daily"&&PROG&&!enClassement(ymd(currentDate()))?`<p class="hint">${clos(ymd(currentDate()))?T.horsClos:T.horsCl}</p>`:""}
     <p class="hint" id="horsPs" hidden></p>
-    <div class="r2stat"><p id="rstat" hidden></p><button class="lnk" id="rvb">${finx().voir}</button></div><div id="pseudohost"></div>
+    <div class="r2ystat"><p id="rstat" hidden></p><button class="lnk" id="rvb">${finx().voir}</button></div><div id="pseudohost"></div>
     <button class="btn" id="lb">${finx().lb}</button>
     <div class="r2duo"><button class="btn ghost defi" id="dfi">${F.defiBtn}</button><button class="btn ghost" id="shr">${finx().part}</button></div>
     <p class="hint" id="igmsg" hidden></p><img id="igimg" alt="${T.storyAlt}" hidden>
@@ -2090,7 +2090,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27f";
+const SITE_V="2026-12-27g";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2802,11 +2802,11 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2et{flex:1;min-width:0;margin:0;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff}
 .r2et b{font:900 1.25rem var(--display);color:#fff}
 .r2et span{font:800 .75rem/1.15 var(--body);color:#fff}
-.r2stat{--jp:#FFF6C2;background:var(--jp);border-radius:16px;padding:12px 14px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.r2stat p{margin:0 0 2px;font:800 .92rem/1.35 var(--body);color:#33333B}
-.r2stat .lnk,.end .r2stat .lnk,.r2shin .lnk{background:none;border:0;font:800 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:4px 8px}
-.r2stat .lnk,.end .r2stat .lnk{color:#33333B}
-.r2stat:has(#rstat[hidden]){padding-top:4px}
+.r2ystat{--jp:#FFF6C2;background:var(--jp);border-radius:16px;padding:12px 14px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.r2ystat p{margin:0 0 2px;font:800 .92rem/1.35 var(--body);color:#33333B}
+.r2ystat .lnk,.end .r2ystat .lnk,.r2shin .lnk{background:none;border:0;font:800 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:4px 8px}
+.r2ystat .lnk,.end .r2ystat .lnk{color:#33333B}
+.r2ystat:has(#rstat[hidden]){padding-top:4px}
 .end #lb{width:100%}
 .r2duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .end .r2duo .btn{width:100%;padding-left:6px;padding-right:6px}
@@ -2822,7 +2822,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2shi{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center}
 .r2shi.c{background:var(--cyan);color:#33333B}.r2shi.r{background:var(--rose);color:#fff}
 .r2shin .lnk{align-self:center;color:var(--texte2);font-weight:800}
-@media (prefers-color-scheme:dark){.r2stat{--jp:#4A4220}.r2stat p,.r2stat .lnk,.end .r2stat .lnk{color:#FFF6C2}}
+@media (prefers-color-scheme:dark){.r2ystat{--jp:#4A4220}.r2ystat p,.r2ystat .lnk,.end .r2ystat .lnk{color:#FFF6C2}}
 /* 26/12 (Gilles) : couleurs des badges — bronze (niveau 1), argent (2), or (3), platine (3 + contour) ; plus de contour */
 .bdgb.bl1{--bl:linear-gradient(145deg,#E8B07F,#B8743F);--blf:#CF9361;--bdi:#7A4220}
 .bdgb.bl2{--bl:linear-gradient(145deg,#F6F8FB,#B9C1CC);--blf:#DCE1E7;--bdi:#4F5866}
