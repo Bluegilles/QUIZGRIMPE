@@ -1713,12 +1713,16 @@ function badgesFin(){ // fin de quiz : on range les nouveaux badges, puis on mon
 }
 // Page « Mes badges »
 let BBACK=null;
+const BSX={fr:{q:(v,c)=>`${v} / ${c} quiz`,sem:v=>`${v} / 5 cette semaine`,arch:v=>`${v} / 10 quiz passés`,bd:(v,c)=>`${v} / ${c} badges`,poss:"Possible",possD:"À gagner peut-être dès ta prochaine partie"},
+ en:{q:(v,c)=>`${v} / ${c} quizzes`,sem:v=>`${v} / 5 this week`,arch:v=>`${v} / 10 past quizzes`,bd:(v,c)=>`${v} / ${c} badges`,poss:"Possible",possD:"You could win it in your next game"},
+ de:{q:(v,c)=>`${v} / ${c} Quiz`,sem:v=>`${v} / 5 diese Woche`,arch:v=>`${v} / 10 alte Quiz`,bd:(v,c)=>`${v} / ${c} Abzeichen`,poss:"Möglich",possD:"Vielleicht schon im nächsten Spiel zu gewinnen"},
+ es:{q:(v,c)=>`${v} / ${c} quiz`,sem:v=>`${v} / 5 esta semana`,arch:v=>`${v} / 10 quiz pasados`,bd:(v,c)=>`${v} / ${c} insignias`,poss:"Posible",possD:"Quizá la ganes en tu próxima partida"}};
 async function showBadges(back){
   const X=bx();back=back||goMenu;BBACK=back;
   $("#stage").innerHTML=`<section class="card page bpage"><button class="pback" id="bk" aria-label="${back===goMenu?mx().menu:T.bBack}">${r2i('<path d="M15 6l-6 6 6 6"/>',3)}</button><h2 class="ptitle">${X.title}</h2><div id="bbody"><p class="hint">…</p></div></section>`;
   $("#bk").onclick=back;scrollTo(0,0);
-  let rows=[],pr=null;if(APERCU){const ok=await badgesLoad();if(ok){const L=Object.values(BDG).filter(b=>b.theme!=="Communauté"&&!b.surprise).sort((a,b)=>a.num-b.num);rows=L.filter((b,i)=>i%3===0).slice(0,14).map(b=>({badge:b.id,le:"2026-12-08",nouveau:false,detenteurs:40,joueurs:1600}));pr={serie:7,points:4200}}}
-  const[ok]=APERCU?[await badgesLoad()]:await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{}),monBadgeLoad()]);
+  let rows=[],pr=null,pr2=null;if(APERCU){const ok=await badgesLoad();if(ok){const L=Object.values(BDG).filter(b=>b.theme!=="Communauté"&&!b.surprise).sort((a,b)=>a.num-b.num);rows=L.filter((b,i)=>i%3===0).slice(0,14).map(b=>({badge:b.id,le:"2026-12-08",nouveau:false,detenteurs:40,joueurs:1600}));pr={serie:7,points:4200}}}
+  const[ok]=APERCU?[await badgesLoad()]:await Promise.all([badgesLoad(),sbRpc("mes_badges",{moi:devId(),tout:true}).then(r=>{rows=r||[]}).catch(()=>{rows=null}),sbRpc("mes_progres",{moi:devId()}).then(r=>{pr=r&&r[0]}).catch(()=>{}),monBadgeLoad(),sbRpc("mes_progres2",{moi:devId()}).then(r=>{pr2=r&&r[0]}).catch(()=>{})]);
   const host=$("#bbody");if(!host)return;
   if(!ok||rows===null){host.innerHTML=`<p class="hint">${X.err}</p>`;return}
   if(rows.some(r=>r.nouveau))setTimeout(()=>badgePopup(rows,false),600); // 13/12 (Gilles) : un badge pas encore montré s’affiche aussi en ouvrant « Mes badges »
@@ -1735,10 +1739,25 @@ async function showBadges(back){
       if(pre&&!suiv[b.id]||!pre&&b.surprise){items.push({b,h:1});return}
       let pv="";if(pre&&pr){const v=pre==="serie_"?+pr.serie:+pr.points,cible=+b.id.slice(pre.length);pv=pre==="serie_"?X.jours(v,cible):X.pts(v.toLocaleString(T.loc),cible.toLocaleString(T.loc))}
       items.push({b,pv})})}
-  items.sort((a,b)=>(a.g?(a.n?-1:0):a.h?2:1)-(b.g?(b.n?-1:0):b.h?2:1)||a.b.num-b.b.num);
+  // 27/12 (Gilles) : à la suite des badges gagnés, 5 badges gagnables bientôt (les plus avancés, puis des badges « possibles » tirés au sort chaque jour)
+  {const SX=BSX[LANG||"fr"]||BSX.fr,cand=[],nbG=rows.length;const kf=n=>n>=1000?(Math.floor(n/100)/10).toLocaleString(T.loc)+"\u00a0k":String(n);const add=(id,v,c,txt)=>{if(BDG[id]&&!got[id]&&c>0)cand.push({id,r:Math.min(v/c,.99),txt,court:`${kf(+v)} / ${kf(c)}`})};
+    const next=(pre,v)=>{const p=PALIERS[pre].find(n=>!got[pre+n]&&BDG[pre+n]);if(p!=null)add(pre+p,v,p,pre==="serie_"?X.jours(v,p):X.pts((+v).toLocaleString(T.loc),p.toLocaleString(T.loc)))};
+    if(pr){next("serie_",+pr.serie||0);next("points_",+pr.points||0)}
+    if(pr2){const P=+pr2.parties||0;for(const[id,c]of[["habitue",50],["pilier",100],["meuble",250]])if(!got[id]){add(id,P,c,SX.q(P,c));break}
+      add("semaine_complete",+pr2.semaine||0,5,SX.sem(+pr2.semaine||0));add("archeologue",+pr2.archives||0,10,SX.arch(+pr2.archives||0))}
+    for(const[id,c]of[["collectionneur",10],["vitrine_pleine",25]])if(!got[id]){add(id,nbG,c,SX.bd(nbG,c));break}
+    const prog=cand.filter(x=>x.r>=.2).sort((a,b)=>b.r-a.r),soon=prog.slice(0,3); // 3 badges qui avancent + 2 « possibles »
+    const day=+ymd(new Date()).replace(/-/g,""),POSS=["tout_pile","prof_histoire","premier_classe","boss","demi_boss","quicksilver","jackpot","introuvable","couteau_suisse"].filter(id=>BDG[id]&&!got[id]);
+    for(let i=0;soon.length<5&&POSS.length;i++){const k=(day*7+i*13)%POSS.length;soon.push({id:POSS.splice(k,1)[0],poss:1})}
+    for(const x of prog.slice(3))if(soon.length<5)soon.push(x);
+    const S={};soon.forEach((x,i)=>S[x.id]=Object.assign(x,{k:i}));
+    for(const it of items)if(S[it.b.id]){it.s=S[it.b.id];delete it.h}
+  }
+  items.sort((a,b)=>(a.g?(a.n?-1:0):a.s?.5:a.h?2:1)-(b.g?(b.n?-1:0):b.s?.5:b.h?2:1)||(a.s&&b.s?a.s.k-b.s.k:a.b.num-b.b.num));
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
   const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt${it.n?" r2n":""}${MONB&&MONB.badge===b.id?" r2aff":""}" data-g="1" data-bd="${b.id}" aria-label="${hesc(bNom(b))}${it.n?" ("+BNEWX[LANG||"fr"]+")":""}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
+    if(it.s){const S=it.s,SX=BSX[LANG||"fr"]||BSX.fr;return`<button class="r2bt r2soon" data-bd="${b.id}" data-pv="${hesc(S.txt||SX.possD)}" aria-label="${hesc(bNom(b))} · ${hesc(S.txt||SX.poss)}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span>${S.poss?`<span class="r2poss">${SX.poss}</span>`:`<span class="r2bar" aria-hidden="true"><i style="width:${Math.round(S.r*100)}%"></i></span><span class="pv">${S.court}</span>`}</button>`}
     return`<button class="r2bt off" data-bd="${b.id}" data-pv="${hesc(it.pv||"")}" aria-label="${hesc(bNom(b))}"><span class="r2lk" aria-hidden="true">${lock}</span><span class="nm">${hesc(bNom(b))}</span>${it.pv?`<span class="pv">${it.pv}</span>`:""}</button>`};
   const draw=f=>{host.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
     const L=items.filter(it=>f==="all"||(f==="got"?it.g:!it.g));host.querySelector("#r2bg").innerHTML=L.length?L.map(tile).join(""):`<p class="hint">${X.vide}</p>`;
@@ -2070,7 +2089,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27e";
+const SITE_V="2026-12-27f";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2892,6 +2911,12 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:#33333B;color:#fff;font:800 .9rem var(--body);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .4s}
 .r2toast.off{opacity:0}
 @media (prefers-reduced-motion:reduce){.r2bt.r2pop .bdgb{animation:none}.r2bt.r2hold .bdgb{transition:none}}
+/* 27/12 (Gilles) : badges gagnables bientôt, à la suite des badges gagnés */
+.r2bt.r2soon .bdgb{opacity:.5;filter:saturate(.55)}
+.r2bt.r2soon .nm{color:var(--texte2)}
+.r2bar{display:block;width:52px;height:5px;border-radius:3px;background:var(--trait2,#E4E4EA);overflow:hidden;margin-top:1px}
+.r2bar i{display:block;height:100%;border-radius:3px;background:var(--rose)}
+.r2poss{font:900 .6rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);border:1.5px solid var(--trait2,#DCDCE2);border-radius:999px;padding:1px 6px}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
