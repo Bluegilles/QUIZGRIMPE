@@ -1661,23 +1661,31 @@ function bRecent(add){let m={};try{m=JSON.parse(localStorage.getItem("qg-brecent
   if(add)try{localStorage.setItem("qg-brecent",JSON.stringify(m))}catch(e){}return m}
 function badgePopup(rows,demo){
   let nv=rows.filter(r=>(demo||r.nouveau)&&BDG&&BDG[r.badge]);if(!nv.length)return;
-  nv.sort((a,b)=>(+a.detenteurs)-(+b.detenteurs));if(demo)nv=nv.slice(0,1);else bRecent(nv.map(r=>r.badge));const b=nv[0],B=BDG[b.badge],X=bx(),C=CPTX[LANG||"fr"];
-  const pc=+b.joueurs?Math.round(100*(+b.detenteurs)/(+b.joueurs)):null;
+  // 27/12 (Gilles) : chaque badge a sa propre ouverture, « à la Brawl Stars ». Du plus courant au plus rare : le plus rare arrive en dernier.
+  nv.sort((a,b)=>(+b.detenteurs)-(+a.detenteurs));if(demo)nv=nv.slice(-1);else bRecent(nv.map(r=>r.badge));const X=bx(),N=nv.length;
+  const SUIV={fr:"Suivant",en:"Next",de:"Weiter",es:"Siguiente"}[LANG||"fr"]||"Suivant";
   let n=0;try{n=+localStorage.getItem("qg-bmail")||0}catch{}const mail=COMPTES&&!cptGet()&&pseudoGet()&&n<3;
   if(mail)try{localStorage.setItem("qg-bmail",n+1)}catch{}
   const cf=[[40,170,"#00C5E6",20],[320,150,"#FFE300",-25],[70,330,"#FFE300",35],[300,300,"#E50069",15],[110,120,"#E50069",-40],[270,410,"#00C5E6",60],[30,470,"#00C5E6",-10],[345,520,"#FFE300",25],[190,110,"#00C5E6",45]];
-  // 26/12 (Gilles) : déblocage animé « à la Brawl Stars » : badge mystère qui tombe et tremble, flash, rayons du métal, le badge sort, confettis. Toucher pour passer.
-  const metal=B.contour?4:(B.niveau||2),anim=!matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const el=document.createElement("div");el.className="bpop"+(anim?" banim":"")+" bm"+metal;el.setAttribute("role","dialog");el.setAttribute("aria-label",X.nouveau);
-  el.innerHTML=`<section><span class="bnew">${nv.length>1?X.nouveaux(nv.length):X.nouveau}</span><span class="brev"><span class="brays" aria-hidden="true"></span><span class="bflash" aria-hidden="true"></span>${cf.map(([x,y,c,r],i)=>`<span class="cf" aria-hidden="true" style="--tx:${Math.round(Math.cos((i*26-192)*Math.PI/180)*(98+(i%3)*20))}px;--ty:${Math.round(Math.sin((i*26-192)*Math.PI/180)*(66+(i%3)*10))}px;--r:${r*6}deg;--i:${i};background:${c}"></span>`).join("")}<span class="bmys bdgb bl${B.niveau||2}${B.contour?" bc":""}" aria-hidden="true"><span>?</span></span><span class="bdgb bl${B.niveau||2}${B.contour?" bc":""}">${bdgMono(b.badge,120)}</span></span><div style="display:flex;flex-direction:column;gap:6px"><h2>${hesc(bNom(B))}</h2><p>${hesc(bDesc(B).replace(/[.!?]$/,""))}.${pc!=null?"<br>"+X.rare(pc):""}</p></div>
-    ${nv.length>1?`<div class="bautres" role="list" style="--c:${(k=>k<=3?k:Math.ceil(k/2))(Math.min(nv.length-1,8))}">${nv.slice(1,nv.length>9?8:9).map((r,i)=>{const O=BDG[r.badge];return`<span role="listitem" style="--k:${i}" class="bdgb bl${O.niveau||2}${O.contour?" bc":""}" aria-label="${hesc(bNom(O))}" title="${hesc(bNom(O))}">${bdgMono(r.badge,40)}</span>`}).join("")}${nv.length>9?`<span class="bplus">+${nv.length-8}</span>`:""}</div>`:""}
-    ${mail?`<div class="bmail" id="bmail"><p>${X.mail}</p><button class="bgo" id="bkeep">${X.garder}</button></div><button class="blk m" id="bclose">${X.plusTard}</button>`:`<button class="bgo" id="bclose">${X.super}</button>`}
-    <button class="blk" id="bsee">${X.voir}</button></section>`;
-  document.body.appendChild(el);const close=()=>el.remove();
-  if(anim){let t=setTimeout(()=>el.classList.add("bgo2"),1500);const vite=e=>{if(!el.classList.contains("bgo2")){e&&e.stopPropagation();clearTimeout(t);el.classList.add("bgo2")}};el.addEventListener("click",vite,{capture:true,once:true})}
-  el.querySelector("#bclose").onclick=close;el.onclick=e=>{if(e.target===el&&(!anim||el.classList.contains("bgo2")))close()};
-  el.querySelector("#bsee").onclick=()=>{close();showBadges()};
-  const k=el.querySelector("#bkeep");if(k)k.onclick=()=>cptFlow(el.querySelector("#bmail"),"add",r=>{if(r==="ok")setTimeout(close,1500);else if(!r)close()});
+  const anim=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el=document.createElement("div");el.setAttribute("role","dialog");el.setAttribute("aria-label",N>1?X.nouveaux(N):X.nouveau);
+  document.body.appendChild(el);const close=()=>el.remove();let k=0,t=null;
+  const ouvrir=()=>{if(t){clearTimeout(t);t=null}el.classList.add("bgo2")};
+  const montrer=()=>{const b=nv[k],B=BDG[b.badge],der=k===N-1,metal=B.contour?4:(B.niveau||2),cls=`bdgb bl${B.niveau||2}${B.contour?" bc":""}`;
+    const pc=+b.joueurs?Math.round(100*(+b.detenteurs)/(+b.joueurs)):null;
+    el.className="bpop"+(anim?" banim":"")+" bm"+metal;
+    el.innerHTML=`<section><span class="bnew">${N>1?`${X.nouveau} · ${k+1} / ${N}`:X.nouveau}</span><span class="brev"><span class="brays" aria-hidden="true"></span><span class="bflash" aria-hidden="true"></span>${cf.map(([x,y,c,r],i)=>`<span class="cf" aria-hidden="true" style="--tx:${Math.round(Math.cos((i*26-192)*Math.PI/180)*(98+(i%3)*20))}px;--ty:${Math.round(Math.sin((i*26-192)*Math.PI/180)*(66+(i%3)*10))}px;--r:${r*6}deg;--i:${i};background:${c}"></span>`).join("")}<span class="bmys ${cls}" aria-hidden="true"><span>?</span></span><span class="${cls}">${bdgMono(b.badge,120)}</span></span><div style="display:flex;flex-direction:column;gap:6px"><h2>${hesc(bNom(B))}</h2><p>${hesc(bDesc(B).replace(/[.!?]$/,""))}.${pc!=null?"<br>"+X.rare(pc):""}</p></div>
+      ${!der?`<button class="bgo" id="bnext">${SUIV}</button>`:mail?`<div class="bmail" id="bmail"><p>${X.mail}</p><button class="bgo" id="bkeep">${X.garder}</button></div><button class="blk m" id="bclose">${X.plusTard}</button>`:`<button class="bgo" id="bclose">${X.super}</button>`}
+      <button class="blk" id="bsee">${X.voir}</button></section>`;
+    if(anim)t=setTimeout(ouvrir,1500);else el.classList.add("bgo2");
+    const nx=el.querySelector("#bnext");if(nx)nx.onclick=e=>{e.stopPropagation();k++;montrer()};
+    const c=el.querySelector("#bclose");if(c)c.onclick=close;
+    el.querySelector("#bsee").onclick=()=>{close();showBadges()};
+    const kp=el.querySelector("#bkeep");if(kp)kp.onclick=()=>cptFlow(el.querySelector("#bmail"),"add",r=>{if(r==="ok")setTimeout(close,1500);else if(!r)close()});
+  };
+  // toucher pendant que le badge mystère tremble : on l'ouvre tout de suite ; toucher le fond ensuite : badge suivant, ou on ferme au dernier
+  el.addEventListener("click",e=>{if(!el.classList.contains("bgo2")){e.stopPropagation();ouvrir();return}if(e.target===el){if(k<N-1){k++;montrer()}else close()}},{capture:true});
+  montrer();
 }
 // Classement : toucher un badge montre son nom et sa condition dans une bulle
 document.addEventListener("click",e=>{const old=document.querySelector(".btip"),b=e.target.closest&&e.target.closest(".bdgb");if(old)old.remove();if(!b||!b.dataset.b||!BDG||!BDG[b.dataset.b])return;
@@ -1998,7 +2006,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-26h";
+const SITE_V="2026-12-27a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
