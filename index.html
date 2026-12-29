@@ -1828,6 +1828,7 @@ function boardBody(tab,B){ // top 5, fondu, puis le joueur entre celui de devant
 function boardFull(tab,B){ // tout le classement, qu'on fait défiler ; s'ouvre sur la ligne du joueur
   return tabsHTML(tab)+`<ol class="board full" id="bfull">${B.rows.map((o,k)=>(k===LBLIM&&B.total>B.rows.length?`<li class="gap"><span class="more">···</span></li>`:"")+liRow(o)).join("")}</ol><div class="blinks"><button class="lnk seeall" data-top>↑ ${T.bTop}</button><button class="lnk seeall" data-short>${T.bLess}</button></div>`;
 }
+const LSX={fr:{ph:"Chercher un pseudo",none:"Aucun pseudo trouvé"},en:{ph:"Search a username",none:"No username found"},de:{ph:"Pseudonym suchen",none:"Kein Pseudonym gefunden"},es:{ph:"Buscar un seudónimo",none:"Ningún seudónimo encontrado"}};
 async function wireBoard(host,tab,myPts,full){
   if(tab==="me"){host.dataset.tab="me";host.innerHTML=tabsHTML("me")+`<div class="mystats">${statsHTML()}</div>`;cptStats(host.querySelector("#cptst"));
     serieMaj(host.querySelector("#sertile"),statsData().streak,serieTile);defisStats(host.querySelector("#defitile"));
@@ -1836,6 +1837,14 @@ async function wireBoard(host,tab,myPts,full){
     host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,false));return}
   host.dataset.tab=tab;const B=await getBoard(tab,myPts);if(host.dataset.tab!==tab)return;
   host.innerHTML=full?boardFull(tab,B):boardBody(tab,B);
+  { // 29/12 (Gilles) : recherche d’un pseudo dans le classement
+    const tb=host.querySelector(".tabs");if(tb&&B.rows.length&&!B.demo){const LX=LSX[LANG||"fr"]||LSX.fr,w=document.createElement("div");w.className="lbsrch";
+      w.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input class="textin" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="${LX.ph}" aria-label="${LX.ph}">`;tb.after(w);
+      const inp=w.querySelector("input"),res=document.createElement("ol");res.className="board lbres";res.hidden=true;w.after(res);
+      const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),autres=[...host.children].filter(x=>x!==tb&&x!==w&&x!==res);
+      const go=()=>{const q=nz(inp.value.trim());host.dataset.q=inp.value;if(!q){res.hidden=true;autres.forEach(x=>x.hidden=false);return}
+        const L=B.rows.filter(o=>nz(o.pseudo).includes(q));res.innerHTML=L.length?L.slice(0,50).map(o=>liRow(o)).join(""):`<li class="lbnone">${LX.none}</li>`;res.hidden=false;autres.forEach(x=>x.hidden=true)};
+      inp.oninput=go;if(host.dataset.q){inp.value=host.dataset.q;go()}}}
   host.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wireBoard(host,b.dataset.t,myPts,full));
   host.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>wireBoard(host,tab,myPts,true));
   host.querySelectorAll("[data-top]").forEach(b=>b.onclick=()=>{ // remontée animée en 0,7 s, quelle que soit la distance
@@ -2094,7 +2103,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-29a";
+const SITE_V="2026-12-29b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2922,6 +2931,7 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2bt.r2soon .nm{color:var(--texte2)}
 .r2met.m1{background:linear-gradient(145deg,#E8B07F,#B8743F);color:#4A2410}.r2met.m2{background:linear-gradient(145deg,#F6F8FB,#B9C1CC);color:#3A424E}.r2met.m3{background:linear-gradient(145deg,#FFEB98,#F6CF45 45%,#D59A0C);color:#5A3B00}.r2met.m4{background:linear-gradient(145deg,#E9F6FF,#F3DDFF);color:#3A3F86}
 .bpop .r2met{align-self:center;display:inline-block;margin:-2px 0 4px;padding:3px 12px;border-radius:999px;font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.lbsrch{position:relative;margin:4px 0 12px}.lbsrch svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;pointer-events:none}.lbsrch .textin{padding:11px 14px 11px 42px;font-size:1rem;border-radius:12px;box-sizing:border-box}.lbsrch .textin::-webkit-search-cancel-button{cursor:pointer}.boards [hidden]{display:none!important}.lbnone{list-style:none;color:var(--muted);text-align:center;padding:14px 0}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
