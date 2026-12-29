@@ -1757,7 +1757,8 @@ async function showBadges(back){
     const S={};soon.forEach((x,i)=>S[x.id]=Object.assign(x,{k:i}));
     for(const it of items)if(S[it.b.id]){it.s=S[it.b.id];delete it.h}
   }
-  items.sort((a,b)=>(a.g?0:a.s?.5:a.h?2:1)-(b.g?0:b.s?.5:b.h?2:1)||(a.g&&b.g?a.d-b.d||a.b.num-b.b.num:a.s&&b.s?a.s.k-b.s.k:a.b.num-b.b.num)); // 27/12 (Gilles) : badges gagnés du plus rare au plus courant
+  const mrk=b=>b.contour?0:(b.niveau||2)===3?1:(b.niveau||2)===2?2:3; // 29/12 (Gilles) : platine, puis or, argent, bronze
+  items.sort((a,b)=>(a.g?0:a.s?.5:a.h?2:1)-(b.g?0:b.s?.5:b.h?2:1)||(a.g&&b.g?mrk(a.b)-mrk(b.b)||a.d-b.d||a.b.num-b.b.num:a.s&&b.s?a.s.k-b.s.k:a.b.num-b.b.num)); // 27/12 (Gilles) : badges gagnés du plus rare au plus courant
   const lock=r2i('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2);
   const tile=it=>{const b=it.b;if(it.g)return`<button class="r2bt${it.n?" r2n":""}${MONB&&MONB.badge===b.id?" r2aff":""}" data-g="1" data-bd="${b.id}" aria-label="${hesc(bNom(b))}${it.n?" ("+BNEWX[LANG||"fr"]+")":""}"><span class="bdgb bl${b.niveau||2}${b.contour?" bc":""}">${bdgMono(b.id,58)}</span><span class="nm">${hesc(bNom(b))}</span></button>`;
     if(it.h)return`<div class="r2bt off"><span class="r2lk" aria-hidden="true">?</span><span class="nm">???</span></div>`;
@@ -1771,7 +1772,7 @@ async function showBadges(back){
         x.addEventListener("pointerdown",e=>{if(e.button)return;x.classList.add("r2hold");t=setTimeout(async()=>{t=null;x.classList.remove("r2hold");x.dataset.long="1";try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
           if(MONB.badge===x.dataset.bd)return;try{await badgeChoisir(x.dataset.bd);host.querySelectorAll(".r2aff").forEach(y=>y.classList.remove("r2aff"));x.classList.add("r2aff","r2pop");setTimeout(()=>x.classList.remove("r2pop"),500);toast(BCX[LANG||"fr"].fait)}catch(e){toast(BCX[LANG||"fr"].err)}},550)});
         ["pointerup","pointerleave","pointercancel"].forEach(ev=>x.addEventListener(ev,stop));x.addEventListener("contextmenu",e=>e.preventDefault())}})};
-  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="tabs">${[["all",BT.t[0]],["got",BT.t[1]]].map(([k,l])=>`<button class="tab" data-f="${k}">${l}</button>`).join("")}</div><div class="card r2bgrid" id="r2bg"></div>`;
+  host.innerHTML=`<span class="r2cnt">${nb} / ${norm.length}</span><div class="card r2bgrid" id="r2bg"></div>`; // 29/12 (Gilles) : plus d’onglets Tous / Obtenus
   host.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>draw(x.dataset.f));draw("all");
 
 }
@@ -2093,7 +2094,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-27j";
+const SITE_V="2026-12-29a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
