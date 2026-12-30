@@ -1950,6 +1950,8 @@ function statsHTML(){
       return `<div class="stempty"><p class="stnever">${S.never}</p><p class="hint">${S.empty}</p>${PROG&&k<=0?`<button class="btn" id="stplay" data-k="${k}">${lab}</button>`:""}</div>`})()}`;
 }
 
+async function scoreServeur(quiz){const r=await fetch(SB.url+"/rest/v1/rpc/classement_v2",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({debut:quiz,fin:quiz,moi:devId(),lim:1})});
+  if(!r.ok)return null;const m=(await r.json()).find(o=>o.est_moi);return m?+m.points:null}
 function homePlayed(g){
   if(g.pts==null&&g.score!=null)g={...g,pts:Math.round(g.score*8/5),max:800}; // parties enregistrées avant le 20/11 : score sur 500 → sur 800
   const P=PTXT[LANG||"fr"],X=mx(),nm=pseudoGet()||"Gilles",rp=randomPast();
@@ -1958,6 +1960,9 @@ function homePlayed(g){
     <div class="r2score">${g.pts??g.score}<small> / ${g.max||800}</small></div>${g.grid?`<div class="r2dots">${gridDots(g.grid)}</div>`:""}</section>
     <p class="r2cd"><span>${r2i(R2I.clock)}</span><span id="cd"></span></p>${avisBtn()}
     ${r2menu(rp)}${JOUEUR?"":`<p class="hint demo">${T.bDemo}</p>`}`;
+  // 30/12 (Gilles) : si le score a été corrigé dans le classement, la carte et l’historique du téléphone le reprennent
+  if(JOUEUR&&!APERCU&&g.quiz)scoreServeur(g.quiz).then(p=>{if(p==null||p===(g.pts??g.score))return;const h=histLoad(),e=h.find(x=>x.quiz===g.quiz);if(e){e.pts=p;histSave(h)}
+    const el=document.querySelector("#stage .played .r2score");if(el&&el.firstChild)el.firstChild.textContent=p}).catch(()=>{});
   $("#lbTop").hidden=true;
   r2wire(g.pts??g.score);
   $("#cd").textContent=cdText();
@@ -2125,7 +2130,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-30b";
+const SITE_V="2026-12-30c";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
