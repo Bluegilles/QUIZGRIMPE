@@ -1711,8 +1711,8 @@ document.addEventListener("click",e=>{const old=document.querySelector(".btip"),
   const B=BDG[b.dataset.b],r=b.getBoundingClientRect(),t=document.createElement("div");t.className="btip";t.innerHTML=`<b>${hesc(bNom(B))}</b>${hesc(bCourt(B))}`;document.body.appendChild(t);
   const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+scrollY+8)+"px"});
 addEventListener("scroll",()=>{const t=document.querySelector(".btip");if(t)t.remove()},{passive:true});
-// 30/12 (Gilles) : annonce des défis, une fois par joueur, à sa première fin de quiz à partir du 5/01
-const DEFIS_ANNONCE={debut:"2027-01-05",cle:"qg-annonce-defis"};
+// 30/12 (Gilles) : annonce des défis, une fois par joueur, à sa première fin de quiz à partir du 30/12
+const DEFIS_ANNONCE={debut:"2026-12-30",cle:"qg-annonce-defis"}; // 30/12 (Gilles) : dès aujourd’hui
 const DAX={fr:{tag:"Nouveau",t:"Défie tes potes !",s:["À la fin de chaque quiz, clique sur <b>« Défier un pote »</b>.","Envoie le lien généré à ton pote.","En plus du classement général, vous jouez le quiz du jour <b>l’un contre l’autre</b>."],ok:"Défier un pote",later:"Plus tard"},
  en:{tag:"New",t:"Challenge your friends!",s:["At the end of each quiz, tap <b>“Challenge a friend”</b>.","Send the link it creates to your friend.","On top of the leaderboard, you play today’s quiz <b>against each other</b>."],ok:"Challenge a friend",later:"Later"},
  de:{tag:"Neu",t:"Fordere deine Freunde heraus!",s:["Tippe am Ende jedes Quiz auf <b>„Fordere jemanden heraus“</b>.","Schick den erzeugten Link an deinen Freund oder deine Freundin.","Neben der Rangliste spielt ihr das Quiz des Tages <b>gegeneinander</b>."],ok:"Fordere jemanden heraus",later:"Später"},
@@ -2034,7 +2034,7 @@ async function semaineRecap(force){
 }
 // 27/12 (Gilles) : roue du concours de Noël, lundi 28/12 → dimanche 3/01. Seulement pour qui a joué la semaine du concours.
 // Le résultat vient du vrai tirage (fonction Supabase concours_noel) : la roue ne fait que le montrer.
-const ROUE={debut:"2026-12-28",fin:"2027-01-03",cle:"qg-roue-noel-2026"};
+const ROUE={debut:"2026-12-28",fin:"2026-12-29",cle:"qg-roue-noel-2026"}; // 30/12 (Gilles) : la roue s’arrête, place à l’annonce des défis
 const RX={fr:{t:"Tirage du concours de Noël",ch:(n,t)=>`Tu as joué ${n} quiz la semaine dernière. Tu as donc ${n} chance${n>1?"s":""} sur ${t} de gagner une planche de stickers.`,go:"Lancer la roue",tap:"Touche la roue pour la lancer",gagne:"GAGNÉ !",gl:"Tu gagnes une planche de stickers !",adr:"ou par mail",ig:"Contacte-moi sur Insta",pre:p=>`J’ai gagné, t’es vraiment un boss, Bluegilles...\nPseudo : ${p}\nMon adresse : `,perdu:"Perdu…",pl:g=>`Pas de stickers cette fois. Bravo à ${g} !`,merci:"Merci d’avoir joué, à la prochaine !",ok:"OK",seg:["Perdu","Gagné"]},
  en:{t:"Christmas contest draw",ch:(n,t)=>`You played ${n} quiz${n>1?"zes":""} last week, so you have ${n} chance${n>1?"s":""} out of ${t} to win a sticker sheet.`,go:"Spin the wheel",tap:"Tap the wheel to spin it",gagne:"YOU WON!",gl:"You win a sticker sheet!",adr:"or by email",ig:"Contact me on Insta",pre:p=>`I won, you’re a real boss, Bluegilles...\nUsername: ${p}\nMy address: `,perdu:"Not this time…",pl:g=>`No stickers this time. Congrats to ${g}!`,merci:"Thanks for playing, see you next time!",ok:"OK",seg:["Lost","Won"]},
  de:{t:"Verlosung des Weihnachtsgewinnspiels",ch:(n,t)=>`Du hast letzte Woche ${n} Quiz gespielt, also hast du ${n} von ${t} Chancen auf einen Stickerbogen.`,go:"Rad drehen",tap:"Tippe auf das Rad, um es zu drehen",gagne:"GEWONNEN!",gl:"Du gewinnst einen Stickerbogen!",adr:"oder per Mail",ig:"Schreib mir auf Insta",pre:p=>`Ich hab gewonnen, du bist echt der Boss, Bluegilles...\nPseudonym: ${p}\nMeine Adresse: `,perdu:"Leider nicht…",pl:g=>`Diesmal keine Sticker. Glückwunsch an ${g}!`,merci:"Danke fürs Mitspielen, bis zum nächsten Mal!",ok:"OK",seg:["Verloren","Gewonnen"]},
@@ -2125,7 +2125,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-30a";
+const SITE_V="2026-12-30b";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
