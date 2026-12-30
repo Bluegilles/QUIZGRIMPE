@@ -1308,6 +1308,7 @@ function end(noRec){
   finStat($("#rstat"),mode==="daily"?ymd(currentDate()):null);
   if(!pseudoGet()&&mode!=="all")pseudoBlock($("#pseudohost"));
   if(mode==="daily"&&!noRec)badgesFin(); // 10/12 : « Nouveau badge ! »
+  if(mode==="daily"&&!noRec)defisAnnonce(); // 30/12 (Gilles) : annonce des défis, à la fin du quiz
   $("#rvb").onclick=()=>showReview(qs,results,dtxt);
   const story=()=>shareStory({pts,max,n,total:qs.length,results,dtxt,dark:matchMedia("(prefers-color-scheme: dark)").matches});
   const envoi=async(btn,txt)=>{try{if(navigator.share){await navigator.share({text:txt});return true}}catch(e){if(e&&e.name==="AbortError")return false}
@@ -1710,6 +1711,26 @@ document.addEventListener("click",e=>{const old=document.querySelector(".btip"),
   const B=BDG[b.dataset.b],r=b.getBoundingClientRect(),t=document.createElement("div");t.className="btip";t.innerHTML=`<b>${hesc(bNom(B))}</b>${hesc(bCourt(B))}`;document.body.appendChild(t);
   const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+scrollY+8)+"px"});
 addEventListener("scroll",()=>{const t=document.querySelector(".btip");if(t)t.remove()},{passive:true});
+// 30/12 (Gilles) : annonce des défis, une fois par joueur, à sa première fin de quiz à partir du 5/01
+const DEFIS_ANNONCE={debut:"2027-01-05",cle:"qg-annonce-defis"};
+const DAX={fr:{tag:"Nouveau",t:"Défie tes potes !",s:["À la fin de chaque quiz, clique sur <b>« Défier un pote »</b>.","Envoie le lien généré à ton pote.","En plus du classement général, vous jouez le quiz du jour <b>l’un contre l’autre</b>."],ok:"Défier un pote",later:"Plus tard"},
+ en:{tag:"New",t:"Challenge your friends!",s:["At the end of each quiz, tap <b>“Challenge a friend”</b>.","Send the link it creates to your friend.","On top of the leaderboard, you play today’s quiz <b>against each other</b>."],ok:"Challenge a friend",later:"Later"},
+ de:{tag:"Neu",t:"Fordere deine Freunde heraus!",s:["Tippe am Ende jedes Quiz auf <b>„Fordere jemanden heraus“</b>.","Schick den erzeugten Link an deinen Freund oder deine Freundin.","Neben der Rangliste spielt ihr das Quiz des Tages <b>gegeneinander</b>."],ok:"Fordere jemanden heraus",later:"Später"},
+ es:{tag:"Nuevo",t:"¡Reta a tus colegas!",s:["Al final de cada quiz, toca <b>«Reta a un colega»</b>.","Envía el enlace generado a tu colega.","Además de la clasificación general, jugáis el quiz del día <b>uno contra otro</b>."],ok:"Reta a un colega",later:"Más tarde"}};
+function defisAnnonceAVoir(){if(APERCU||ymd(new Date())<DEFIS_ANNONCE.debut||!pseudoGet())return false;try{return!localStorage.getItem(DEFIS_ANNONCE.cle)}catch(e){return false}}
+async function defisAnnonce(force){
+  if(!force&&!defisAnnonceAVoir())return;
+  const att=ms=>new Promise(r=>setTimeout(r,ms));
+  if(!force){await att(2500);for(let i=0;i<600&&document.querySelector(".bpop");i++)await att(300)} // après l’animation des badges
+  if(!document.querySelector("#dfi")||document.querySelector(".bpop"))return; // seulement sur l’écran de fin ; sinon, à la prochaine fin de quiz
+  if(!force)try{localStorage.setItem(DEFIS_ANNONCE.cle,"1")}catch(e){}
+  const X=DAX[LANG]||DAX.fr,el=document.createElement("div");el.className="bpop r2dfa";el.setAttribute("role","dialog");el.setAttribute("aria-label",X.t);
+  el.innerHTML=`<section><span class="bnew">${X.tag}</span><h2>${X.t}</h2><ol class="dfast">${X.s.map(t=>`<li><span>${t}</span></li>`).join("")}</ol><button class="bgo" id="dfaok">${X.ok}</button><button class="lnk dfalat" id="dfalat">${X.later}</button></section>`;
+  document.body.appendChild(el);
+  const pulse=()=>{const d=$("#dfi");if(!d)return;d.scrollIntoView({block:"center",behavior:"smooth"});d.classList.remove("dfapulse");void d.offsetWidth;d.classList.add("dfapulse");setTimeout(()=>d.classList.remove("dfapulse"),1800)};
+  const close=()=>el.remove();el.onclick=e=>{if(e.target===el){close();pulse()}};
+  el.querySelector("#dfaok").onclick=()=>{close();const d=$("#dfi");if(d)d.click()};
+  el.querySelector("#dfalat").onclick=()=>{close();pulse()}}
 function badgesFin(){ // fin de quiz : on range les nouveaux badges, puis on montre la fenêtre
   if(!pseudoGet())return;
   Promise.all([badgesLoad(),Promise.resolve(SCORE_P)]).then(()=>sbRpc("mes_badges",{moi:devId(),tout:true})).then(rows=>{if(rows&&rows.length)setTimeout(()=>badgePopup(rows,APERCU),900)}).catch(()=>{});
@@ -2089,11 +2110,12 @@ async function apercuStats(jour){ // 22/12 (Gilles) : une page entière, plus un
 function apercuBar(){ // bandeau de l'aperçu : un bouton par jour proposé
   const host=document.createElement("div");host.className="apbar";
   const LUNDI=(()=>{const l=new Date();l.setHours(12,0,0,0);const w=l.getDay();l.setDate(w===6?l.getDate()+2:w===0?l.getDate()+1:l.getDate()-(w-1));return ymd(l)})() /* 13/12 : le week-end, l’aperçu montre déjà la semaine suivante (Gilles) */,JOUR=(()=>{const t=ymd(new Date());return PROG&&PROG[t]?t:Object.keys(PROG||{}).sort().filter(k=>k<=t).pop()||t})(),HIER=Object.keys(PROG||{}).sort().filter(k=>k<JOUR).pop(); /* 13/12 (Gilles) : le week-end, « Classement du jour » montre le quiz du vendredi */
-  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button>`+(ymd(new Date())<=ROUE.fin?`<button id="aproue">🎡 Roue gagnée</button><button id="aproue2">🎡 Roue perdue</button>`:"")+``; /* 26/12 (Gilles) : boutons Concours et Résultats de la semaine retirés */
+  const draw=()=>{const cur=ymd(currentDate());host.innerHTML=`<span>Aperçu ·</span>`+Object.keys(PROG||{}).sort().filter(k=>k>=LUNDI).map(k=>{const d=new Date(k+"T12:00:00");/* 08/12 : les quiz de la semaine en cours et à venir */return `<button data-k="${k}" aria-pressed="${k===cur}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</button>`}).join("")+`<button id="aplb">🏆 Classement du jour</button>`+(HIER?`<button id="aplbh">🏆 Classement de la veille</button>`:"")+`<button id="apstat">📊 Stats</button>`+(ymd(new Date())<=ROUE.fin?`<button id="aproue">🎡 Roue gagnée</button><button id="aproue2">🎡 Roue perdue</button><button id="apdfa">⚔️ Annonce défis</button>`:"")+``; /* 26/12 (Gilles) : boutons Concours et Résultats de la semaine retirés */
     {const l=host.querySelector("#aplb");if(l)l.onclick=()=>{LBVRAI=true;LBJOUR=JOUR;showBoards("day");scrollTo(0,0)}}
     {const h=host.querySelector("#aplbh");if(h)h.onclick=()=>{LBVRAI=true;LBJOUR=HIER;showBoards("day");scrollTo(0,0)}}/* 07/12 : voir les classements sans jouer */
     {const st=host.querySelector("#apstat");if(st)st.onclick=()=>apercuStats(JOUR)}
     {const D=g=>({chances:4,total:1300,gagne:g,gagnants:["Pseudo_1","Pseudo_2","Pseudo_3"]});const r1=host.querySelector("#aproue"),r2=host.querySelector("#aproue2");if(r1)r1.onclick=()=>roueNoel(D(true));if(r2)r2.onclick=()=>roueNoel(D(false))} /* 27/12 : voir la roue du concours */
+    {const df=host.querySelector("#apdfa");if(df)df.onclick=()=>defisAnnonce(true)} /* 30/12 : voir l’annonce des défis (sur l’écran de fin) */
     {const sm=host.querySelector("#apsem");if(sm)sm.onclick=()=>semaineRecap(true)}{const cc=host.querySelector("#apcc");if(cc)cc.onclick=()=>concoursPopup(true)} /* 14/12 : voir la fenêtre du lundi */
     {const c=host.querySelector("#apcpt");if(c)c.onclick=()=>{showScores();setTimeout(()=>{const x=document.querySelector("#cptst,.cptst");if(x)x.scrollIntoView({block:"center"})},300)}}
     host.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{LBJOUR=null;APJOUE.delete(b.dataset.k);const t=new Date();t.setHours(12,0,0,0);dayOffset=Math.round((new Date(b.dataset.k+"T12:00:00")-t)/864e5);start();draw();scrollTo(0,0)})};
@@ -2103,7 +2125,7 @@ let APJOUR=null;
 if(JOUEUR&&pseudoGet())pseudoPrendre(pseudoGet()).then(r=>{if(r===false){pseudoSet("");PPRIS=true}}); // homonymes d'avant le 01/12 : le premier arrivé garde le pseudo
 // 08/12 : version du site. Si le téléphone a gardé une ancienne page en mémoire, on recharge la nouvelle (une fois).
 // À chaque mise en ligne qui touche au code : changer SITE_V ici ET dans version.json.
-const SITE_V="2026-12-29b";
+const SITE_V="2026-12-30a";
 // 08/12 : « Défier un pote » (?defi=pseudo&s=score&j=date) et étiquette de partage (?de=pseudo)
 const DEFI=(()=>{try{const c=new URLSearchParams(location.search).get("defi");if(!c)return null;const t=new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))),k=t.lastIndexOf("|"),p=t.slice(0,k).trim().slice(0,30),j=t.slice(k+1);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(j))return null;return{p,j,s:null}}catch(e){return null}})();
 const defiCode=(p,j)=>btoa(String.fromCharCode(...new TextEncoder().encode(p+"|"+j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2932,6 +2954,14 @@ button.r2bt:focus-visible{outline:3px solid var(--texte);outline-offset:3px;bord
 .r2met.m1{background:linear-gradient(145deg,#E8B07F,#B8743F);color:#4A2410}.r2met.m2{background:linear-gradient(145deg,#F6F8FB,#B9C1CC);color:#3A424E}.r2met.m3{background:linear-gradient(145deg,#FFEB98,#F6CF45 45%,#D59A0C);color:#5A3B00}.r2met.m4{background:linear-gradient(145deg,#E9F6FF,#F3DDFF);color:#3A3F86}
 .bpop .r2met{align-self:center;display:inline-block;margin:-2px 0 4px;padding:3px 12px;border-radius:999px;font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .lbsrch{position:relative;margin:4px 0 12px}.lbsrch svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;pointer-events:none}.lbsrch .textin{padding:11px 14px 11px 42px;font-size:1rem;border-radius:12px;box-sizing:border-box}.lbsrch .textin::-webkit-search-cancel-button{cursor:pointer}.boards [hidden]{display:none!important}.lbnone{list-style:none;color:var(--muted);text-align:center;padding:14px 0}
+.r2dfa h2{margin:14px 0 18px}
+.r2dfa .dfast{margin:0 0 22px;padding:0;list-style:none;counter-reset:dfa;display:flex;flex-direction:column;gap:16px;text-align:left;width:100%}
+.r2dfa .dfast li{counter-increment:dfa;display:flex;gap:14px;align-items:flex-start;font:600 1.05rem/1.45 var(--body);color:var(--texte)}
+.r2dfa .dfast li b{font-weight:800}
+.r2dfa .dfast li::before{content:counter(dfa);flex:0 0 30px;height:30px;margin-top:-2px;border-radius:50%;background:var(--bleu);color:#33333B;display:flex;align-items:center;justify-content:center;font:900 1rem var(--body)}
+.r2dfa .dfalat{margin-top:14px;font:800 .95rem var(--body);color:var(--texte2);background:none;border:0;padding:6px 10px;cursor:pointer}
+@keyframes dfapulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(229,0,105,0)}30%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(229,0,105,.35)}60%{transform:scale(1)}80%{transform:scale(1.04);box-shadow:0 0 0 4px rgba(229,0,105,.2)}}
+.dfapulse{animation:dfapulse 1.6s ease}
 </style>
 <script>
 // ===== Bonus de rapidité (Gilles, 17/11) : temps de grâce par format, puis −1 %/s jusqu'à 80 % =====
